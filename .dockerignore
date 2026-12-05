@@ -3,6 +3,8 @@
 # Docker, diferente do .gitignore); por isso o ** em tudo que pode aparecer
 # em subpasta.
 .git
+.afirma
+target
 **/node_modules
 **/dist
 **/coverage
