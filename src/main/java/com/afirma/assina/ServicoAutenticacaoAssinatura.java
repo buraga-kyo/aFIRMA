@@ -38,16 +38,21 @@ public class ServicoAutenticacaoAssinatura {
             if (!entrega.smsDisponivel())
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Gateway SMS não configurado");
         }
-        if (java.util.stream.Stream.concat(autenticacaoAtual.stream(), avisos.stream())
-                .anyMatch(canal -> "email".equals(canal) || "whatsapp".equals(canal)) && !entrega.disponivel())
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Configure o serviço de entrega antes de selecionar códigos ou notificações");
+        if ((autenticacaoAtual.contains("email") || avisos.contains("email")) && !entrega.disponivel())
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Entrega por e-mail não configurada");
+        if ((autenticacaoAtual.contains("whatsapp") || avisos.contains("whatsapp")) && !entrega.whatsappDisponivel())
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Entrega por WhatsApp não configurada");
         pessoa.setFormaDeAutenticacao(List.copyOf(autenticacaoAtual)); pessoa.setFormaDeNotificacao(List.copyOf(avisos));
     }
-    private SignatarioEnvelope convite(String token) {
+    private SignatarioEnvelope buscarConvite(String token) {
         if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        var pessoa = pessoas.findByResumoConvite(hash(token)).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return pessoas.findByResumoConvite(hash(token)).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+    private SignatarioEnvelope convite(String token) {
+        var pessoa = buscarConvite(token);
         var ambiente = envelopes.findById(pessoa.getEnvelopeId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (ambiente.getExcluidoEm() != null || ambiente.getFinalizadoEm() != null || pessoa.getAssinadoEm() != null || Instant.now().isAfter(ambiente.getExpiraEm()))
+        if (ambiente.getExcluidoEm() != null || ambiente.getCanceladoEm() != null || ambiente.getFinalizadoEm() != null
+                || pessoa.getAssinadoEm() != null || Instant.now().isAfter(ambiente.getExpiraEm()))
             throw new ResponseStatusException(HttpStatus.GONE, "Convite encerrado");
         return pessoa;
     }
@@ -108,10 +113,12 @@ public class ServicoAutenticacaoAssinatura {
     }
     @Transactional
     public List<Notificacao> notificar(UUID envelopeId, String criador, List<String> tokens, String origem) {
-        var envelope = envelopes.findById(envelopeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var envelope = envelopes.buscarParaFinalizar(envelopeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!envelope.getCriador().equals(criador) || envelope.getExcluidoEm() != null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (envelope.getCanceladoEm() != null || envelope.getFinalizadoEm() != null || !Instant.now().isBefore(envelope.getExpiraEm()))
+            throw new ResponseStatusException(HttpStatus.GONE, "Envelope encerrado");
         if (tokens == null || tokens.size() > 20) throw erro("Lista de convites inválida");
-        var destinatarios = tokens.stream().distinct().map(token -> Map.entry(token, convite(token))).toList();
+        var destinatarios = tokens.stream().distinct().map(token -> Map.entry(token, buscarConvite(token))).toList();
         for (var destinatario : destinatarios) {
             var pessoa = destinatario.getValue();
             if (!pessoa.getEnvelopeId().equals(envelopeId)) throw erro("Convite de outro envelope");
@@ -119,8 +126,18 @@ public class ServicoAutenticacaoAssinatura {
         List<Notificacao> resultado = new ArrayList<>();
         for (var destinatario : destinatarios) {
             var pessoa = destinatario.getValue();
+            if (pessoa.getAssinadoEm() != null || pessoa.getRecusadoEm() != null) continue;
             String token = destinatario.getKey();
+            Set<String> enviados = new HashSet<>();
+            for (var evento : historicos.findBySignatarioIdOrderByCriadoEmAscIdAsc(pessoa.getId())) {
+                if ("convite_substituido".equals(evento.getAcao())) enviados.clear();
+                else if (evento.getAcao().startsWith("convite_enviado_")) enviados.add(evento.getAcao());
+            }
             for (String canal : pessoa.getFormaDeNotificacao() == null ? List.<String>of() : pessoa.getFormaDeNotificacao()) {
+                if (enviados.contains("convite_enviado_" + canal)) {
+                    resultado.add(new Notificacao(pessoa.getNome(), canal, true));
+                    continue;
+                }
                 boolean enviado;
                 try {
                     entrega.enviar(canal, canal.equals("email") ? pessoa.getEmail() : pessoa.getWhatsapp(), "convite", origem + "/convite/" + token);

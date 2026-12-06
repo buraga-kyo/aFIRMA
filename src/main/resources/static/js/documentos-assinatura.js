@@ -73,6 +73,11 @@
       adicionar(painel, 'h3', dados.nome || dados.nomeDocumento);
       adicionar(painel, 'p', `${dados.status} · Responsável: ${dados.responsavel || 'Não informado'} · Documentos com assinaturas concluídas: ${dados.quantidadeDocumentoAssinado || '0'}`);
       if (!item.legado) acompanhamentoBpmn = window.AssinaturaBpmn?.montar(painel, dados);
+      if (!item.legado && dados.status === 'Recusado') {
+        const novaColeta = adicionar(painel, 'a', 'Preparar nova coleta com o PDF original');
+        novaColeta.className = 'acao';
+        novaColeta.href = `/preparar-assinaturas?reutilizar=${encodeURIComponent(item.id)}`;
+      }
       adicionar(painel, 'h3', 'DOCUMENTOS');
       for (const documento of dados.documentos || []) {
         adicionar(painel, 'p', documento.paginaInicio ? `${documento.titulo} · páginas ${documento.paginaInicio} a ${documento.paginaFim}` : documento.titulo);

@@ -142,6 +142,11 @@ public class EnvelopeAssinatura {
     canceladoEm = momento;
   }
 
+  public void encerrarPorRecusa(String motivo, Instant momento) {
+    cancelar(motivo, momento);
+    status = "Recusado";
+  }
+
   public void estenderPreservacao(Instant limite) {
     if (
       reterEvidenciasAte == null || limite.isAfter(reterEvidenciasAte)

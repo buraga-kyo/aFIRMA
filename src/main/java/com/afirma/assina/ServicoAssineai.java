@@ -79,6 +79,8 @@ public class ServicoAssineai {
       entrega.disponivel(),
       "smsDisponivel",
       entrega.smsDisponivel(),
+      "whatsappDisponivel",
+      entrega.whatsappDisponivel(),
       "certificadoDisponivel",
       !caminhoCertificado.isBlank(),
       "certificadoEmpresaDisponivel",

@@ -448,6 +448,17 @@ public class ServicoEnvelopes {
   }
 
   @Transactional(readOnly = true)
+  public byte[] originalParaNovaColeta(UUID id, String criador) {
+    EnvelopeAssinatura envelope = envelopes.findById(id)
+        .filter(item -> item.getExcluidoEm() == null && item.getCriador().equals(criador))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    if (!"Recusado".equals(envelope.getStatus())) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "O envelope ainda não foi encerrado por recusa.");
+    }
+    return pdfOriginal(envelope);
+  }
+
+  @Transactional(readOnly = true)
   public EstadoEnvelope consultar(UUID id, String criador) {
     EnvelopeAssinatura envelope = envelopes
       .findById(id)
