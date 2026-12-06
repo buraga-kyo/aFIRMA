@@ -65,6 +65,7 @@ public class SegurancaApi {
             "/",
             "/assinatura",
             "/afirma/trator",
+            "/afirma/regras-de-negocio",
             "/assineai/trator",
             "/assineai/modelos-email",
             "/assineai/pagina-assinatura",
@@ -96,6 +97,8 @@ public class SegurancaApi {
           .requestMatchers("/api/advai/**")
           .hasAuthority("SCOPE_pdf.sign")
           .requestMatchers("/api/envelopes/**")
+          .hasAuthority("SCOPE_pdf.sign")
+          .requestMatchers("/api/regras-negocio", "/api/regras-negocio/**")
           .hasAuthority("SCOPE_pdf.sign")
           .requestMatchers(HttpMethod.POST, "/api/envelopes")
           .hasAuthority("SCOPE_pdf.sign")

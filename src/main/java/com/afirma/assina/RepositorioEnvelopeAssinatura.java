@@ -11,6 +11,36 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RepositorioEnvelopeAssinatura extends JpaRepository<EnvelopeAssinatura, UUID> {
+    @Query(value = """
+        SELECT p.id
+        FROM regra_negocio r JOIN regra_negocio_publicacao p ON p.regra_id = r.id
+        WHERE r.chave = 'assinatura' AND r.empresa_id IN (
+          SELECT empresa_id FROM firma_assineai_identidade WHERE identidade = :criador
+        )
+        ORDER BY p.publicado_em DESC, p.versao DESC LIMIT 1
+        """, nativeQuery = true)
+    UUID publicacaoAtual(@Param("criador") String criador);
+
+    @Query(value = """
+        SELECT p.id
+        FROM regra_negocio r JOIN regra_negocio_publicacao p ON p.regra_id = r.id
+        WHERE r.chave = 'assinatura' AND r.empresa_id IN (
+          SELECT v.empresa_id FROM firma_relacionamento_empresa v
+          JOIN firma_identidade."Usuario" u ON u."UsuarioClienteId" = v.cliente_id
+            AND u."RepositorioId" = v.repositorio_id
+          WHERE concat('firma:', u.id) = :criador
+        )
+        ORDER BY p.publicado_em DESC, p.versao DESC LIMIT 1
+        """, nativeQuery = true)
+    UUID publicacaoAtualUsuario(@Param("criador") String criador);
+
+    @Query(value = """
+        SELECT p.bpmn FROM envelope_assinatura e
+        JOIN regra_negocio_publicacao p ON p.id = e.regra_publicacao_id
+        WHERE e.id = :id AND e.criador = :criador AND e.excluido_em IS NULL
+        """, nativeQuery = true)
+    Optional<String> bpmnPublicado(@Param("id") UUID id, @Param("criador") String criador);
+
 	interface ResumoEnvelope {
 		UUID getId();
 		String getNomeDocumento();

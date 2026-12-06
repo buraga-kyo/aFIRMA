@@ -21,7 +21,7 @@
   }
   function prepararFaixa(instancia) {
     const faixa = instancia.raiz.querySelector('.toolbar-faixa>.toolbar-grupo');
-    if (faixa.dataset.arrastavel) return;
+    if (!faixa || faixa.dataset.arrastavel) return;
     // Buscas paginadas usam o mesmo filtro visual, com execução no servidor.
     if (!instancia.no('busca-form') && configuracaoBusca(instancia)) {
       const grupo = document.createElement('div'),
@@ -144,7 +144,16 @@
     });
   }
   function montar(configuracao) {
-    const rodape = configuracao.slots?.rodape;
+    const slots = {};
+    for (const [nome, seletor] of Object.entries(configuracao.templates ?? {})) {
+      const template = document.querySelector(seletor);
+      if (!(template instanceof HTMLTemplateElement)) {
+        throw new TypeError(`O slot "${nome}" precisa de um template válido: ${seletor}`);
+      }
+      slots[nome] = destino => destino.append(template.content.cloneNode(true));
+    }
+    Object.assign(slots, configuracao.slots);
+    const rodape = slots.rodape;
     return new window.FirmaTabela({
       tamanhoPagina: 10,
       tamanhosPagina: [5, 10, 50, 100],
@@ -159,12 +168,16 @@
         }) => `ÁREA ${pagina} de ${totalPaginas} do TERRENO → ${tamanho} Sementes ▾`,
         ...configuracao.textos
       },
-      recursos: {
+      recursos: configuracao.recursos === false ? false : {
         ...recursos,
+        edicao: typeof configuracao.salvar === 'function',
+        buscaIA: configuracao.modo !== 'servidor' && Boolean(
+          configuracao.interpretarBusca || configuracao.buscaEndpoint || configuracao.iaEndpoint || configuracao.endpoint
+        ),
         ...configuracao.recursos
       },
       slots: {
-        ...configuracao.slots,
+        ...slots,
         rodape: (destino, instancia) => {
           if (typeof rodape === 'function') rodape(destino, instancia);else if (rodape instanceof Node) destino.append(rodape);
           const selecao = document.createElement('span');

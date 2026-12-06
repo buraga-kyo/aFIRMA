@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="definicoes_assinatura" targetNamespace="https://afirma/processos">
+  <bpmn:process id="assinatura" name="+ Assinatura" isExecutable="false">
+    <bpmn:startEvent id="inicio" name="Início" />
+    <bpmn:userTask id="preparar" name="Preparar e criar envelope" />
+    <bpmn:serviceTask id="notificar" name="Notificar signatários" />
+    <bpmn:userTask id="assinar" name="Coletar assinaturas" />
+    <bpmn:endEvent id="recusado" name="Recusa registrada" />
+    <bpmn:endEvent id="cancelado" name="Cancelado" />
+    <bpmn:serviceTask id="finalizar" name="Finalizar envelope" />
+    <bpmn:endEvent id="fim" name="Concluído" />
+    <bpmn:sequenceFlow id="fluxo_1" sourceRef="inicio" targetRef="preparar" />
+    <bpmn:sequenceFlow id="fluxo_2" sourceRef="preparar" targetRef="notificar" />
+    <bpmn:sequenceFlow id="fluxo_3" sourceRef="notificar" targetRef="assinar" />
+    <bpmn:sequenceFlow id="fluxo_4" sourceRef="assinar" targetRef="finalizar" />
+    <bpmn:sequenceFlow id="fluxo_5" sourceRef="finalizar" targetRef="fim" />
+    <bpmn:sequenceFlow id="fluxo_recusa" sourceRef="assinar" targetRef="recusado" />
+    <bpmn:sequenceFlow id="fluxo_cancelamento" sourceRef="notificar" targetRef="cancelado" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="diagrama_assinatura">
+    <bpmndi:BPMNPlane id="plano_assinatura" bpmnElement="assinatura">
+      <bpmndi:BPMNShape id="inicio_di" bpmnElement="inicio">
+        <dc:Bounds x="20" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="preparar_di" bpmnElement="preparar">
+        <dc:Bounds x="91" y="80" width="126" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="notificar_di" bpmnElement="notificar">
+        <dc:Bounds x="252" y="80" width="126" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="assinar_di" bpmnElement="assinar">
+        <dc:Bounds x="413" y="80" width="126" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="finalizar_di" bpmnElement="finalizar">
+        <dc:Bounds x="574" y="80" width="126" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fim_di" bpmnElement="fim">
+        <dc:Bounds x="735" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recusado_di" bpmnElement="recusado">
+        <dc:Bounds x="458" y="205" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cancelado_di" bpmnElement="cancelado">
+        <dc:Bounds x="297" y="205" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="fluxo_1_di" bpmnElement="fluxo_1">
+        <di:waypoint x="56" y="120" />
+        <di:waypoint x="91" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fluxo_2_di" bpmnElement="fluxo_2">
+        <di:waypoint x="217" y="120" />
+        <di:waypoint x="252" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fluxo_3_di" bpmnElement="fluxo_3">
+        <di:waypoint x="378" y="120" />
+        <di:waypoint x="413" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fluxo_4_di" bpmnElement="fluxo_4">
+        <di:waypoint x="539" y="120" />
+        <di:waypoint x="574" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fluxo_5_di" bpmnElement="fluxo_5">
+        <di:waypoint x="700" y="120" />
+        <di:waypoint x="735" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fluxo_recusa_di" bpmnElement="fluxo_recusa">
+        <di:waypoint x="476" y="160" />
+        <di:waypoint x="476" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fluxo_cancelamento_di" bpmnElement="fluxo_cancelamento">
+        <di:waypoint x="315" y="160" />
+        <di:waypoint x="315" y="205" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -182,6 +182,12 @@ public class ControleEnvelopes {
 
   public record Codigo(String codigo) {}
 
+  @GetMapping(value = "/envelopes/{id}/bpmn", produces = MediaType.TEXT_PLAIN_VALUE)
+  public ResponseEntity<String> bpmn(@PathVariable UUID id, Principal usuario) {
+    return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+        .body(servico.bpmnPublicado(id, usuario.getName()));
+  }
+
   @GetMapping("/envelopes/{id}")
   public ServicoEnvelopes.EstadoEnvelope consultar(
     @PathVariable UUID id,
