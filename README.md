@@ -17,11 +17,7 @@ A
              fir             MA
                 ma             XIMA
     
-                                       aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA 
-aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA 
-aFIRMA aFIRMA 
-aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA 
-aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIR
+                                       aFIRMA
 ```
 
 <p align="center">
@@ -30,7 +26,6 @@ aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFIRMA aFI
 
 ## aFIRMA tem como objetivo ser um ERP & CRM completo para pessoas e empresas que precisam de um sistema para cuidar do seu negócio
 ### A ideia é pegar os projetos open source que estão soltos e juntar tudo com o mesmo design e com uma regra de negocio unificada
-
 
 ```
 IF precisar de ajuda para implementar aFIRMA no seu negócio
