@@ -50,3 +50,7 @@ bc1qkvg28q9jatqm884ghkdvngzc38ahn9kxum4xkd
 ```
 
 #### é aFIRMA demonstrando a essência daFIRMA, praFIRMA, comFIRMA? pera comFIRMAndo... comFIRMAdo!
+
+## Contribuições
+
+[Codex (OpenAI)](https://github.com/codex) contribuiu com o BPMN, os testes e a documentação da aFIRMA.
