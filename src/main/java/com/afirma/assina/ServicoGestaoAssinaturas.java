@@ -53,6 +53,10 @@ public class ServicoGestaoAssinaturas {
 				"Participante já concluiu sua decisão. Crie outro envelope para uma nova manifestação");
 		String token = SegredosAssinatura.novoSegredo();
 		pessoa.substituirConvite(SegredosAssinatura.resumo(token));
+		banco.update("""
+		    INSERT INTO signatario_historico (id, signatario_id, status, acao, criado_em)
+		    VALUES (?, ?, 'pendente', 'convite_substituido', clock_timestamp())
+		    """, UUID.randomUUID(), participante);
 		revogarSessoes(identificador, participante);
 		evidencias.registrar(identificador, participante, "CONVITE_SUBSTITUIDO", Map.of("criador", criador, "motivo", motivo.strip()));
 		return new NovoConvite(token);
@@ -72,7 +76,10 @@ public class ServicoGestaoAssinaturas {
 		if (pessoa.getAssinadoEm() != null || envelope.getFinalizadoEm() != null) throw new ResponseStatusException(HttpStatus.CONFLICT,
 				"Aceite já registrado. A recusa não desfaz um ato concluído");
 		if (pessoa.getRecusadoEm() != null) return;
-		pessoa.recusar(motivo.strip(), Instant.now());
+		Instant momento = Instant.now();
+		pessoa.recusar(motivo.strip(), momento);
+		envelope.encerrarPorRecusa(motivo.strip(), momento);
+		revogarSessoes(envelope.getId(), null);
 		evidencias.registrar(envelope.getId(), pessoa.getId(), "CONVITE_RECUSADO", Map.of("motivo", motivo.strip(),
 				"autenticacao", sessao.identificador().toString()));
 	}

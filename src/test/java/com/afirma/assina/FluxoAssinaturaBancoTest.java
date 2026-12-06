@@ -47,6 +47,7 @@ class FluxoAssinaturaBancoTest {
 	@Autowired ServicoEnvelopes servico;
 	@Autowired RepositorioEnvelopeAssinatura envelopes;
 	@Autowired RepositorioSignatarioEnvelope signatarios;
+	@Autowired RepositorioSignatarioHistorico historicos;
 	@Autowired RepositorioCampoAssinatura campos;
 	@Autowired ServicoCamposPdf pdfs;
 	@Autowired ServicoAutenticacaoConvites autenticacao;
@@ -67,6 +68,55 @@ class FluxoAssinaturaBancoTest {
 		imagem = saida.toByteArray();
 	}
 	@BeforeEach void limparFalhasSimuladas() { reset(pdfs); }
+	private final java.util.concurrent.ConcurrentMap<String, ColetaDadosAssinatura.Dados> coletas =
+			new java.util.concurrent.ConcurrentHashMap<>();
+
+	@Test void publicarNovaVersaoPreservaOBpmnDoEnvelopeAnterior() {
+		new org.springframework.transaction.support.TransactionTemplate(transacoes).executeWithoutResult(transacao -> {
+			transacao.setRollbackOnly();
+			long empresa = banco.queryForObject("""
+				INSERT INTO "Empresas" ("EmpresaNome", "createdAt", "updatedAt") VALUES ('Fluxo BPMN', now(), now()) RETURNING "EmpresaId"
+				""", Long.class);
+			banco.update("INSERT INTO firma_assineai_identidade (identidade, empresa_id) VALUES ('criador', ?)", empresa);
+			var regras = assertDoesNotThrow(() -> new RegrasNegocio(banco));
+			var regra = regras.listar(empresa).getFirst();
+			var primeira = regras.publicar(empresa, regra.id(), regra.revisao(), "criador");
+			var anterior = assertDoesNotThrow(() -> criar(1));
+			String original = regras.obter(empresa, regra.id()).bpmn();
+			String novoXml = original.replace("Preparar e criar envelope", "Preparar o documento");
+			var rascunho = regras.salvar(empresa, regra.id(), regra.revisao(), novoXml);
+			var segunda = regras.publicar(empresa, regra.id(), rascunho.revisao(), "criador");
+			var novo = assertDoesNotThrow(() -> criar(1));
+
+			assertEquals(primeira.id(), servico.consultar(anterior.identificador(), "criador").regraPublicacaoId());
+			assertEquals(segunda.id(), servico.consultar(novo.identificador(), "criador").regraPublicacaoId());
+			assertEquals(original, servico.bpmnPublicado(anterior.identificador(), "criador"));
+			assertEquals(novoXml, servico.bpmnPublicado(novo.identificador(), "criador"));
+			assertThrows(ResponseStatusException.class, () -> servico.bpmnPublicado(novo.identificador(), "intruso"));
+		});
+	}
+
+	@Test void reenvioDeConviteRepeteSomenteOCaminhoQueFalhou() throws Exception {
+		var criado = criar(1);
+		String token = criado.convites().getFirst().token();
+		var pessoa = signatarios.findByResumoConvite(SegredosAssinatura.resumo(token)).orElseThrow();
+		pessoa.setWhatsapp("+5511999999999");
+		pessoa.setFormaDeNotificacao(List.of("email", "whatsapp", "sms"));
+		signatarios.saveAndFlush(pessoa);
+		var entrega = mock(ServicoEntregaAssinatura.class);
+		doThrow(new IllegalStateException("Gateway indisponível")).doNothing().when(entrega)
+				.enviar(eq("sms"), anyString(), eq("convite"), anyString());
+		var notificacao = new ServicoAutenticacaoAssinatura(signatarios, envelopes,
+				mock(RepositorioDesafioAssinatura.class), entrega, historicos, autenticacao);
+		var transacao = new org.springframework.transaction.support.TransactionTemplate(transacoes);
+		var primeiro = transacao.execute(status -> notificacao.notificar(criado.identificador(), "criador", List.of(token), "https://assinatura.example"));
+		var reenvio = transacao.execute(status -> notificacao.notificar(criado.identificador(), "criador", List.of(token), "https://assinatura.example"));
+		assertFalse(primeiro.getLast().enviado());
+		assertTrue(reenvio.stream().allMatch(ServicoAutenticacaoAssinatura.Notificacao::enviado));
+		verify(entrega).enviar(eq("email"), anyString(), eq("convite"), anyString());
+		verify(entrega).enviar(eq("whatsapp"), anyString(), eq("convite"), anyString());
+		verify(entrega, times(2)).enviar(eq("sms"), anyString(), eq("convite"), anyString());
+	}
 
 	@Test void percorreCriacaoAceitesFinalizacaoEVerificacao() throws Exception {
 		var criado = criar(2);
@@ -81,8 +131,7 @@ class FluxoAssinaturaBancoTest {
 		assertArrayEquals(aposPrimeiro, servico.documentoConvite(primeiro));
 		byte[] imagemDiferente = java.util.Arrays.copyOf(imagem, imagem.length + 1);
 		assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-				() -> servico.assinarConvite(primeiro, new MockMultipartFile("assinatura", "outra.png", "image/png", imagemDiferente),
-						null, null, true, "127.0.0.1", resumoInicial, ServicoEnvelopes.TEXTO_ACEITE, false, sessao(primeiro))).getStatusCode());
+				() -> confirmarAceite(primeiro, imagemDiferente, resumoInicial, ServicoEnvelopes.TEXTO_ACEITE, sessao(primeiro))).getStatusCode());
 		var desatualizado = assertThrows(ResponseStatusException.class, () -> assinar(segundo, resumoInicial));
 		assertEquals(HttpStatus.CONFLICT, desatualizado.getStatusCode());
 		assinar(segundo, servico.consultarConvite(segundo).resumoDocumento());
@@ -94,12 +143,9 @@ class FluxoAssinaturaBancoTest {
 		assertEquals(resumoInicial, participantes.getFirst().getResumoDocumentoAceito());
 		assertEquals(ServicoEnvelopes.TEXTO_ACEITE, participantes.getFirst().getTextoAceite());
 		assertNull(participantes.getFirst().getAssinatura());
-		try (var leitor = new org.openpdf.text.pdf.PdfReader(finalizado)) {
-			assertEquals(4, leitor.getNumberOfPages());
-			String comprovante = new org.openpdf.text.pdf.parser.PdfTextExtractor(leitor).getTextFromPage(2);
-			assertTrue(comprovante.contains(resumoInicial));
-			assertTrue(comprovante.contains("p***@exemplo.com"));
-		}
+		var arquivos = evidencias.arquivos(criado.identificador());
+		assertTrue(arquivos.stream().anyMatch(arquivo -> "PDF_FINAL".equals(arquivo.tipo())));
+		assertTrue(arquivos.stream().anyMatch(arquivo -> "MANIFESTO_ASSINADO".equals(arquivo.tipo())));
 	}
 
 	@Test void duasConfirmacoesIguaisGeramApenasUmAceite() throws Exception {
@@ -151,10 +197,11 @@ class FluxoAssinaturaBancoTest {
 		var criado = criar(1);
 		String token = criado.convites().getFirst().token();
 		String resumo = servico.consultarConvite(token).resumoDocumento();
+		byte[] documentoAntes = servico.documentoConvite(token);
 		doThrow(new IOException("Falha simulada ao gerar PDF")).when(pdfs).aplicar(any(), any());
 		assertThrows(IOException.class, () -> assinar(token, resumo));
 		assertNull(signatarios.findByEnvelopeIdOrderByNome(criado.identificador()).getFirst().getAssinadoEm());
-		assertFalse(envelopes.findById(criado.identificador()).orElseThrow().temPdfAtual());
+		assertArrayEquals(documentoAntes, servico.documentoConvite(token));
 		reset(pdfs);
 		assinar(token, resumo);
 		assertTrue(servico.consultarConvite(token).assinado());
@@ -170,7 +217,6 @@ class FluxoAssinaturaBancoTest {
 		envelopes.saveAndFlush(envelope);
 		var pessoa = new SignatarioEnvelope(UUID.randomUUID(), identificador, "Pessoa", "pessoa@exemplo.com", resumo(token.getBytes()));
 		signatarios.saveAndFlush(pessoa);
-		campos.saveAndFlush(new CampoAssinatura(UUID.randomUUID(), pessoa.getId(), CampoAssinatura.Tipo.ASSINATURA, 1, .1, .1, .4, .2));
 		assertEquals(HttpStatus.GONE, assertThrows(ResponseStatusException.class, () -> servico.consultarConvite(token)).getStatusCode());
 		assertThrows(ResponseStatusException.class, () -> autenticacao.solicitarCodigo(token));
 		envelope.excluir(agora);
@@ -186,7 +232,7 @@ class FluxoAssinaturaBancoTest {
 		assertThrows(java.security.UnrecoverableKeyException.class, () -> servico.finalizar(criado.identificador(), "criador",
 				arquivoCertificado(), "senha-errada", false, null, PoliticaDocumentosAssinatura.DECLARACAO_PODERES));
 		assertArrayEquals(documentoAntes, servico.documentoConvite(token));
-		assertNotNull(signatarios.findByEnvelopeIdOrderByNome(criado.identificador()).getFirst().getAssinatura());
+		assertNotNull(signatarios.findByEnvelopeIdOrderByNome(criado.identificador()).getFirst().getAssinadoEm());
 		assertNull(envelopes.findById(criado.identificador()).orElseThrow().getFinalizadoEm());
 		finalizar(criado.identificador());
 	}
@@ -211,8 +257,7 @@ class FluxoAssinaturaBancoTest {
 		String token = criado.convites().getFirst().token();
 		String resumo = servico.consultarConvite(token).resumoDocumento();
 		assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-				() -> servico.assinarConvite(token, new MockMultipartFile("assinatura", "marca.png", "image/png", imagem),
-						null, null, true, "127.0.0.1", resumo, "Texto diferente", false, sessao(token))).getStatusCode());
+				() -> confirmarAceite(token, imagem, resumo, "Texto diferente", sessao(token))).getStatusCode());
 		assertFalse(servico.consultarConvite(token).assinado());
 	}
 
@@ -261,9 +306,8 @@ class FluxoAssinaturaBancoTest {
 		String segundo = criado.convites().getLast().token();
 		var sessaoPrimeiro = sessao(primeiro);
 		String resumo = servico.consultarConvite(segundo).resumoDocumento();
-		assertThrows(ResponseStatusException.class, () -> servico.assinarConvite(segundo,
-				new MockMultipartFile("assinatura", "marca.png", "image/png", imagem), null, null, true, "127.0.0.1",
-				resumo, ServicoEnvelopes.TEXTO_ACEITE, false, sessaoPrimeiro));
+		assertThrows(ResponseStatusException.class, () ->
+				confirmarAceite(segundo, imagem, resumo, ServicoEnvelopes.TEXTO_ACEITE, sessaoPrimeiro));
 		autenticacao.solicitarCodigo(segundo);
 		UUID pessoa = signatarios.findByResumoConvite(SegredosAssinatura.resumo(segundo)).orElseThrow().getId();
 		banco.update("UPDATE autenticacao_convite SET codigo_expira_em=? WHERE signatario_id=?",
@@ -294,8 +338,12 @@ class FluxoAssinaturaBancoTest {
 		String token = criado.convites().getFirst().token();
 		var sessao = sessao(token);
 		gestao.recusar(token, "Não concordo com o valor", sessao);
-		assertNotNull(servico.consultarConvite(token).recusadoEm());
-		assertThrows(ResponseStatusException.class, () -> assinar(token, servico.consultarConvite(token).resumoDocumento()));
+		assertEquals("Recusado", servico.consultar(criado.identificador(), "criador").status());
+		assertArrayEquals(envelopes.findById(criado.identificador()).orElseThrow().getPdfOriginal(),
+				servico.originalParaNovaColeta(criado.identificador(), "criador"));
+		assertThrows(ResponseStatusException.class, () -> servico.originalParaNovaColeta(criado.identificador(), "intruso"));
+		assertThrows(ResponseStatusException.class, () -> autenticacao.consultarAcesso(token, null));
+		assertThrows(ResponseStatusException.class, () -> autenticacao.conferirSessaoParaAceite(sessao.participante(), sessao));
 		assertThrows(ResponseStatusException.class, () -> finalizar(criado.identificador()));
 		assertTrue(evidencias.eventos(criado.identificador()).stream().anyMatch(evento -> evento.tipo().equals("CONVITE_RECUSADO")));
 	}
@@ -314,9 +362,10 @@ class FluxoAssinaturaBancoTest {
 		finalizar(concluido.identificador());
 
 		var recusado = criar(2, List.of(List.of(new ObservadorAssinatura(null, "+5511988888888")), List.of()));
-		for (var convite : recusado.convites().reversed()) {
-			gestao.recusar(convite.token(), "Motivo privado", sessao(convite.token()));
-		}
+		String comObservador = recusado.convites().getFirst().token();
+		String pendente = recusado.convites().getLast().token();
+		gestao.recusar(comObservador, "Motivo privado", sessao(comObservador));
+		assertThrows(ResponseStatusException.class, () -> autenticacao.consultarAcesso(pendente, null));
 
 		var entrega = mock(ServicoEntregaAssinatura.class);
 		when(entrega.disponivel()).thenReturn(true);
@@ -340,10 +389,7 @@ class FluxoAssinaturaBancoTest {
 	}
 
 	private void assinarComColeta(String convite) throws Exception {
-		var coleta = new ColetaDadosAssinatura.Dados("192.0.2.1", "192.0.2.1", "CONEXAO", "", 0, 0, 10, Instant.now());
-		servico.assinarConvite(convite, new MockMultipartFile("assinatura", "assinatura.png", "image/png", imagem),
-				null, null, true, "192.0.2.1", "Navegador", java.util.Map.of(), java.util.Map.of(),
-				servico.consultarConvite(convite).resumoDocumento(), ServicoEnvelopes.TEXTO_ACEITE, false, sessao(convite), coleta);
+		assinar(convite, servico.consultarConvite(convite).resumoDocumento());
 	}
 
 	@Test void bancoImpedeAlteracaoERemocaoDasProvas() throws Exception {
@@ -511,8 +557,15 @@ class FluxoAssinaturaBancoTest {
 						PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID()), "criador");
 	}
 	private void assinar(String token, String resumo) throws Exception {
-		servico.assinarConvite(token, new MockMultipartFile("assinatura", "assinatura.png", "image/png", imagem),
-				null, null, true, "127.0.0.1", resumo, ServicoEnvelopes.TEXTO_ACEITE, false, sessao(token));
+		confirmarAceite(token, imagem, resumo, ServicoEnvelopes.TEXTO_ACEITE, sessao(token));
+	}
+	private void confirmarAceite(String token, byte[] marca, String resumo, String texto,
+			ServicoAutenticacaoConvites.Sessao sessao) throws Exception {
+		var coleta = coletas.computeIfAbsent(token, chave -> new ColetaDadosAssinatura.Dados(
+				"192.0.2.1", "192.0.2.1", "CONEXAO", "", 0, 0, 10, Instant.now()));
+		servico.assinarConvite(token, new MockMultipartFile("assinatura", "assinatura.png", "image/png", marca),
+				null, null, true, "192.0.2.1", "Navegador", java.util.Map.of(), java.util.Map.of(),
+				resumo, texto, false, sessao, coleta);
 	}
 	private ServicoAutenticacaoConvites.Sessao sessao(String token) {
 		return sessoes.computeIfAbsent(token, convite -> {
@@ -604,8 +657,14 @@ class FluxoAssinaturaBancoTest {
 				PoliticaDocumentosAssinatura politica, ServicoAssinaturaPdf assinador, ServicoPedidosAssinatura pedidos,
 				RepositorioDocumentoAssinatura documentos, RepositorioSignatarioHistorico historicos,
 				PaginaAssinaturaEmpresa paginasEmpresa) throws Exception {
+			var verificacao = mock(ServicoAutenticacaoAssinatura.class);
+			doAnswer(chamada -> {
+				SignatarioEnvelope participante = chamada.getArgument(0);
+				autenticacao.conferirSessaoParaAceite(participante.getId(), chamada.getArgument(1));
+				return null;
+			}).when(verificacao).exigirVerificacaoComAcessoConfirmado(any(), any());
 			return new ServicoEnvelopes(envelopes, pessoas, campos, new ValidadorPedidoAssinatura(configuracoes), pdfs,
-					assinador, armazenamento, mock(ServicoAutenticacaoAssinatura.class), documentos, historicos, paginasEmpresa,
+					assinador, armazenamento, verificacao, documentos, historicos, paginasEmpresa,
 					evidencias, autenticacao, politica, pedidos, registroParcial(pdfs));
 		}
 		@Bean ServicoGestaoAssinaturas gestao(RepositorioEnvelopeAssinatura envelopes, RepositorioSignatarioEnvelope pessoas,

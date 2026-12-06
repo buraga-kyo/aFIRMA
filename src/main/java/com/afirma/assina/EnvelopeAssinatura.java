@@ -32,6 +32,12 @@ public class EnvelopeAssinatura {
   @Id
   private UUID id;
 
+  @Column(name = "regra_publicacao_id")
+  private UUID regraPublicacaoId;
+
+  public UUID getRegraPublicacaoId() { return regraPublicacaoId; }
+  public void vincularPublicacao(UUID id) { regraPublicacaoId = id; }
+
   @Column(name = "nome_empresa", nullable = false, length = 120)
   private String nomeEmpresa;
 
@@ -134,6 +140,11 @@ public class EnvelopeAssinatura {
   public void cancelar(String motivo, Instant momento) {
     motivoCancelamento = motivo;
     canceladoEm = momento;
+  }
+
+  public void encerrarPorRecusa(String motivo, Instant momento) {
+    cancelar(motivo, momento);
+    status = "Recusado";
   }
 
   public void estenderPreservacao(Instant limite) {

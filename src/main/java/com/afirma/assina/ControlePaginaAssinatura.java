@@ -39,6 +39,9 @@ public class ControlePaginaAssinatura {
     return "assinatura";
   }
 
+  @GetMapping("/afirma/regras-de-negocio")
+  public String regrasNegocio() { return "regras-negocio"; }
+
   @GetMapping({"/afirma/trator", "/assineai/trator", "/assinatura/documentos"})
   public String documentos(Model modeloPagina) {
     return "documentos-assinatura";

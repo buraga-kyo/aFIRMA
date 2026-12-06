@@ -168,6 +168,7 @@ public class ServicoEnvelopes {
       agora,
       agora.plusSeconds(7 * 86400)
     );
+    novoEnvelope.vincularPublicacao(publicacaoAtual(criador));
     if (pedido.nomeAssinatura() != null && !pedido.nomeAssinatura().isBlank()) {
       novoEnvelope.setNome(pedido.nomeAssinatura().strip());
     }
@@ -430,6 +431,33 @@ public class ServicoEnvelopes {
     }
   }
 
+  private UUID publicacaoAtual(String criador) {
+    var autenticado = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    if (autenticado instanceof org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken sessao
+        && criador.equals(sessao.getName()) && sessao.getToken().getIssuer() != null) {
+      var jwt = sessao.getToken();
+      return envelopes.publicacaoAtual("jwt:" + jwt.getIssuer() + ":" + jwt.getSubject());
+    }
+    return criador.startsWith("firma:") ? envelopes.publicacaoAtualUsuario(criador) : envelopes.publicacaoAtual(criador);
+  }
+
+  @Transactional(readOnly = true)
+  public String bpmnPublicado(UUID id, String criador) {
+    return envelopes.bpmnPublicado(id, criador)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+  }
+
+  @Transactional(readOnly = true)
+  public byte[] originalParaNovaColeta(UUID id, String criador) {
+    EnvelopeAssinatura envelope = envelopes.findById(id)
+        .filter(item -> item.getExcluidoEm() == null && item.getCriador().equals(criador))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    if (!"Recusado".equals(envelope.getStatus())) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "O envelope ainda não foi encerrado por recusa.");
+    }
+    return pdfOriginal(envelope);
+  }
+
   @Transactional(readOnly = true)
   public EstadoEnvelope consultar(UUID id, String criador) {
     EnvelopeAssinatura envelope = envelopes
@@ -481,6 +509,7 @@ public class ServicoEnvelopes {
       envelope.getNomeDocumento(),
       envelope.getExpiraEm(),
       envelope.getFinalizadoEm(),
+      envelope.getRegraPublicacaoId(),
       estados,
       envelope.getNome(),
       envelope.getResponsavel(),
@@ -1734,6 +1763,7 @@ public class ServicoEnvelopes {
     String nomeDocumento,
     Instant expiraEm,
     Instant finalizadoEm,
+    UUID regraPublicacaoId,
     List<EstadoSignatario> signatarios,
     String nome,
     String responsavel,

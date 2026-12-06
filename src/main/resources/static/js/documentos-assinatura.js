@@ -39,9 +39,12 @@
   }
   let carregandoRegistros = false;
   let versaoHistorico = 0;
+  let acompanhamentoBpmn;
   const janelaHistorico = porId('modal-historico-assinatura');
   janelaHistorico.addEventListener('close', () => {
     versaoHistorico++;
+    acompanhamentoBpmn?.destruir();
+    acompanhamentoBpmn = undefined;
   });
   async function abrirHistorico(item) {
     const versao = ++versaoHistorico;
@@ -69,6 +72,12 @@
       painel.replaceChildren();
       adicionar(painel, 'h3', dados.nome || dados.nomeDocumento);
       adicionar(painel, 'p', `${dados.status} · Responsável: ${dados.responsavel || 'Não informado'} · Documentos com assinaturas concluídas: ${dados.quantidadeDocumentoAssinado || '0'}`);
+      if (!item.legado) acompanhamentoBpmn = window.AssinaturaBpmn?.montar(painel, dados);
+      if (!item.legado && dados.status === 'Recusado') {
+        const novaColeta = adicionar(painel, 'a', 'Preparar nova coleta com o PDF original');
+        novaColeta.className = 'acao';
+        novaColeta.href = `/preparar-assinaturas?reutilizar=${encodeURIComponent(item.id)}`;
+      }
       adicionar(painel, 'h3', 'DOCUMENTOS');
       for (const documento of dados.documentos || []) {
         adicionar(painel, 'p', documento.paginaInicio ? `${documento.titulo} · páginas ${documento.paginaInicio} a ${documento.paginaFim}` : documento.titulo);
@@ -217,13 +226,10 @@
     elemento: '#tabela-montagem',
     rotulo: 'Documentos para assinatura',
     recursos: painelInventor ? {buscaIA:false,selecionarColunas:false,paginacao:false,persistencia:false} : {},
-    slots: {
-      abasFinais: porId('tabela-telas').content.cloneNode(true),
-      comandos: porId('tabela-comandos').content.cloneNode(true),
-      rodape: porId('tabela-rodape').content.cloneNode(true)
-    },
-    textos: {
-      busca: 'FALAR COM O BURRO DE CARGA...'
+    templates: {
+      abasFinais: '#tabela-telas',
+      comandos: '#tabela-comandos',
+      rodape: '#tabela-rodape'
     },
     carregarDados: carregarAssinaturas,
     salvar: (item, alteracoes, instancia) => instancia.requisitar(enderecoRegistro(item), {

@@ -68,6 +68,7 @@ let consultandoEstado = false;
 let acompanhamento;
 let recursos = {
   entregaDisponivel: false,
+  whatsappDisponivel: false,
   smsDisponivel: false,
   usuario: "",
 };
@@ -110,7 +111,8 @@ async function verificarCanais() {
     || ['EmpresaCNPJ', 'EmpresaResponsavelNome', 'EmpresaResponsavelCPF', 'EmpresaResponsavelEmail', 'EmpresaResponsavelCelular']
       .every(campo => String(recursos.empresa[campo] || '').trim());
   const canais = [];
-  if (recursos.entregaDisponivel) canais.push("e-mail", "WhatsApp");
+  if (recursos.entregaDisponivel) canais.push("e-mail");
+  if (recursos.whatsappDisponivel) canais.push("WhatsApp");
   if (recursos.smsDisponivel) canais.push("SMS");
   document.getElementById("disponibilidade-canais").textContent = canais.length
     ? `Canais disponíveis: ${canais.join(", ")}.`
@@ -520,8 +522,10 @@ function avancarParaDocumentos() {
   const canaisSelecionados = signatarios.flatMap(pessoa => [
     ...pessoa.formaDeAutenticacao, ...pessoa.formaDeNotificacao,
   ]);
-  if (!recursos.entregaDisponivel && canaisSelecionados.some(canal => canal === "email" || canal === "whatsapp"))
+  if (!recursos.entregaDisponivel && canaisSelecionados.includes("email"))
     return mostrarErro("Verifique a disponibilidade dos canais com as credenciais atuais.");
+  if (!recursos.whatsappDisponivel && canaisSelecionados.includes("whatsapp"))
+    return mostrarErro("A entrega por WhatsApp não está configurada.");
   if (!recursos.smsDisponivel && canaisSelecionados.includes("sms"))
     return mostrarErro("O gateway de SMS não está configurado.");
   mostrarEtapaWizard(1);
@@ -714,7 +718,11 @@ function atualizarSignatarios() {
         entrada.checked = signatario[propriedade].includes(valor);
         if (["email", "whatsapp", "sms"].includes(valor)) {
           entrada.dataset.canalEntrega = "";
-          const disponivel = valor === "sms" ? recursos.smsDisponivel : recursos.entregaDisponivel;
+          const disponivel = {
+            email: recursos.entregaDisponivel,
+            whatsapp: recursos.whatsappDisponivel,
+            sms: recursos.smsDisponivel
+          }[valor];
           entrada.disabled = !disponivel && !entrada.checked;
           if (entrada.disabled && valor === "sms") rotuloAtual.title = "Gateway de SMS não configurado";
         }
@@ -1370,13 +1378,15 @@ async function atualizarEstado() {
             ),
           );
           const convite = await resposta.json();
-          mostrarConvites([
+          convitesGerados = [
             {
               nome: signatario.nome,
               email: signatario.email,
               token: convite.token,
             },
-          ]);
+          ];
+          mostrarConvites(convitesGerados);
+          document.getElementById("enviar-notificacoes").hidden = false;
         } catch (falha) {
           mostrarErro(falha.message);
         } finally {
@@ -1392,7 +1402,7 @@ async function atualizarEstado() {
     (item) => item.assinadoEm,
   ).length;
   document.getElementById("estado-envelope").textContent = estado.canceladoEm
-    ? `Envelope cancelado em ${new Date(estado.canceladoEm).toLocaleString("pt-BR")}. As evidências foram preservadas.`
+    ? `Envelope ${estado.status === 'Recusado' ? 'recusado' : 'cancelado'} em ${new Date(estado.canceladoEm).toLocaleString("pt-BR")}. As evidências foram preservadas.`
     : `${concluidos + (estado.empresaParticipante && estado.empresaAssinouEm ? 1 : 0)}/${estado.signatarios.length + (estado.empresaParticipante ? 1 : 0)} signatários concluíram. Prazo: ${new Date(estado.expiraEm).toLocaleString("pt-BR")}.`;
   document.getElementById("gestao-evidencias").hidden = false;
   document.getElementById("prazo-preservacao").textContent =
@@ -1558,6 +1568,26 @@ document
   .getElementById("enviar-notificacoes")
   .addEventListener("click", enviarNotificacoes);
 
+const origemNovaColeta = new URLSearchParams(location.search).get('reutilizar');
+async function carregarOriginalParaNovaColeta() {
+  if (!origemNovaColeta || !window.acessoFirma?.ativa() || arquivoPdf.files.length) return;
+  try {
+    const resposta = await verificarResposta(await fetch(
+      `/api/envelopes/${encodeURIComponent(origemNovaColeta)}/original-para-nova-coleta`,
+      { headers: credenciais(), cache: 'no-store' }
+    ));
+    const conteudo = await resposta.blob();
+    if (arquivoPdf.files.length || !window.acessoFirma?.ativa()) return;
+    const arquivos = new DataTransfer();
+    arquivos.items.add(new File([conteudo], 'documento-original.pdf', { type: 'application/pdf' }));
+    arquivoPdf.files = arquivos.files;
+    arquivoPdf.dispatchEvent(new Event('change'));
+  } catch (erro) {
+    mostrarErro(erro.message || 'Selecione o PDF original manualmente.');
+  }
+}
+document.addEventListener('firma:acesso-conectado', carregarOriginalParaNovaColeta);
+
 // Renderiza o signatário inicial
 document.addEventListener("DOMContentLoaded", () => {
   if (!token.value) token.value = localStorage.getItem("assineai-token") || "";
@@ -1565,6 +1595,7 @@ document.addEventListener("DOMContentLoaded", () => {
     chaveApi.value = localStorage.getItem("assineai-chave") || "";
   atualizarSignatarios();
   atualizarControlesPdf();
+  carregarOriginalParaNovaColeta();
 });
 
 document

@@ -111,6 +111,8 @@ public class ControleEnvelopes {
       entrega.disponivel(),
       "smsDisponivel",
       entrega.smsDisponivel(),
+      "whatsappDisponivel",
+      entrega.whatsappDisponivel(),
       "usuario",
       usuario.getName()
     );
@@ -181,6 +183,18 @@ public class ControleEnvelopes {
   }
 
   public record Codigo(String codigo) {}
+
+  @GetMapping(value = "/envelopes/{id}/bpmn", produces = MediaType.TEXT_PLAIN_VALUE)
+  public ResponseEntity<String> bpmn(@PathVariable UUID id, Principal usuario) {
+    return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+        .body(servico.bpmnPublicado(id, usuario.getName()));
+  }
+
+  @GetMapping(value = "/envelopes/{id}/original-para-nova-coleta", produces = MediaType.APPLICATION_PDF_VALUE)
+  public ResponseEntity<byte[]> originalParaNovaColeta(@PathVariable UUID id, Principal usuario) {
+    return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+        .body(servico.originalParaNovaColeta(id, usuario.getName()));
+  }
 
   @GetMapping("/envelopes/{id}")
   public ServicoEnvelopes.EstadoEnvelope consultar(

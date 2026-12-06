@@ -7,8 +7,12 @@
   <link rel="stylesheet" href="/css/assinatura.css">
   <link rel="stylesheet" href="/css/tabela-core.css">
   <link rel="stylesheet" href="/css/documentos-assinatura.css">
+  <link rel="stylesheet" href="/js/vendor/bpmn-js/diagram-js.css">
+  <link rel="stylesheet" href="/js/vendor/bpmn-js/bpmn-js.css">
   <script src="/js/tabela-core.js" defer></script><script src="/js/trator-firma.js" defer></script>
   <th:block th:if="${telaTrator != 'emails'}">
+    <script src="/js/vendor/bpmn-js/bpmn-navigated-viewer.production.min.js" defer></script>
+    <script src="/js/assinatura-bpmn.js" defer></script>
     <script src="/js/coleta-dados-assinatura.js" defer></script>
     <script src="/js/documentos-assinatura.js" defer></script>
   </th:block>
@@ -51,7 +55,7 @@
     </th:block>
   </template>
 
-  <template id="tabela-telas"><a class="trator-aba" href="/assineai/pagina-assinatura">A Gráfica</a><a class="trator-aba" href="/assineai/inventor" th:attr="aria-current=${telaTrator == 'inventor' or telaTrator == 'conexoes'} ? 'page' : null">O Inventor</a></template>
+  <template id="tabela-telas"><a class="trator-aba" href="/assineai/pagina-assinatura">A Gráfica</a><a class="trator-aba" href="/assineai/inventor" th:attr="aria-current=${telaTrator == 'inventor' or telaTrator == 'conexoes'} ? 'page' : null">O Inventor</a><a class="trator-aba" href="/afirma/regras-de-negocio">Regras de Negócio</a></template>
   <template id="tabela-rodape">
     <h1 class="titulo-trator">TRATOR DE <em th:text="${telaTrator == 'inventor' or telaTrator == 'conexoes'} ? 'ASSINATURA / O INVENTOR.' : 'ASSINATURA.'">ASSINATURA.</em></h1>
     <button id="alternar-largura" type="button" class="acao">▤ TELA INTEIRA</button>

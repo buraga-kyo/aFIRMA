@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regras de Negócio · aFIRMA</title>
+  <link rel="icon" href="/css/favicon-afirma.png" type="image/png">
+  <link rel="stylesheet" href="/css/assinatura.css">
+  <link rel="stylesheet" href="/css/tabela-core.css">
+  <link rel="stylesheet" href="/css/documentos-assinatura.css">
+  <link rel="stylesheet" href="/css/trator-firma.css">
+  <link rel="stylesheet" href="/css/mensagens-firma.css">
+  <link rel="stylesheet" href="/js/vendor/bpmn-js/diagram-js.css">
+  <link rel="stylesheet" href="/js/vendor/bpmn-js/bpmn-js.css">
+  <link rel="stylesheet" href="/js/vendor/bpmn-js/bpmn-embedded.css">
+  <link rel="stylesheet" href="/css/regras-negocio.css">
+  <script src="/js/acesso-compartilhado.js"></script>
+  <script src="/js/mensagens-firma.js" defer></script>
+  <script src="/js/tabela-core.js" defer></script>
+  <script src="/js/trator-firma.js" defer></script>
+  <script src="/js/vendor/bpmn-js/bpmn-modeler.production.min.js" defer></script>
+  <script src="/js/regras-negocio.js" defer></script>
+</head>
+<body class="sistema-trator">
+  <main id="regras-negocio" class="lista-documentos" data-largura="total">
+    <div id="regras-tabela"></div>
+    <template id="regras-comandos">
+      <a class="acao" href="/afirma/trator">Assinaturas</a>
+      <button id="regras-nova" class="acao primaria" type="button">+ Regra</button>
+    </template>
+    <template id="regras-abas"><a class="trator-aba" href="/afirma/regras-de-negocio" aria-current="page">Regras de Negócio</a></template>
+    <template id="regras-rodape"><span class="titulo-trator">Regras de Negócio</span></template>
+    <dialog id="regra-nova" class="modal-exportacao" aria-labelledby="regra-nova-titulo">
+      <form>
+        <h2 id="regra-nova-titulo">Nova regra</h2>
+        <label>Nome <input name="nome" required maxlength="120"></label>
+        <button class="acao primaria" type="submit">Criar rascunho</button>
+        <button class="acao" type="button" data-fechar>Cancelar</button>
+      </form>
+    </dialog>
+    <dialog id="regra-editor" class="modal-exportacao regra-editor" aria-labelledby="regra-editor-titulo">
+      <header>
+        <h2 id="regra-editor-titulo"></h2>
+        <button class="acao" type="button" data-fechar>Fechar</button>
+      </header>
+      <div id="regra-diagrama" class="regra-diagrama"></div>
+      <div class="regra-comandos">
+        <label>Vínculo da etapa selecionada
+          <select id="regra-vinculo" disabled>
+            <option value="">Selecione uma etapa</option>
+            <option value="preparar">Preparar e criar envelope</option>
+            <option value="notificar">Notificar signatários</option>
+            <option value="assinar">Coletar assinaturas</option>
+            <option value="finalizar">Finalizar envelope</option>
+            <option value="recusado">Recusa registrada</option>
+            <option value="cancelado">Cancelado</option>
+            <option value="inicio">Início</option>
+            <option value="fim">Concluído</option>
+          </select>
+        </label>
+        <button id="regra-salvar" class="acao" type="button" disabled>Salvar rascunho</button>
+        <button id="regra-publicar" class="acao primaria" type="button" disabled>Publicar</button>
+      </div>
+      <p id="regra-estado" role="status"></p>
+    </dialog>
+  </main>
+  <div th:replace="~{fragments/trator :: acesso(false)}"></div>
+</body>
+</html>
