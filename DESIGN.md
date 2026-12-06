@@ -1,52 +1,47 @@
-# A cara da FIRMA
+# Design da aFIRMA
 
-A FIRMA tem verde escuro, limão, terra e laranja. A ideia é manter essa cara quando entrar tela nova, sem cada sistema parecer que veio de um lugar diferente. As cores já estão no CSS; use as variáveis que existem ali.
+O Trator de assinaturas, em `/afirma/trator`, é a referência visual da aFIRMA e o modelo estrutural de todas as tabelas. As demais telas usam a mesma linguagem visual e organizam o conteúdo de acordo com a tarefa.
 
-## As cores
+## Fundamentos visuais
 
-| Variável CSS | Cor | Onde usar |
+As variáveis abaixo vêm de [assinatura.css](src/main/resources/static/css/assinatura.css). Reaproveite as variáveis e classes do sistema ao compor uma tela.
+
+| Variável | Valor atual | Uso |
 | --- | --- | --- |
-| `--background` | `#0E2117` | Fundo da página e dos controles |
-| `--card` | `#173225` | Painéis |
-| `--secondary` | `#3B2A1A` | Faixas e detalhes em terra |
+| `--background` | `#0E2117` | Fundo da tela e de controles |
+| `--card` | `#173225` | Painéis e superfície da aba ativa |
+| `--secondary` | `#3B2A1A` | Superfícies e detalhes em terra |
 | `--border` | `#2E5A3F` | Bordas e divisórias |
 | `--foreground` | `#F2F7EC` | Texto principal |
-| `--muted-foreground` | `#A9C2AC` | Descrições e texto secundário |
-| `--primary` | `#C9FF3D` | Destaques, foco e ações |
-| `--accent` | `#E8792B` | Laranja das sombras e erros |
+| `--muted-foreground` | `#A9C2AC` | Texto de apoio |
+| `--primary` | `#C9FF3D` | Ação principal, foco e aba ativa |
+| `--accent` | `#E8792B` | Sombra de destaque e recados de erro |
 
-Veja `src/main/resources/static/css/assinatura.css`. As sombras também já estão lá: `--hard-shadow` e `--electric-shadow`. São sólidas e deslocadas. A elétrica usa o laranja.
+**Tipografia.** Use Inter para textos e controles. A marca **aFIRMA.** usa Archivo Black, peso 400 e espaçamento de `-.075em`. Na barra do Trator, as abas e os comandos usam texto compacto e de peso alto. Apoio e metadados usam o tom secundário.
 
-## A logo e as letras
+**Superfícies e controles.** Campos e painéis usam contornos verdes. Botões principais usam limão com texto verde escuro. O CSS já define as sombras sólidas e deslocadas `--hard-shadow` e `--electric-shadow`. A segunda usa laranja, como nos recados. Preserve o foco visível ao navegar por teclado.
 
-A logo é **aFIRMA.**, escrita em `Archivo Black`, peso 400 e espaçamento `-.075em`. Use a mesma fonte na marca da página inicial e na aba do trator. Para os textos e controles, use `Inter`. As fontes vêm do Google Fonts e têm `sans-serif` como alternativa.
+## Estrutura das tabelas
 
-Os títulos podem ser grandes e em caixa alta. O limão destaca o que precisa chamar atenção; os textos de apoio usam `--muted-foreground`.
+Monte cada tabela com [`FirmaTrator.montar`](src/main/resources/static/js/trator-firma.js), que usa [`FirmaTabela`](src/main/resources/static/js/tabela-core.js). O módulo declara suas colunas, ações, fonte de dados e recursos específicos. Veja o [manual do Trator](TRATOR.md).
 
-## Cada coisa no seu lugar
+| Área | Padrão do Trator |
+| --- | --- |
+| Barra de comandos | Navegação e ações ficam na mesma faixa, com abas curvas e sobrepostas. A sequência é **aFIRMA.**, **AssineAI**, **Zapiou** e **ADVai**. A marca abre o perfil da empresa. O Trator de assinaturas reúne ali **+ Assinatura**, **Exportar**, **Importar** e **Colunas**. |
+| Cabeçalhos e linhas | Filtros e ordenação pertencem ao cabeçalho. Seleção, ações por linha, largura e ordem das colunas seguem os controles compartilhados. |
+| Barra inferior | Reúne a paginação, a quantidade de registros e o controle de largura à direita. A referência usa a linguagem **ÁREA**, **TERRENO** e **Sementes**. |
+| Rodapé de acesso | Mostra a origem dos registros e os controles de acesso. **Conectar** e, quando disponível, **Credenciais de teste** ficam à direita. |
 
-A página inicial mantém o header dela. As telas que ainda não têm trator próprio também mantêm o header que já tinham.
+Os comandos se reorganizam conforme a largura disponível. A tabela pode rolar na horizontal para acomodar colunas. Em telas estreitas, mantenha campos e ações acessíveis e respeite a preferência por movimento reduzido.
 
-No trator de assinaturas, a navegação fica na mesma barra de **+ Assinatura**, Exportar, Importar e Colunas. A ordem é **aFIRMA. | AssineAI | Zapiou | ADVai**. A aba aFIRMA. abre o perfil da empresa. Ali não tem botão para voltar à página inicial.
+## Estados e recados
 
-As abas seguem as curvas e a sobreposição de `tabs_tabela.png`, mas as cores são as da FIRMA. O desenho da referência serve para a forma, não para copiar a paleta. A barra acomoda os controles conforme a largura da tela, sem scroll horizontal. A tabela pode rolar quando precisar mostrar mais colunas.
+- **Acesso.** Credenciais salvas preenchem os campos. A consulta começa quando **Conectar** valida o token. Alterar credenciais limpa os registros e exige nova conexão.
+- **Espera.** O Trator identifica o carregamento com mensagens como “Carregando registros...” na área da tabela e “Carregando documentos e histórico...” no painel de detalhes.
+- **Recados.** Use [`mensagens-firma.js`](src/main/resources/static/js/mensagens-firma.js) e [`mensagens-firma.css`](src/main/resources/static/css/mensagens-firma.css). O recado aparece acima e à direita do centro, com sombra laranja e botão de fechar acessível. Informe o que aconteceu em texto. Mantenha documentos, resultados estruturados e resumos em suas áreas.
+- **Integração.** Use `data-firma-mensagem` para exibir o texto de um estado existente ou `FirmaMensagens.mostrar(texto, {id, tipo, duracao})` para um recado direto. `duracao: 0` mantém o recado até fechar. Uma atualização da tabela preserva o fechamento feito pelo usuário.
 
-Painéis e campos usam bordas verdes; as abas têm seu próprio contorno curvo. Botões principais usam limão com texto verde escuro. Erros usam laranja e precisam dizer o que aconteceu. O foco do teclado tem que continuar visível.
+## Onde conferir no código
 
-No rodapé do trator ficam as credenciais e a origem dos registros. Conectar e Credenciais de teste ficam à direita. A paginação usa **ÁREA 1 de 1 do TERRENO → 10 Sementes**, e o controle de largura fica no canto direito da barra inferior da tabela.
-
-## No celular também tem que funcionar
-
-Até 760px, reorganize campos e botões para caber na tela. Os detalhes decorativos podem sair, mas os controles precisam continuar acessíveis. Use `prefers-reduced-motion: reduce` para respeitar quem desativou animações.
-
-O trator de assinaturas é o modelo para todos os tratores. Monte as telas com `FirmaTrator.montar`, em `trator-firma.js`, para herdar os recursos básicos; veja a [comparação entre assinatura e Zapiou](docs/trator-padrao.md). A estrutura, as abas curvas dentro da barra de comandos, os filtros de cabeçalho, a paginação e o rodapé de credenciais são compartilhados. Cada módulo muda as colunas e habilita recursos próprios; não cria outro tipo de trator. Filas e situações de atendimento pertencem à coluna Atendimentos, com filtro no cabeçalho, sem uma barra de filtros paralela.
-
-Credenciais salvas apenas preenchem os campos. Os registros são consultados após Conectar validar o token. Alterar as credenciais limpa os dados e exige nova conexão. A coluna de contato do Zapiou pode especializar a célula com foto, nome e telefone, preservando os filtros comuns do cabeçalho.
-
-Antes de inventar outro componente, veja se o que já existe resolve. Para tabelas, comece pelo [guia da FirmaTabela](docs/tabela.md). Os nomes e os botões de cada sistema ficam na página que usa a classe.
-
-## Os recados daFIRMA
-
-As notificações usam `mensagens-firma.js` e `mensagens-firma.css` em todos os módulos. Ficam perto do centro, deslocadas para a direita e para cima, com uma pequena inclinação, sombra laranja e um X acessível para fechar. Não usar avisos presos sobre os controles do rodapé ou `alert()` nativo.
-
-Para feedback textual existente, marque o elemento com `data-firma-mensagem`: o componente apresenta o texto, acompanha mudanças e remove o aviso quando a origem fica vazia ou oculta. Fechar um recado não deve fazê-lo reaparecer em atualizações da tabela. Para notificações diretas, use `FirmaMensagens.mostrar(texto, {id, tipo, duracao})`; `duracao: 0` mantém o recado até fechar. Conteúdo é tratado como texto, nunca HTML. Resultados estruturados, documentos e resumos de campos permanecem na sua própria área.
+- [Template do Trator de assinaturas](src/main/resources/templates/documentos-assinatura.html) e [montagem da tela](src/main/resources/static/js/documentos-assinatura.js).
+- [Estilos da barra e das abas](src/main/resources/static/css/trator-firma.css), [estilos compartilhados da tabela](src/main/resources/static/css/tabela-core.css) e [estilos da tela de documentos](src/main/resources/static/css/documentos-assinatura.css).
