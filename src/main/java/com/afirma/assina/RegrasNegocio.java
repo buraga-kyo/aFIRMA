@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RegrasNegocio {
+  private static final String RESUMO_MODELO_ANTERIOR = "faa6e25bb62ea112be86e6ef5fb9e8cc";
   private static final String CAMPOS = """
     SELECT r.id, r.nome, r.chave, r.revisao, publicado.versao, publicado.publicado_em, publicado.publicado_por
     FROM regra_negocio r
@@ -38,6 +39,17 @@ public class RegrasNegocio {
       INSERT INTO regra_negocio (id, empresa_id, chave, nome, rascunho)
       VALUES (?, ?, 'assinatura', '+ Assinatura', ?) ON CONFLICT (empresa_id, chave) DO NOTHING
       """, UUID.randomUUID(), empresa, referencia);
+    var modelosAntigos = banco.queryForList("""
+      SELECT id FROM regra_negocio
+      WHERE empresa_id = ? AND chave = 'assinatura' AND revisao = 1 AND md5(rascunho) = ?
+      FOR UPDATE
+      """, UUID.class, empresa, RESUMO_MODELO_ANTERIOR);
+    for (UUID id : modelosAntigos) {
+      banco.update("""
+        UPDATE regra_negocio SET rascunho = ?, revisao = revisao + 1
+        WHERE id = ? AND NOT EXISTS (SELECT 1 FROM regra_negocio_publicacao WHERE regra_id = ?)
+        """, referencia, id, id);
+    }
     return banco.query(CAMPOS + " WHERE r.empresa_id = ? ORDER BY r.nome, r.id",
         (linha, indice) -> new Resumo(linha.getObject("id", UUID.class), linha.getString("nome"),
             linha.getString("chave"), linha.getLong("revisao"), linha.getObject("versao", Long.class),

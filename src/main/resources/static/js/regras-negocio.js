@@ -5,6 +5,7 @@
   const nova = porId('regra-nova');
   const estado = porId('regra-estado');
   const vinculo = porId('regra-vinculo');
+  const descricao = porId('regra-etapa-descricao');
   const salvar = porId('regra-salvar');
   const publicar = porId('regra-publicar');
   let modelo;
@@ -29,6 +30,8 @@
 
   async function abrir(id) {
     const atual = ++geracao;
+    descricao.textContent = '';
+    descricao.hidden = true;
     editor.showModal();
     estado.textContent = 'Carregando o diagrama...';
     try {
@@ -43,6 +46,9 @@
       instancia.get('canvas').zoom('fit-viewport');
       instancia.on('selection.changed', ({ newSelection }) => {
         etapa = newSelection[0];
+        descricao.textContent = (etapa?.businessObject?.documentation || [])
+          .map(documento => documento.text).filter(Boolean).join(' ');
+        descricao.hidden = !descricao.textContent;
         vinculo.disabled = !etapa?.businessObject?.$instanceOf('bpmn:FlowNode');
         vinculo.value = Array.from(vinculo.options).some(opcao => opcao.value === etapa?.id) ? etapa.id : '';
       });

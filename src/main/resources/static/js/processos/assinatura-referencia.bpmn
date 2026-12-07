@@ -5,12 +5,20 @@
   id="definicoes_assinatura" targetNamespace="https://afirma/processos">
   <bpmn:process id="assinatura" name="+ Assinatura" isExecutable="false">
     <bpmn:startEvent id="inicio" name="Início" />
-    <bpmn:userTask id="preparar" name="Preparar e criar envelope" />
-    <bpmn:serviceTask id="notificar" name="Notificar signatários" />
-    <bpmn:userTask id="assinar" name="Coletar assinaturas" />
+    <bpmn:userTask id="preparar" name="Preparar e criar envelope">
+      <bpmn:documentation>Definir documentos, signatários, campos, finalidade e participação da empresa.</bpmn:documentation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="notificar" name="Enviar convites">
+      <bpmn:documentation>Enviar por e-mail, WhatsApp ou SMS, ou compartilhar o link. Reenviar apenas o convite pendente em caso de falha ou expiração. O aceite pelo provedor não confirma a entrega.</bpmn:documentation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="assinar" name="Verificar acesso e assinar">
+      <bpmn:documentation>Confirmar o acesso conforme o método configurado: assinatura na tela, código por e-mail, WhatsApp ou SMS, ou selfie. Aguardar os signatários obrigatórios.</bpmn:documentation>
+    </bpmn:userTask>
     <bpmn:endEvent id="recusado" name="Recusa registrada" />
     <bpmn:endEvent id="cancelado" name="Cancelado" />
-    <bpmn:serviceTask id="finalizar" name="Finalizar envelope" />
+    <bpmn:serviceTask id="finalizar" name="Gerar PDF e evidências">
+      <bpmn:documentation>Concluir a etapa da empresa quando configurada, disponibilizar o PDF final e registrar as evidências da assinatura.</bpmn:documentation>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="fim" name="Concluído" />
     <bpmn:sequenceFlow id="fluxo_1" sourceRef="inicio" targetRef="preparar" />
     <bpmn:sequenceFlow id="fluxo_2" sourceRef="preparar" targetRef="notificar" />
