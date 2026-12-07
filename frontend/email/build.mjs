@@ -15,7 +15,7 @@ css.walkComments(comentario => {
   if (comentario.text.startsWith('# sourceMappingURL')) comentario.remove();
 });
 await build({
-  entryPoints: ['editor.jsx'],
+  entryPoints: ['organismos/editor-email.jsx'],
   bundle: true,
   format: 'iife',
   globalName: 'FirmaEditorEmail',

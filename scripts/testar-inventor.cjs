@@ -17,7 +17,7 @@ const servidor = http.createServer(async (req, res) => {
   if (req.url === '/api/assinaturas/politica') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ carteiraExperimental: ethereumAtivo })); return; }
   if (req.url === '/api/assineai/nostr/estado') { res.setHeader('Content-Type','application/json'); res.end(JSON.stringify({ ativa:publicacaoAtiva,servicoConfigurado:true,chavePublica:getPublicKey(outra),autorizacao:'Autorizacao de teste',referencia:'firma-principal',nome:'Firma Teste',sobre:'' })); return; }
   if (req.url === '/firma-nostr-fixture') {
-    const fonte=fs.readFileSync(path.join(raiz,'templates/empresa-assineai.html'),'utf8');
+    const fonte=fs.readFileSync(path.join(raiz,'templates/paginas/assinaturas/empresa-assineai.html'),'utf8');
     const a=fonte.indexOf('<section class="etapa" id="cadastro-nostr-empresa">'),b=fonte.indexOf('</section>',a)+10;
     res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<html lang="pt-BR"><head><link rel="stylesheet" href="/css/assinatura.css"></head><body><input id="empresa-token" value="token-teste"><input id="perfil-nome" value="Firma Teste">'+fonte.slice(a,b)+'<script src="/js/nostr-empresa.js"></script></body></html>');return;
   }
@@ -43,7 +43,7 @@ const servidor = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ nomeEmpresa: 'Firma Teste', resumoPdf: '0x' + 'aa'.repeat(32), identificador: 'pedido-teste', identificadorAssinado: '0x' + 'bb'.repeat(32), prazo: 2000000000 })); return;
   }
   if (req.url === '/api/blockchain/concluir') { res.setHeader('Content-Type', 'application/pdf'); res.end('%PDF-1.4\nProva de teste\n%%EOF'); return; }
-  const mapas = { '/assineai/inventor': 'templates/inventor.html', '/assinatura': 'templates/assinatura.html', '/afirma/trator': 'templates/documentos-assinatura.html' };
+  const mapas = { '/assineai/inventor': 'templates/paginas/assinaturas/inventor.html', '/assinatura': 'templates/paginas/assinaturas/assinatura.html', '/afirma/trator': 'templates/paginas/assinaturas/documentos-assinatura.html' };
   const relativo = mapas[req.url] || 'static/' + req.url;
   const renderizado = path.resolve(__dirname, '../target/telas-trator-test', path.basename(relativo));
   const arquivo = mapas[req.url] && fs.existsSync(renderizado) ? renderizado : path.resolve(raiz, relativo);
@@ -51,6 +51,12 @@ const servidor = http.createServer(async (req, res) => {
   const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf' };
   res.setHeader('Content-Type', tipos[path.extname(arquivo)] || 'text/plain');
   if (req.url === '/assineai/inventor') res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'");
+  if (arquivo === path.resolve(raiz, 'templates/paginas/assinaturas/inventor.html')) {
+    const fragmento = fs.readFileSync(path.resolve(raiz, 'templates/fragmentos/organismos/inventor.html'), 'utf8');
+    const pagina = fs.readFileSync(arquivo, 'utf8');
+    res.end(pagina.replace('<th:block th:replace="~{fragmentos/organismos/inventor :: conteudo}"></th:block>', fragmento));
+    return;
+  }
   res.end(fs.readFileSync(arquivo));
 });
 (async () => {
@@ -203,10 +209,10 @@ const servidor = http.createServer(async (req, res) => {
     await pagina.waitForFunction(()=>document.getElementById('firma-nostr-estado').textContent.includes('pausadas'));
     assert.equal(publicacaoAtiva,false);
     assert.deepEqual(erros, []);
-    const assinaturaHtml = fs.readFileSync(path.join(raiz, 'templates/assinatura.html'), 'utf8');
+    const assinaturaHtml = fs.readFileSync(path.join(raiz, 'templates/paginas/assinaturas/assinatura.html'), 'utf8');
     assert.equal(assinaturaHtml.includes('/js/blockchain.js'), false);
     assert.equal(assinaturaHtml.includes('id="area-blockchain"'), false);
-    const documentosHtml = fs.readFileSync(path.join(raiz, 'templates/documentos-assinatura.html'), 'utf8');
+    const documentosHtml = fs.readFileSync(path.join(raiz, 'templates/paginas/assinaturas/documentos-assinatura.html'), 'utf8');
     assert.ok(documentosHtml.includes('id="tabela-telas"'));
     assert.ok(documentosHtml.includes('inventor :: conteudo'));
     console.log('OK: Inventor dentro do painel real do Trator, navegação anterior restaurada, assinatura NIP-07, downloads, integridade do PDF, adulteração, chave divergente, pedido divergente, recusa, alterações durante assinatura, celular, Ethereum simulado, desativação por política e extensão ausente.');

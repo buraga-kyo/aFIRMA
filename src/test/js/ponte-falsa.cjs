@@ -1,7 +1,7 @@
 // Transporte exclusivamente de teste: escuta só no loopback e nunca carrega Baileys.
 const servidorHttp = require('node:http'),
   criptografia = require('node:crypto');
-const qrTeste = require('../../../chat-baileys/node_modules/qrcode').toDataURL('FIRMA: QR SIMULADO, SEM CONEXAO REAL');
+const qrTeste = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8f8AAAAASUVORK5CYII=';
 const chave = process.env.FIRMA_TEST_BRIDGE_KEY || 'firma-ponte-local-de-testes-2026-chave',
   envios = [],
   contagens = new Map(),

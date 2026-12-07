@@ -43,5 +43,5 @@ Os comandos se reorganizam conforme a largura disponível. A tabela pode rolar n
 
 ## Onde conferir no código
 
-- [Template do Trator de assinaturas](src/main/resources/templates/documentos-assinatura.html) e [montagem da tela](src/main/resources/static/js/documentos-assinatura.js).
+- [Template do Trator de assinaturas](src/main/resources/templates/paginas/assinaturas/documentos-assinatura.html) e [montagem da tela](src/main/resources/static/js/documentos-assinatura.js).
 - [Estilos da barra e das abas](src/main/resources/static/css/trator-firma.css), [estilos compartilhados da tabela](src/main/resources/static/css/tabela-core.css) e [estilos da tela de documentos](src/main/resources/static/css/documentos-assinatura.css).

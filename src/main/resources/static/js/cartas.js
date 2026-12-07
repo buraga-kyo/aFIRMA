@@ -42,10 +42,10 @@
     endpoint: endereco,
     buscaEndpoint: endereco + '/plano-busca',
     larguraAcoes: 216,
-    slots: {
-      abasFinais: porId('tabela-telas').content.cloneNode(true),
-      comandos: porId('tabela-comandos').content.cloneNode(true),
-      rodape: porId('tabela-rodape').content.cloneNode(true)
+    templates: {
+      abasFinais: '#tabela-telas',
+      comandos: '#tabela-comandos',
+      rodape: '#tabela-rodape'
     },
     toast: aviso,
     colunas: [

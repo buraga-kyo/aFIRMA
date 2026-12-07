@@ -4,12 +4,12 @@ from pathlib import Path
 import re,json,subprocess,tempfile,html
 raiz=Path(__file__).resolve().parents[1]
 static=raiz/'src/main/resources/static'
-pagina=(raiz/'src/main/resources/templates/relacionamento-chat.html').read_text()
-fragmento=(raiz/'src/main/resources/templates/fragments/sistema.html').read_text()
+pagina=(raiz/'src/main/resources/templates/paginas/relacionamento/relacionamento-chat.html').read_text()
+fragmento=(raiz/'src/main/resources/templates/fragmentos/organismos/navegacao-firma.html').read_text()
 menus=''.join(f'<small class="firma-menu-grupo">{g}</small><a href="/sistema?modulo={m}"><span>◫</span><span>{g}</span></a>' for g,m in [('Operação','atendimentos'),('Cadastros','contatos'),('Comunicação','respostas')])
 fragmento=re.sub(r'<th:block.*?</th:block>',menus,fragmento,flags=re.S)
-pagina=pagina.replace('<div th:replace="~{fragments/sistema :: navegacao}"></div>',fragmento)
-pagina=pagina.replace('<div th:replace="~{fragments/trator :: acesso(false)}"></div>',re.sub(r'<div class="origem-rodape".*?</div>','',(raiz/'src/main/resources/templates/fragments/trator.html').read_text(),flags=re.S))
+pagina=pagina.replace('<div th:replace="~{fragmentos/organismos/navegacao-firma :: navegacao}"></div>',fragmento)
+pagina=pagina.replace('<div th:replace="~{fragmentos/organismos/acesso-trator :: acesso(false)}"></div>',re.sub(r'<div class="origem-rodape".*?</div>','',(raiz/'src/main/resources/templates/fragmentos/organismos/acesso-trator.html').read_text(),flags=re.S))
 js=re.findall(r'<script src="/js/([^"]+)"[^>]*></script>',pagina)
 pagina=re.sub(r'<script.*?</script>','',pagina,flags=re.S)
 pagina=re.sub(r'<link[^>]+href="/css/([^"]+)"[^>]*>',lambda m:'<style>'+re.sub(r'@import\s+url\([^)]*\)\s*;','',(static/'css'/m[1]).read_text())+'</style>',pagina)

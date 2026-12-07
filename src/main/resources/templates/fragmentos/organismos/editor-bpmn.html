@@ -1,0 +1,25 @@
+<dialog th:fragment="editor" xmlns:th="http://www.thymeleaf.org" id="regra-editor" class="modal-exportacao regra-editor" aria-labelledby="regra-editor-titulo">
+  <header>
+    <h2 id="regra-editor-titulo"></h2>
+    <button class="acao" type="button" data-fechar>Fechar</button>
+  </header>
+  <div id="regra-diagrama" class="regra-diagrama"></div>
+  <div class="regra-comandos">
+    <label>Vínculo da etapa selecionada
+      <select id="regra-vinculo" disabled>
+        <option value="">Selecione uma etapa</option>
+        <option value="preparar">Preparar e criar envelope</option>
+        <option value="notificar">Notificar signatários</option>
+        <option value="assinar">Coletar assinaturas</option>
+        <option value="finalizar">Finalizar envelope</option>
+        <option value="recusado">Recusa registrada</option>
+        <option value="cancelado">Cancelado</option>
+        <option value="inicio">Início</option>
+        <option value="fim">Concluído</option>
+      </select>
+    </label>
+    <button id="regra-salvar" class="acao" type="button" disabled>Salvar rascunho</button>
+    <button id="regra-publicar" class="acao primaria" type="button" disabled>Publicar</button>
+  </div>
+  <p id="regra-estado" role="status"></p>
+</dialog>

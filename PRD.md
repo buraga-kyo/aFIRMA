@@ -6,6 +6,8 @@ A aFIRMA reúne ferramentas de ERP e CRM sob uma interface e regras de negócio 
 
 O [Trator](TRATOR.md) é a interface comum para trabalhar com registros. O [DESIGN.md](DESIGN.md) é a referência visual.
 
+Projetos open source adotados como serviços externos são integrados por APIs ou webhooks. A aFIRMA concentra as regras de negócio e a operação dos fluxos.
+
 ## Primeira entrega funcional: assinatura digital
 
 A entrada é **+ Assinatura** no Trator. O wizard atual já prepara documentos, envia convites, oferece uma tela de assinatura e guarda histórico. A validação manual feita até aqui investigou o envio de e-mail. O fluxo completo e as demais opções do wizard ainda precisam de revisão.
@@ -41,7 +43,7 @@ A aceitação final exige que o responsável pelo produto percorra pessoalmente 
 
 ### Roteiro de aceite manual
 
-O ambiente local usa Mailpit para e-mail. Para validar destinatários reais de teste, configure o serviço de WhatsApp e o gateway de SMS com as variáveis de `.env.example`. Para abrir os convites em outro aparelho, use um ambiente de teste com endereço acessível ao aparelho.
+O ambiente local usa Mailpit para e-mail e sobe o WAHA com Baileys para WhatsApp. No painel do WAHA, conecte a sessão `default` pelo QR antes de testar convites ou códigos. Para SMS, configure o gateway com as variáveis de `.env.example`. Para abrir os convites em outro aparelho, use um ambiente de teste com endereço acessível ao aparelho.
 
 1. No Trator Regras de Negócio, abra **+ Assinatura**, salve o rascunho, publique e confira a versão.
 2. No Trator de Assinatura, abra **+ Assinatura**. Prepare um PDF e passe por todos os passos do wizard. Use destinatários de teste e confirme a entrega por e-mail, WhatsApp e SMS quando selecionar cada canal.
@@ -82,6 +84,10 @@ Quando uma etapa se repetir por signatário ou por tentativa, mantenha uma únic
 Para aprovar a primeira entrega do Trator, o responsável pelo produto cria e publica um rascunho de **+ Assinatura**, acompanha uma assinatura real em ambiente de teste e compara o diagrama com o histórico do envelope. As etapas confirmadas devem estar destacadas, e as etapas sem evidência devem aparecer como **sem registro**.
 
 Avaliar o [bpmn-js](https://github.com/bpmn-io/bpmn-js) para edição e visualização e o [Flowable](https://github.com/flowable/flowable-engine) para execução em uma fase posterior. A escolha depende da validação da integração e das licenças.
+
+## Relacionamento com o cliente
+
+O WAHA opera como serviço separado e cuida do pareamento por QR no próprio painel. Na primeira entrega, a aFIRMA usa essa sessão para os envios de assinatura. Conversas, histórico e pareamento dentro do Trator ficam para a fase de relacionamento com o cliente.
 
 ## Tabela GLOBAL
 

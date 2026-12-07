@@ -38,6 +38,18 @@ services:
     image: axllent/mailpit:v1.31.1
     ports:
       - "127.0.0.1:${AFIRMA_DEV_PORTA_MAILPIT:-8025}:8025"
+  waha:
+    image: devlikeapro/waha:noweb-2026.11.1
+    ports:
+      - "127.0.0.1:${AFIRMA_DEV_PORTA_WAHA:-3000}:3000"
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: NOWEB
+      WHATSAPP_START_SESSION: default
+      WAHA_API_KEY: ${AFIRMA_WAHA_API_KEY:-afirma-waha-api-local-2026}
+      WAHA_DASHBOARD_USERNAME: ${AFIRMA_WAHA_USUARIO:-afirma}
+      WAHA_DASHBOARD_PASSWORD: ${AFIRMA_WAHA_SENHA:-afirma-waha-local-2026}
+    volumes:
+      - waha_sessoes:/app/.sessions
   java:
     build:
       context: .
@@ -73,31 +85,14 @@ services:
       ASSINEAI_SMTP_STARTTLS: "false"
       APP_ASSINATURAS_ENTREGA_URL: ${APP_ASSINATURAS_ENTREGA_URL:-}
       APP_ASSINATURAS_ENTREGA_SEGREDO: ${APP_ASSINATURAS_ENTREGA_SEGREDO:-}
+      APP_ASSINATURAS_WHATSAPP_URL: http://waha:3000/api/sendText
+      APP_ASSINATURAS_WHATSAPP_CHAVE: ${AFIRMA_WAHA_API_KEY:-afirma-waha-api-local-2026}
       APP_ASSINATURAS_SMS_URL: ${APP_ASSINATURAS_SMS_URL:-}
       APP_ASSINATURAS_SMS_USUARIO: ${APP_ASSINATURAS_SMS_USUARIO:-}
       APP_ASSINATURAS_SMS_SENHA: ${APP_ASSINATURAS_SMS_SENHA:-}
       APP_FIRMA_ROTINAS: "false"
-      APP_CHAT_BRIDGE_KEY: afirma-dev-ponte-so-para-testes-locais
-      APP_CHAT_BRIDGE_URL: http://127.0.0.1:8092
     volumes:
       - java_data:/dados
-  baileys:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-      target: baileys
-    network_mode: service:java
-    depends_on:
-      java:
-        condition: service_started
-        restart: true
-    environment:
-      APP_CHAT_BRIDGE_KEY: afirma-dev-ponte-so-para-testes-locais
-      APP_CHAT_BACKEND_URL: http://127.0.0.1:8081
-      APP_CHAT_BRIDGE_PORT: "8092"
-      APP_CHAT_AUTH_DIR: /dados
-    volumes:
-      - baileys_data:/dados
   proxy:
     image: nginx:alpine
     # A tela de acesso de teste exige que a conexão chegue ao Java pelo loopback.
@@ -114,4 +109,4 @@ volumes:
   redis_data:
   minio_data:
   java_data:
-  baileys_data:
+  waha_sessoes:

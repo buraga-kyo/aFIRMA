@@ -1,0 +1,5 @@
+<label th:fragment="campo(texto, identificador, dica, obrigatorio)" xmlns:th="http://www.thymeleaf.org">
+  <th:block th:text="${texto}"></th:block>
+  <input th:id="${identificador}" type="password" autocomplete="off"
+         th:placeholder="${dica}" th:required="${obrigatorio}">
+</label>

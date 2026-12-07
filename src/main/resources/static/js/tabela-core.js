@@ -1,4 +1,4 @@
-/** Tabela reutilizável aFIRMA. Contrato público: docs/tabela.md. */
+/** Tabela reutilizável aFIRMA. Contrato público: TRATOR.md. */
 (() => {
   let sequencia = 0;
   const montadas = new WeakMap();

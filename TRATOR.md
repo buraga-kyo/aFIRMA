@@ -70,4 +70,4 @@ Para conteúdo dinâmico, use `slots` com um nó ou uma função `(destino, inst
 ## Código de referência
 
 - [Montagem do Trator](src/main/resources/static/js/trator-firma.js) e [núcleo da tabela](src/main/resources/static/js/tabela-core.js).
-- [Template de referência](src/main/resources/templates/documentos-assinatura.html) e [configuração da tela](src/main/resources/static/js/documentos-assinatura.js).
+- [Template de referência](src/main/resources/templates/paginas/assinaturas/documentos-assinatura.html) e [configuração da tela](src/main/resources/static/js/documentos-assinatura.js).

@@ -12,16 +12,6 @@ COPY --from=java-build /build/target/afirma.jar /app/afirma.jar
 COPY docker/dev-java.sh /app/dev-java.sh
 ENTRYPOINT ["/bin/sh", "/app/dev-java.sh"]
 
-FROM node:24-bookworm-slim AS baileys
-WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-COPY chat-baileys/package*.json ./
-RUN GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.https://github.com/.insteadOf \
-    GIT_CONFIG_VALUE_0=ssh://git@github.com/ npm ci --omit=dev --no-audit --no-fund
-COPY chat-baileys/*.cjs ./
-CMD ["node", "servidor.cjs"]
-
 FROM golang:1.25-bookworm AS minio-build
 WORKDIR /src
 RUN git clone --depth 1 --branch RELEASE.2025-09-07T16-13-09Z https://github.com/minio/minio.git .
