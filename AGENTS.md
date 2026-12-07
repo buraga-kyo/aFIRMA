@@ -8,6 +8,7 @@
 - O código deve ser escrito e comentado em português
 
 ## Regras
+- Use obrigatoriamente a skill [iniciar-tarefas](.agents/skills/iniciar-tarefas/SKILL.md) antes de trabalhar neste projeto. Siga o fluxo da skill para criar ou resolver issues, documentar o trabalho e entregar mudanças.
 - Sempre que for escrever uma tela nova siga o [DESIGN.md](DESIGN.md)
 - Sempre que for feito um pedido para criar ou atualizar algo analise o [PRD.md](PRD.md) e caso tenha algo fora ou divergente antes de implementar o que foi pedido rode a skill grill-me para refinar o pedido e atualizar o PRD conforme o que foi discutido para ser implementado ou não
 - Sempre que for adicionado um novo projeto open source na FIRMA deve ser atualizado a pagina inicial deixando o btn "aFIRMA ERP + CRM" por último, cada linha deve ter no máximo 5 módulos, quando ultrapassar criar uma linha

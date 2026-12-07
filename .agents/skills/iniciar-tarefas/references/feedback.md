@@ -1,0 +1,3 @@
+# Ciclo de melhoria da skill
+
+Durante o lote, registre erro de harness, regra que evitou falha e parada para decisão. Não adicione uma regra permanente na primeira ocorrência. Na revisão da skill sob demanda, confronte pelo menos duas ocorrências, trabalho aceito e exceções válidas. Promova a correção ao dono mais forte: código ou script quando verificável, referência quando depende de contexto, julgamento quando qualitativa. Teste o caso que falhou e um caso válido. Remova regra superada ou nunca usada após evidência suficiente. Compare lotes do mesmo modelo e esforço; mudança de agente não é automaticamente melhora da skill.

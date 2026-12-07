@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+limit="${TETO_COMMIT:-200}"
+[[ "$limit" =~ ^[0-9]+$ ]] || { echo 'TETO_COMMIT inválido' >&2; exit 2; }
+count="$(git diff --cached --numstat | awk -F '\t' '$1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ {sum += $1+$2} END {print sum+0}')"
+if (( count > limit )); then
+  echo "Commit com $count linhas revisáveis; teto $limit. Divida por responsabilidade." >&2
+  exit 1
+fi
+old="$(git config --worktree --get afirma.originalHooksPath || true)"
+if [[ -n "$old" && -x "$old/pre-commit" ]]; then "$old/pre-commit" "$@"; fi

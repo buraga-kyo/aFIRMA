@@ -1,0 +1,7 @@
+# Worktrees e ambiente local
+
+Localize o clone de `buraga-kyo/aFIRMA`, confirme remoto e status, busque `origin/main`. Reuse branch/PR existente após a triagem; não crie nova branch para correção de QA sem motivo. Para issue nova: `git worktree add -b <numero>-<assunto> <diretorio> origin/main`. Registre SHA inicial, instale hooks com `install-worktree-hooks.sh` no worktree e confira `core.hooksPath`. Antes do PR, integre `origin/main`, preserve a intenção da issue e repita gates que o conflito afeta. Não altere checkout principal nem outro worktree.
+
+O repositório atual tem Java/Maven wrapper e `compose.dev.yaml`. Use o preflight para confirmar ferramentas e comandos atuais. `up-worktree-env.sh <wt> <slot>` usa projeto Compose e portas próprias para cada slot, recusa slot ocupado e exige resposta HTTP sem erro. `down-worktree-env.sh` desliga o projeto sem apagar volumes. Confira saúde dos serviços, login e fluxo de teste da issue antes de prometer uma URL; resposta da raiz não prova o caminho completo. Segredos reais não entram na receita. Quando houver canal externo ainda sem configuração, informe a limitação.
+
+O usuário valida manualmente o produto. O agente pode rodar regressão automatizada apropriada e preparar ambiente, mas não declara aceite manual. Para assinatura, respeite o PRD atual: cada opção liberada requer execução real em ambiente de teste, regressão automatizada e validação pessoal do responsável. Desligue ambiente só quando ele terminar; remova worktree apenas depois de conferir alterações e commits locais.
