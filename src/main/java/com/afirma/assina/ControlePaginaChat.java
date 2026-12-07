@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class ControlePaginaChat {
 	@GetMapping("/chat")
-	public String chat() { return "relacionamento-chat"; }
+	public String chat() { return "paginas/relacionamento/relacionamento-chat"; }
 
 	@GetMapping("/chat/canais")
 	public String canais() { return "redirect:/sistema?modulo=canais"; }

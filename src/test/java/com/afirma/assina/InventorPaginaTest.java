@@ -20,11 +20,11 @@ class InventorPaginaTest {
   @Test
   void abreBancadaPropria() {
     var modelo = new org.springframework.ui.ExtendedModelMap();
-    assertEquals("documentos-assinatura", new ControlePaginaAssinatura().inventor(modelo));
+    assertEquals("paginas/assinaturas/documentos-assinatura", new ControlePaginaAssinatura().inventor(modelo));
     assertEquals("inventor", modelo.get("telaTrator"));
-    assertEquals("documentos-assinatura", new ControlePaginaAssinatura().configurarInventor(modelo));
+    assertEquals("paginas/assinaturas/documentos-assinatura", new ControlePaginaAssinatura().configurarInventor(modelo));
     assertEquals("conexoes", modelo.get("telaTrator"));
-    assertEquals("assinatura", new ControlePaginaAssinatura().assinatura());
+    assertEquals("paginas/assinaturas/assinatura", new ControlePaginaAssinatura().assinatura());
   }
 
   @Test

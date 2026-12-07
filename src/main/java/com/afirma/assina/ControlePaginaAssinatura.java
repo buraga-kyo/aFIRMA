@@ -9,52 +9,52 @@ public class ControlePaginaAssinatura {
 
   @GetMapping({ "/", "/institucional" })
   public String inicio() {
-    return "inicio";
+    return "paginas/institucional/inicio";
   }
 
   @GetMapping("/assineai/pagina-assinatura")
   public String paginaAssinatura() {
-    return "pagina-assinatura";
+    return "paginas/assinaturas/pagina-assinatura";
   }
 
   @GetMapping("/assineai/inventor")
   public String inventor(Model modeloPagina) {
     modeloPagina.addAttribute("telaTrator", "inventor");
-    return "documentos-assinatura";
+    return "paginas/assinaturas/documentos-assinatura";
   }
 
   @GetMapping("/assineai/inventor/configuracao")
-  public String configurarInventor(Model modeloPagina) { modeloPagina.addAttribute("telaTrator", "conexoes"); return "documentos-assinatura"; }
+  public String configurarInventor(Model modeloPagina) { modeloPagina.addAttribute("telaTrator", "conexoes"); return "paginas/assinaturas/documentos-assinatura"; }
 
   @GetMapping("/assineai/modelos-email")
   public String modelosEmail(Model modeloPagina) {
     modeloPagina.addAttribute("telaTrator", "emails");
     modeloPagina.addAttribute("variaveisEmail", VariaveisEmailAssinatura.catalogo());
     modeloPagina.addAttribute("momentosEmail", MomentoEmailAssinatura.values());
-    return "documentos-assinatura";
+    return "paginas/assinaturas/documentos-assinatura";
   }
 
   @GetMapping("/assinatura")
   public String assinatura() {
-    return "assinatura";
+    return "paginas/assinaturas/assinatura";
   }
 
   @GetMapping("/afirma/regras-de-negocio")
-  public String regrasNegocio() { return "regras-negocio"; }
+  public String regrasNegocio() { return "paginas/regras-de-negocio/regras-negocio"; }
 
   @GetMapping({"/afirma/trator", "/assineai/trator", "/assinatura/documentos"})
   public String documentos(Model modeloPagina) {
-    return "documentos-assinatura";
+    return "paginas/assinaturas/documentos-assinatura";
   }
 
   @GetMapping("/preparar-assinaturas")
   public String prepararAssinaturas() {
-    return "preparar-assinaturas";
+    return "paginas/assinaturas/preparar-assinaturas";
   }
 
   @GetMapping({"/convite", "/convite/", "/convite/{token}"})
   public String convite() {
-    return "convite";
+    return "paginas/assinaturas/convite";
   }
 
   @GetMapping({
@@ -62,17 +62,17 @@ public class ControlePaginaAssinatura {
     "/web-panels/criar-assinatura/{token}",
   })
   public String conviteProducao() {
-    return "convite-legado";
+    return "paginas/assinaturas/convite-legado";
   }
 
   @GetMapping({"/web-panels/autenticidade-documento/{token}", "/web-panels/autenticidade-assinatura/{token}"})
   public String autenticidadeProducao() {
-    return "autenticidade-assineai";
+    return "paginas/assinaturas/autenticidade-assineai";
   }
 
   @GetMapping("/firma")
   public String empresa() {
-    return "empresa-assineai";
+    return "paginas/assinaturas/empresa-assineai";
   }
 
   @GetMapping("/empresa")
@@ -82,6 +82,6 @@ public class ControlePaginaAssinatura {
 
   @GetMapping("/advai")
   public String advai() {
-    return "advai";
+    return "paginas/propostas/advai";
   }
 }

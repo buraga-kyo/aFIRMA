@@ -1,4 +1,4 @@
-# Atomic Design da aFIRMA
+# Atomic Design da FIRMA
 
 Este documento define como organizar e compor o frontend da aFIRMA com Thymeleaf, CSS e JavaScript. Aplica-se a todo o frontend. A reorganização será feita por módulos, preservando os fluxos existentes em cada etapa.
 
@@ -34,10 +34,10 @@ Em caso de dúvida, classifique pela tarefa da peça. Um campo de busca continua
 | Moléculas compartilhadas em Thymeleaf | `src/main/resources/templates/fragmentos/moleculas/` |
 | Organismos compartilhados em Thymeleaf | `src/main/resources/templates/fragmentos/organismos/` |
 | Estruturas compartilhadas de página em Thymeleaf | `src/main/resources/templates/fragmentos/modelos/` |
-| Páginas Thymeleaf | `src/main/resources/templates/`, identificadas pela tela ou módulo |
+| Páginas Thymeleaf | `src/main/resources/templates/paginas/<modulo>/`, identificadas pela tela |
 | JavaScript e CSS da tela | `src/main/resources/static/js/` e `src/main/resources/static/css/`, identificados pela tela ou módulo |
 
-Use nomes em português e arquivos em minúsculas com hífens. A estrutura acima é o destino da migração. Hoje, os fragmentos compartilhados ficam em `templates/fragments/`. Ao mover um fragmento, atualize seus consumidores no mesmo passo.
+Use nomes em português e arquivos em minúsculas com hífens. Ao mover uma página ou fragmento, atualize os controladores, consumidores e testes no mesmo passo. As URLs públicas continuam apontando para as mesmas telas.
 
 O editor de e-mail em `frontend/email/` também segue as responsabilidades das camadas. Seus componentes React permanecem no projeto do editor e são organizados por camada conforme forem compartilhados. A página Thymeleaf que hospeda o editor integra o componente ao fluxo da tela.
 
@@ -54,7 +54,7 @@ O editor de e-mail em `frontend/email/` também segue as responsabilidades das c
 
 **Regras de Negócio** é uma página. Ela usa `FirmaTrator.montar` para fornecer colunas, endpoint e comandos. A montagem compõe a estrutura compartilhada, e `FirmaTabela` fornece o organismo de tabela. **Abrir BPMN** é um botão que dispara uma ação da página. O editor é um organismo que recebe o diagrama e permite sua edição.
 
-Consulte a [página](src/main/resources/templates/regras-negocio.html), seu [script](src/main/resources/static/js/regras-negocio.js) e a [montagem compartilhada](src/main/resources/static/js/trator-firma.js).
+Consulte a [página](src/main/resources/templates/paginas/regras-de-negocio/regras-negocio.html), seu [script](src/main/resources/static/js/regras-negocio.js) e a [montagem compartilhada](src/main/resources/static/js/trator-firma.js).
 
 ## Checklist de migração
 

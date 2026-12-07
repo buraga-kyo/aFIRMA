@@ -9,7 +9,7 @@ const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf'
 const servidor = http.createServer((req, res) => {
   if (req.url.startsWith('/fixture')) {
     const legado = req.url.includes('legado');
-    const html = fs.readFileSync(path.join(raiz, 'templates', legado ? 'convite-legado.html' : 'convite.html'), 'utf8');
+    const html = fs.readFileSync(path.join(raiz, 'templates', 'paginas', 'assinaturas', legado ? 'convite-legado.html' : 'convite.html'), 'utf8');
     const grupos = ['assinatura', 'rubrica'].map(nome => {
       const inicio = html.lastIndexOf('<div', html.indexOf(`id="grupo-${nome}"`));
       return html.slice(inicio, html.indexOf('</div>', inicio) + 6).replace(/\bhidden(?:="")?/, '');

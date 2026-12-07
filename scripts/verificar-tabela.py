@@ -28,8 +28,8 @@ nucleo = '<!doctype html><meta charset="utf-8">' + css(recursos / 'css/tabela-co
 nucleo += script(recursos / 'js/tabela-core.js')
 nucleo += script(raiz / 'src/test/js/tabela-core.browser.js') + '</body>'
 
-pagina = (raiz / 'src/main/resources/templates/documentos-assinatura.html').read_text()
-pagina = pagina.replace('<div th:replace="~{fragments/trator :: acesso(true)}"></div>', (raiz / 'src/main/resources/templates/fragments/trator.html').read_text())
+pagina = (raiz / 'src/main/resources/templates/paginas/assinaturas/documentos-assinatura.html').read_text()
+pagina = pagina.replace("<div th:replace=\"~{fragmentos/organismos/acesso-trator :: acesso(${telaTrator != 'emails'})}\"></div>", (raiz / 'src/main/resources/templates/fragmentos/organismos/acesso-trator.html').read_text())
 pagina = re.sub(r'<script.*?</script>', '', pagina, flags=re.S)
 pagina = re.sub(r'<link[^>]+href="(/css/[^\"]+)"[^>]*>', lambda m: css(recursos / m.group(1).lstrip('/')), pagina)
 preparar = '''<script>

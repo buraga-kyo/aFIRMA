@@ -17,10 +17,10 @@ public class ControlePaginaFirma {
       @RequestParam(defaultValue = "canais") String modulo,
       @RequestParam(defaultValue = "false") boolean incorporado,
       Model modeloPagina) {
-    if (modulo.equals("indicadores")) return "relacionamento-indicadores";
+    if (modulo.equals("indicadores")) return "paginas/relacionamento/relacionamento-indicadores";
     servico.modulo(modulo);
     modeloPagina.addAttribute("moduloFirma", modulo);
     modeloPagina.addAttribute("incorporado", incorporado);
-    return "relacionamento";
+    return "paginas/relacionamento/relacionamento";
   }
 }

@@ -1,0 +1,5 @@
+<main th:fragment="estrutura(identificador, classeAdicional, conteudo)"
+      th:id="${identificador}" class="lista-documentos" th:classappend="${classeAdicional}"
+      data-largura="total" xmlns:th="http://www.thymeleaf.org">
+  <th:block th:replace="${conteudo}"></th:block>
+</main>
