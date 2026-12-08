@@ -16,31 +16,32 @@ const origem = new URL(endereco).origin;
       protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
       isUserVerified: true, automaticPresenceSimulation: true
     } });
-    await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
-    const cadastrar = pagina.getByRole('button', { name: 'Cadastrar passkey' });
     const resposta = pagina.waitForResponse(r => new URL(r.url()).pathname === '/api/passkey/cadastro');
-    await cadastrar.click();
-    const resultado = await resposta;
-    assert.equal(resultado.status(), 204);
-    await pagina.getByLabel('Mensagens daFIRMA').getByText('Passkey cadastrada.').waitFor();
+    await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
+    assert.equal((await resposta).status(), 204);
+    assert.equal(pagina.url(), origem + '/entrar');
+    await pagina.getByText('Passkey cadastrada.', { exact: true }).waitFor();
     await pagina.goto('about:blank');
     await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
-    await cadastrar.click();
-    await pagina.getByLabel('Mensagens daFIRMA').getByText('Convite inválido ou vencido. Solicite um novo cadastro.').waitFor();
+    await pagina.getByText('Convite inválido ou vencido. Solicite um novo cadastro.', { exact: true }).waitFor();
     const base = new URL(endereco).origin;
     await pagina.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await pagina.getByRole('link', { name: 'ENTRAR', exact: true }).click();
     await pagina.waitForURL(base + '/entrar');
     async function entrar() {
       const chegada = pagina.waitForResponse(r => new URL(r.url()).pathname === '/api/passkey/login');
-      await pagina.getByRole('button', { name: 'Entrar com passkey' }).click();
+      await pagina.getByRole('button', { name: 'ENTRAR', exact: true }).click();
       const resultado = await chegada;
       assert.equal(resultado.status(), 204);
     }
+    const listas = ['/api/envelopes/documentos', '/api/assineai/assinaturas'].map(rota =>
+      pagina.waitForResponse(resposta => new URL(resposta.url()).pathname === rota && resposta.ok()));
     await entrar();
     await pagina.waitForURL(base + '/afirma/trator');
+    await Promise.all(listas);
     assert.equal(await pagina.locator('.rodape-fixo-trator, #lista-token, #lista-chave, #lista-conectar').count(), 0);
-    assert.ok(await pagina.locator('#fonte-assinaturas').isVisible());
+    const comandos = pagina.locator('.lista-toolbar .toolbar-grupo');
+    assert.equal(await pagina.locator('#fonte-assinaturas').count(), 0);
     const sessao = await pagina.evaluate(async () => (await fetch('/api/passkey/sessao')).json());
     assert.ok(sessao.expiraEm > Date.now() + 86390000);
     assert.ok(sessao.expiraEm <= Date.now() + 86400000);
@@ -60,7 +61,7 @@ const origem = new URL(endereco).origin;
     const origemInvalida = await pagina.request.post(base + '/api/assineai/empresa/certificado',
       { headers: { Origin: 'https://outro.example.test', Cookie: cookie.name + '=' + cookie.value } });
     assert.equal(origemInvalida.status(), 403);
-    await pagina.getByRole('button', { name: 'Sair', exact: true }).click();
+    await comandos.getByRole('button', { name: 'Sair', exact: true }).click();
     await pagina.waitForURL(base + '/entrar');
     await pagina.goto(base + '/preparar-assinaturas', { waitUntil: 'domcontentloaded' });
     await pagina.waitForURL(base + '/entrar');

@@ -52,14 +52,16 @@
           secao.hidden = true;
           for (const campo of secao.querySelectorAll('input, textarea, select')) campo.required = false;
         }
-        const area = document.querySelector('header') || document.querySelector('main') || document.body;
+        const comandos = document.querySelector('.lista-toolbar .toolbar-grupo');
+        const navegacao = document.querySelector('main > .trator-firma');
         const sair = document.createElement('button');
         sair.type = 'button';
-        sair.className = 'botao-carteira';
+        sair.className = comandos ? 'acao' : navegacao ? 'trator-aba' : 'botao-carteira';
         sair.id = 'sair-passkey';
         sair.textContent = 'Sair';
         sair.onclick = desconectar;
-        area.prepend(sair);
+        if (comandos || navegacao) (comandos || navegacao).append(sair);
+        else (document.querySelector('header, main') || document.body).prepend(sair);
         confirmarSessao().catch(() => {});
       }, { once: true });
       window.addEventListener('pageshow', evento => { if (evento.persisted) confirmarSessao().catch(() => {}); });

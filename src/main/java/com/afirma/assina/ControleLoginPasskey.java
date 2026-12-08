@@ -33,7 +33,8 @@ class ControleLoginPasskey {
     @GetMapping("/entrar")
     String pagina(HttpServletRequest pedido, HttpServletResponse resposta) {
         resposta.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-        return piloto.ativo() && sessoes.buscar(pedido) != null ? "redirect:/afirma/trator" : "paginas/acesso/entrar-passkey";
+        return pedido.getParameter("cadastro") == null && piloto.ativo() && sessoes.buscar(pedido) != null
+            ? "redirect:/afirma/trator" : "paginas/acesso/entrar-passkey";
     }
 
     @ResponseBody

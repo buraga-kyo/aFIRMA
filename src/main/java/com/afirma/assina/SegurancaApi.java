@@ -94,7 +94,8 @@ public class SegurancaApi {
           )
           .permitAll()
           .requestMatchers(HttpMethod.POST, "/api/passkey/cadastro/opcoes", "/api/passkey/cadastro",
-              "/api/passkey/login/opcoes", "/api/passkey/login", "/api/passkey/sair").permitAll()
+              "/api/passkey/login/opcoes", "/api/passkey/login", "/api/passkey/sair",
+              "/api/passkey/cadastro/convite").permitAll()
           .requestMatchers("/api/acesso/**").permitAll()
           .requestMatchers("/api/convites/**")
           .permitAll()

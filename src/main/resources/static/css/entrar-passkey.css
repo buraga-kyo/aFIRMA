@@ -1,0 +1,100 @@
+.entrada-passkey {
+  background: var(--background);
+}
+
+.porteira {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  max-width: none;
+  padding: 64px max(8vw, 24px);
+  background:
+    linear-gradient(90deg, rgb(9 27 17 / 96%) 0%, rgb(9 27 17 / 77%) 32%, rgb(9 27 17 / 18%) 69%),
+    url('/css/porteira-afirma.webp') 58% center / cover no-repeat;
+}
+
+.porteira-acesso {
+  width: min(100%, 25rem);
+}
+
+.porteira h1 {
+  margin: 0 0 18px;
+  font-size: clamp(3rem, 8vw, 6.4rem);
+  letter-spacing: -.085em;
+}
+
+.porteira p {
+  color: var(--foreground);
+}
+
+.porteira-acesso > p:first-of-type {
+  margin-bottom: 28px;
+}
+
+.porteira-entrar {
+  min-width: 12rem;
+  cursor: pointer;
+}
+
+.porteira-cadastro {
+  margin-top: 28px;
+  max-width: 21rem;
+}
+
+.porteira-cadastro summary {
+  width: fit-content;
+  color: var(--foreground);
+  font-size: .9375rem;
+  text-underline-offset: .24em;
+  cursor: pointer;
+}
+
+.porteira-cadastro summary:hover {
+  text-decoration: underline;
+}
+
+.porteira-cadastro form {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 18px;
+}
+
+.porteira-cadastro input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--background);
+  color: var(--foreground);
+  border: 2px solid var(--border);
+  font: inherit;
+}
+
+.porteira-cadastro .botao {
+  min-height: 42px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.porteira [role="status"] {
+  margin: 12px 0 0;
+  font-size: .875rem;
+}
+
+.porteira [hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .porteira {
+    align-items: end;
+    padding: 45vh 24px 44px;
+    background:
+      linear-gradient(0deg, rgb(9 27 17 / 99%) 8%, rgb(9 27 17 / 89%) 38%, rgb(9 27 17 / 18%) 74%),
+      url('/css/porteira-afirma.webp') 62% center / cover no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .porteira .botao { transition: none; }
+}
