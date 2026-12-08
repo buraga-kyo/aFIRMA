@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Cadastrar passkey | aFIRMA</title>
+  <link rel="stylesheet" href="/css/assinatura.css">
+  <link rel="stylesheet" href="/css/mensagens-firma.css">
+  <script defer src="/js/mensagens-firma.js"></script>
+  <script defer src="/js/cadastrar-passkey.js"></script>
+</head>
+<body>
+  <header class="topo"><a class="marca" href="/">aFIRMA<span class="marca-ponto">.</span></a></header>
+  <main>
+    <section class="area-trabalho" aria-labelledby="titulo">
+      <div class="cabecalho-area"><h2 id="titulo">Cadastrar passkey</h2></div>
+      <div class="etapa">
+        <p>Abra o Bitwarden e desbloqueie seu cofre antes de cadastrar a passkey da aFIRMA.</p>
+        <button class="botao-carteira" id="cadastrar-passkey" type="button">Cadastrar passkey</button>
+        <p id="situacao-passkey" role="status" data-firma-mensagem hidden></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
