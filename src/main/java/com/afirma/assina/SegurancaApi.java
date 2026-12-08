@@ -38,7 +38,8 @@ public class SegurancaApi {
   SecurityFilterChain configurar(
     HttpSecurity segurancaHttp,
     @Value("${APP_API_KEY_SHA256:}") String resumoChaveApi,
-    Environment ambiente
+    Environment ambiente, SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origemPasskey,
+    PilotoPasskey piloto, IdentidadeAssineai identidades
   ) throws Exception {
     if (ambiente.matchesProfiles("local-test")) {
       try {
@@ -131,6 +132,8 @@ public class SegurancaApi {
           .denyAll()
       )
       .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+      .addFilterBefore(new FiltroSessaoPasskey(sessoes, origemPasskey, piloto, identidades),
+          BearerTokenAuthenticationFilter.class)
       .addFilterAfter(
         new FiltroChaveApi(resumoChaveApi),
         BearerTokenAuthenticationFilter.class

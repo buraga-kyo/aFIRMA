@@ -26,7 +26,7 @@ public class FiltroChaveApi extends OncePerRequestFilter {
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest requisicao) {
 		String caminho = requisicao.getServletPath();
-		return !caminho.startsWith("/api/pdfs/")
+		return requisicao.getAttribute(FiltroSessaoPasskey.IDENTIDADE) != null || !caminho.startsWith("/api/pdfs/")
 				&& !caminho.startsWith("/api/advai/")
 				&& !caminho.startsWith("/api/envelopes")
 				&& !caminho.startsWith("/api/relacionamento/")

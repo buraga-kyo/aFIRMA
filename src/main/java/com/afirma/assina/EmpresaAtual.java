@@ -17,6 +17,15 @@ public class EmpresaAtual {
 		if (usuario == null || !usuario.isAuthenticated())
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
 		Object principal = usuario.getPrincipal();
+		if (principal instanceof String identidade && identidade.matches("firma:[1-9][0-9]*")) {
+			var empresas = banco.queryForList("""
+				SELECT v.empresa_id FROM firma_relacionamento_empresa v
+				JOIN firma_identidade."Usuario" u ON u."UsuarioClienteId"=v.cliente_id AND u."RepositorioId"=v.repositorio_id
+				WHERE u.id=?
+				""", Long.class, Long.parseLong(identidade.substring(6)));
+			if (empresas.size() != 1) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Empresa não vinculada");
+			return conferir(empresas.getFirst());
+		}
 		if (principal instanceof Jwt token) {
 			Object valor = token.getClaim("empresa_id");
 			if (valor instanceof Number numero && numero.longValue() > 0) return conferir(numero.longValue());

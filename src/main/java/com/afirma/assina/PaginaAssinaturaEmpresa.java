@@ -22,7 +22,9 @@ public class PaginaAssinaturaEmpresa {
 
   public Configuracao doUsuarioAtual() {
     var acesso = SecurityContextHolder.getContext().getAuthentication();
-    if (acesso == null || !(acesso.getPrincipal() instanceof Jwt jwt)) return null;
+    if (acesso == null) return null;
+    if (acesso.getPrincipal() instanceof String nome && nome.startsWith("firma:")) return daIdentidade(nome);
+    if (!(acesso.getPrincipal() instanceof Jwt jwt)) return null;
     return daEmpresa(identidade.empresa("jwt:" + jwt.getIssuer() + ":" + jwt.getSubject()));
   }
 
