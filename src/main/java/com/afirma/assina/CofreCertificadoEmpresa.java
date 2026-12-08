@@ -40,27 +40,27 @@ public class CofreCertificadoEmpresa {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Situacao salvar(long empresa, String responsavel, MultipartFile arquivo, String senhaInformada) {
+    public Situacao salvar(long empresa, String responsavel, MultipartFile arquivo, String senhaInformada, Boolean permissaoVencido) {
         exigirChave();
         if (senhaInformada == null || senhaInformada.isBlank() || senhaInformada.length() > 256) throw new ErroAssinatura("Informe a senha do certificado (até 256 caracteres)");
         byte[] original = validador.validarCertificado(arquivo);
         char[] senhaOriginal = senhaInformada.toCharArray();
         byte[] senhaEmBytes = null;
         try {
-            var titular = assinador.consultarCertificado(original, senhaOriginal, permitirVencido);
+            var titular = assinador.consultarCertificado(original, senhaOriginal, permissaoVencido == null ? permitirVencido : permissaoVencido);
             byte[] protegido = cifrar(empresa, original, true);
             senhaEmBytes = senhaInformada.getBytes(StandardCharsets.UTF_8);
             byte[] senhaProtegida = cifrar(empresa, senhaEmBytes, true, "senha");
             banco.update("""
-                INSERT INTO certificado_empresa(empresa_id,pfx_protegido,chave_protecao,titular,numero_serie,valido_ate,cadastrado_em,responsavel,senha_protegida,formato)
-                VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP,?,?,2) ON CONFLICT(empresa_id) DO UPDATE SET
+                INSERT INTO certificado_empresa(empresa_id,pfx_protegido,chave_protecao,titular,numero_serie,valido_ate,cadastrado_em,responsavel,senha_protegida,formato,permitir_vencido)
+                VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP,?,?,2,?) ON CONFLICT(empresa_id) DO UPDATE SET
                 pfx_protegido=EXCLUDED.pfx_protegido,chave_protecao=EXCLUDED.chave_protecao,titular=EXCLUDED.titular,
-                numero_serie=EXCLUDED.numero_serie,valido_ate=EXCLUDED.valido_ate,cadastrado_em=CURRENT_TIMESTAMP,responsavel=EXCLUDED.responsavel,senha_protegida=EXCLUDED.senha_protegida,formato=2
-                """, empresa, protegido, identificadorChave, titular.titular(), titular.numeroSerie(), Timestamp.from(titular.validoAte()), responsavel, senhaProtegida);
+                numero_serie=EXCLUDED.numero_serie,valido_ate=EXCLUDED.valido_ate,cadastrado_em=CURRENT_TIMESTAMP,responsavel=EXCLUDED.responsavel,senha_protegida=EXCLUDED.senha_protegida,formato=2,permitir_vencido=EXCLUDED.permitir_vencido
+                """, empresa, protegido, identificadorChave, titular.titular(), titular.numeroSerie(), Timestamp.from(titular.validoAte()), responsavel, senhaProtegida, permissaoVencido);
             registrar(empresa, responsavel, "CADASTRADO", titular.numeroSerie());
             return situacao(empresa);
         } catch (java.security.cert.CertificateExpiredException erro) {
-            throw new ErroAssinatura("Certificado vencido. Seu uso precisa estar permitido na configuração do servidor");
+            throw new ErroAssinatura("Certificado vencido. Autorize o uso no cadastro ou envie um certificado válido");
         } catch (java.security.cert.CertificateNotYetValidException erro) {
             throw new ErroAssinatura("Certificado ainda não é válido");
         } catch (ErroAssinatura | org.springframework.web.server.ResponseStatusException erro) {
@@ -74,7 +74,7 @@ public class CofreCertificadoEmpresa {
     }
 
     public Optional<CertificadoConfiguradoEmpresa.Material> carregar(long empresa) {
-        var linhas = banco.queryForList("SELECT pfx_protegido,chave_protecao,senha_protegida,formato FROM certificado_empresa WHERE empresa_id=?", empresa);
+        var linhas = banco.queryForList("SELECT pfx_protegido,chave_protecao,senha_protegida,formato,permitir_vencido FROM certificado_empresa WHERE empresa_id=?", empresa);
         if (linhas.isEmpty()) return Optional.empty();
         exigirChave();
         if (!identificadorChave.equals(linhas.getFirst().get("chave_protecao"))) throw new ErroAssinatura("A chave do cofre mudou. Restaure a chave correspondente ou cadastre novamente o certificado");
@@ -89,8 +89,10 @@ public class CofreCertificadoEmpresa {
                     if (caracteres.hasArray()) Arrays.fill(caracteres.array(), '\0');
                 } finally { Arrays.fill(senhaAberta, (byte) 0); }
             } else senha = senhaInterna(empresa);
-            var titular = assinador.consultarCertificado(pfx, senha, permitirVencido);
-            return Optional.of(new CertificadoConfiguradoEmpresa.Material(pfx, senha, titular));
+            var permissao = (Boolean) linhas.getFirst().get("permitir_vencido");
+            boolean aceitarVencido = permissao == null ? permitirVencido : permissao;
+            var titular = assinador.consultarCertificado(pfx, senha, aceitarVencido);
+            return Optional.of(new CertificadoConfiguradoEmpresa.Material(pfx, senha, titular, aceitarVencido));
         } catch (Exception erro) {
             if (pfx != null) Arrays.fill(pfx, (byte) 0);
             if (senha != null) Arrays.fill(senha, '\0');

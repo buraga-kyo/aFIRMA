@@ -38,6 +38,10 @@ final class ArquivosAssinaturaTeste {
 	}
 
 	static Certificado certificado(boolean permiteAssinatura, String algoritmoTitular) throws Exception {
+		return certificado(permiteAssinatura, algoritmoTitular, Instant.now());
+	}
+
+	static Certificado certificado(boolean permiteAssinatura, String algoritmoTitular, Instant referencia) throws Exception {
 		KeyPairGenerator gerador = KeyPairGenerator.getInstance("RSA");
 		gerador.initialize(2048);
 		KeyPair chavesAutoridade = gerador.generateKeyPair();
@@ -49,8 +53,8 @@ final class ArquivosAssinaturaTeste {
 		} else chavesTitular = gerador.generateKeyPair();
 		X500Name nomeAutoridade = new X500Name("CN=Autoridade de testes aFIRMA");
 		X500Name nomeTitular = new X500Name("CN=Empresa de testes aFIRMA");
-		Date inicio = Date.from(Instant.now().minusSeconds(60));
-		Date fim = Date.from(Instant.now().plusSeconds(86400));
+		Date inicio = Date.from(referencia.minusSeconds(60));
+		Date fim = Date.from(referencia.plusSeconds(86400));
 		var construtorRaiz = new JcaX509v3CertificateBuilder(nomeAutoridade, BigInteger.ONE,
 				inicio, fim, nomeAutoridade, chavesAutoridade.getPublic());
 		construtorRaiz.addExtension(Extension.basicConstraints, true, new BasicConstraints(true));

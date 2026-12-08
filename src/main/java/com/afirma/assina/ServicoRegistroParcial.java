@@ -134,7 +134,7 @@ public class ServicoRegistroParcial {
             String dispositivo, String operador, String contexto) throws Exception {
         if (envelope.getEmpresaAssinouEm() != null) return;
         try (var material = carregarCertificado(envelope)) {
-            assinarEmpresa(envelope, original, material.dados(), material.senha(), coleta, dispositivo, operador, contexto);
+            assinarEmpresa(envelope, original, material.dados(), material.senha(), coleta, dispositivo, operador, contexto, material.permitirVencido());
         }
     }
 
@@ -144,6 +144,12 @@ public class ServicoRegistroParcial {
 
     public void assinarEmpresa(EnvelopeAssinatura envelope, byte[] original, byte[] certificado, char[] senha,
             ColetaDadosAssinatura.Dados coleta, String dispositivo, String operador, String contexto) throws Exception {
+        assinarEmpresa(envelope, original, certificado, senha, coleta, dispositivo, operador, contexto, permitirVencido);
+    }
+
+    void assinarEmpresa(EnvelopeAssinatura envelope, byte[] original, byte[] certificado, char[] senha,
+            ColetaDadosAssinatura.Dados coleta, String dispositivo, String operador, String contexto,
+            boolean permitirVencido) throws Exception {
         if (envelope.getEmpresaAssinouEm() != null) return;
         long empresa = ((Number) configuracao(envelope).get("empresaId")).longValue();
         var dadosResponsavel = participa(envelope) ? responsavelEmpresa.preparar(empresa, coleta, dispositivo, operador, contexto) : Map.<String, Object>of();

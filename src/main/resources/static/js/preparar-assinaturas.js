@@ -77,6 +77,7 @@ const nomeDocumento = document.getElementById("nome-documento");
 const cadastroCertificado = document.getElementById("cadastro-certificado-empresa");
 const arquivoCertificado = document.getElementById("cadastro-certificado-arquivo");
 const senhaCertificado = document.getElementById("cadastro-certificado-senha");
+const permitirCertificadoVencido = document.getElementById("cadastro-certificado-permitir-vencido");
 const rotulosMetodos = {
   tela: "Assinatura na tela",
   email: "Código por e-mail",
@@ -153,6 +154,7 @@ document.getElementById('completar-empresa').addEventListener('submit', async ev
     if (certificado) {
       certificado.set('certificado', arquivoCertificado.files[0]);
       certificado.set('senha', senhaCertificado.value);
+      certificado.set('permitirVencido', String(permitirCertificadoVencido.checked));
     }
     await verificarResposta(await fetch('/api/assineai/empresa', {
       method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
@@ -1696,6 +1698,7 @@ document.addEventListener('firma:acesso-conectado', () => verificarCanais().catc
 document.addEventListener('firma:desconectado', () => {
   arquivoCertificado.value = '';
   senhaCertificado.value = '';
+  permitirCertificadoVencido.checked = false;
   document.getElementById('confirmar-finalizacao').checked = false;
 });
 

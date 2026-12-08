@@ -38,7 +38,7 @@ public class CertificadoConfiguradoEmpresa {
             dados = entrada.readNBytes(2 * 1024 * 1024 + 1);
             if (dados.length == 0 || dados.length > 2 * 1024 * 1024) throw new ErroAssinatura("O certificado deve ter até 2 MB");
             var titular = assinador.consultarCertificado(dados, segredo, permitirVencido);
-            return new Material(dados, segredo, titular);
+            return new Material(dados, segredo, titular, permitirVencido);
         } catch (Exception erro) {
             if (dados != null) Arrays.fill(dados, (byte) 0);
             Arrays.fill(segredo, '\0');
@@ -57,7 +57,8 @@ public class CertificadoConfiguradoEmpresa {
         }
     }
 
-    public record Material(byte[] dados, char[] senha, ServicoAssinaturaPdf.DadosCertificado titular) implements AutoCloseable {
+    public record Material(byte[] dados, char[] senha, ServicoAssinaturaPdf.DadosCertificado titular,
+            boolean permitirVencido) implements AutoCloseable {
         @Override public void close() { Arrays.fill(dados, (byte) 0); Arrays.fill(senha, '\0'); }
     }
 }

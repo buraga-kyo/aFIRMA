@@ -36,7 +36,7 @@ window.assinaturasDigitais = (() => {
     acrescentarLinha(destino, `Emissor: ${certificado.emissor}`);
     acrescentarLinha(destino, `Válido até ${new Date(certificado.validoAte).toLocaleString('pt-BR')}.`);
     if (new Date(certificado.validoAte).getTime() < Date.now()) {
-      acrescentarLinha(destino, 'Certificado vencido. O servidor permite seu uso por configuração explícita; a assinatura não comprova validade atual do certificado.');
+      acrescentarLinha(destino, 'Certificado vencido. O uso foi permitido por configuração explícita; a assinatura não comprova validade atual do certificado.');
     }
     acrescentarLinha(destino, descricoes[certificado.confianca]);
     acrescentarLinha(destino, descricoes[certificado.revogacao]);
