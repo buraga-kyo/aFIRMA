@@ -65,7 +65,7 @@ Se um signatário obrigatório recusar, encerre o envelope como **Recusado** e i
 
 ## Trator Regras de Negócio
 
-O Trator lista processos de negócio e abre seus diagramas BPMN para edição. **+ Assinatura** é a primeira regra cadastrada. O editor compõe fluxos com telas e ações previamente cadastradas na aFIRMA.
+O Trator lista processos de negócio e abre seus diagramas BPMN para edição. **+ Assinatura** é a primeira regra cadastrada. O editor compõe fluxos com telas e ações previamente cadastradas na aFIRMA. O rascunho inicial de **+ Assinatura** é registrado ao abrir a lista de regras. Ao selecionar uma etapa no editor, a descrição aparece abaixo do diagrama.
 
 O Trator de Assinatura continua sendo o local para criar, consultar e acompanhar envelopes, inclusive os criados antes da existência do Trator Regras de Negócio. O Trator Regras de Negócio é o local para construir, revisar e publicar os diagramas. A publicação de uma regra mantém os envelopes no Trator de Assinatura.
 

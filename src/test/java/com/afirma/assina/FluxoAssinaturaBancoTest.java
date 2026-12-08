@@ -80,9 +80,13 @@ class FluxoAssinaturaBancoTest {
 			banco.update("INSERT INTO firma_assineai_identidade (identidade, empresa_id) VALUES ('criador', ?)", empresa);
 			var regras = assertDoesNotThrow(() -> new RegrasNegocio(banco));
 			var regra = regras.listar(empresa).getFirst();
+			assertEquals("+ Assinatura", regra.nome());
+			assertEquals(regra, regras.listar(empresa).getFirst());
 			var primeira = regras.publicar(empresa, regra.id(), regra.revisao(), "criador");
 			var anterior = assertDoesNotThrow(() -> criar(1));
 			String original = regras.obter(empresa, regra.id()).bpmn();
+			assertTrue(original.contains("Verificar acesso e assinar"));
+			assertTrue(original.contains("Gerar PDF e evidências"));
 			String novoXml = original.replace("Preparar e criar envelope", "Preparar o documento");
 			var rascunho = regras.salvar(empresa, regra.id(), regra.revisao(), novoXml);
 			var segunda = regras.publicar(empresa, regra.id(), rascunho.revisao(), "criador");
