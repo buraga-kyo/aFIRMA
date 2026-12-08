@@ -18,8 +18,10 @@ class RelacionamentosAssinaturaTest {
     private final RepositorioDocumentoAssinatura documentos = mock(RepositorioDocumentoAssinatura.class);
     private final RepositorioSignatarioHistorico historicos = mock(RepositorioSignatarioHistorico.class);
     private final ValidadorPedidoAssinatura validador = mock(ValidadorPedidoAssinatura.class);
+    private final PoliticaDocumentosAssinatura politica = new PoliticaDocumentosAssinatura(
+        new org.springframework.mock.env.MockEnvironment().withProperty("spring.profiles.active", "local-test"));
     private final ServicoEnvelopes servico = new ServicoEnvelopes(envelopes, pessoas, campos, validador, new ServicoCamposPdf(),
-        mock(ServicoAssinaturaPdf.class), mock(ArmazenamentoMinio.class), mock(ServicoAutenticacaoAssinatura.class), documentos, historicos, mock(PaginaAssinaturaEmpresa.class), mock(ServicoEvidenciasAssinatura.class), mock(ServicoAutenticacaoConvites.class), mock(PoliticaDocumentosAssinatura.class), mock(ServicoPedidosAssinatura.class), mock(ServicoRegistroParcial.class));
+        mock(ServicoAssinaturaPdf.class), mock(ArmazenamentoMinio.class), mock(ServicoAutenticacaoAssinatura.class), documentos, historicos, mock(PaginaAssinaturaEmpresa.class), mock(ServicoEvidenciasAssinatura.class), mock(ServicoAutenticacaoConvites.class), politica, mock(ServicoPedidosAssinatura.class), mock(ServicoRegistroParcial.class));
 
     private MockMultipartFile pdf() throws Exception {
         try (PDDocument pdf = new PDDocument(); ByteArrayOutputStream saida = new ByteArrayOutputStream()) {
@@ -30,8 +32,13 @@ class RelacionamentosAssinaturaTest {
         }
     }
     @Test void apiDePdfUnicoTambemRegistraDocumentoCampoEHistorico() throws Exception {
-        var pedido = new ServicoEnvelopes.PedidoCriacao("Firma", "Contrato", List.of(new ServicoEnvelopes.SignatarioNovo(
-            "Ana", "", null, null, null, "Empresa", List.of(new ServicoEnvelopes.CampoNovo(CampoAssinatura.Tipo.ASSINATURA, 1, .1, .2, .3, .1)))), "CONTRATO_PARTICULAR", PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
+        when(envelopes.saveAndFlush(any(EnvelopeAssinatura.class))).thenAnswer(chamada -> chamada.getArgument(0));
+        when(pessoas.save(any(SignatarioEnvelope.class))).thenAnswer(chamada -> chamada.getArgument(0));
+        var campoNovo = new ServicoEnvelopes.CampoNovo(CampoAssinatura.Tipo.ASSINATURA, 1, .1, .2, .3, .1);
+        var signatario = new ServicoEnvelopes.SignatarioNovo("Ana", "", List.of(campoNovo),
+            "EM_NOME_PROPRIO", null, null);
+        var pedido = new ServicoEnvelopes.PedidoCriacao("Firma", "Contrato", List.of(signatario),
+            "CONTRATO_PARTICULAR", PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
         var criado = servico.criar(pdf(), pedido, "dono");
         var documento = ArgumentCaptor.forClass(DocumentoAssinatura.class);
         var campo = ArgumentCaptor.forClass(CampoAssinatura.class);
