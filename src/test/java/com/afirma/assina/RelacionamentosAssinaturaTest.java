@@ -34,8 +34,11 @@ class RelacionamentosAssinaturaTest {
     @Test void apiDePdfUnicoTambemRegistraDocumentoCampoEHistorico() throws Exception {
         when(envelopes.saveAndFlush(any(EnvelopeAssinatura.class))).thenAnswer(chamada -> chamada.getArgument(0));
         when(pessoas.save(any(SignatarioEnvelope.class))).thenAnswer(chamada -> chamada.getArgument(0));
-        var pedido = new ServicoEnvelopes.PedidoCriacao("Firma", "Contrato", List.of(new ServicoEnvelopes.SignatarioNovo(
-            "Ana", "", null, null, null, "Empresa", List.of(new ServicoEnvelopes.CampoNovo(CampoAssinatura.Tipo.ASSINATURA, 1, .1, .2, .3, .1)))), "CONTRATO_PARTICULAR", PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
+        var campoNovo = new ServicoEnvelopes.CampoNovo(CampoAssinatura.Tipo.ASSINATURA, 1, .1, .2, .3, .1);
+        var signatario = new ServicoEnvelopes.SignatarioNovo("Ana", "", List.of(campoNovo),
+            "EM_NOME_PROPRIO", null, null);
+        var pedido = new ServicoEnvelopes.PedidoCriacao("Firma", "Contrato", List.of(signatario),
+            "CONTRATO_PARTICULAR", PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
         var criado = servico.criar(pdf(), pedido, "dono");
         var documento = ArgumentCaptor.forClass(DocumentoAssinatura.class);
         var campo = ArgumentCaptor.forClass(CampoAssinatura.class);
