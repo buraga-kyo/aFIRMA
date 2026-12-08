@@ -20,8 +20,11 @@ public class FiltroPaginaComAcesso extends OncePerRequestFilter {
 
     public FiltroPaginaComAcesso(ServicoAcessoNavegador acessos) { this.acessos = acessos; }
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private PilotoPasskey piloto;
+
     @Override protected boolean shouldNotFilter(HttpServletRequest requisicao) {
-        return !PAGINAS.contains(requisicao.getServletPath());
+        return piloto != null && piloto.ativo() || !PAGINAS.contains(requisicao.getServletPath());
     }
 
     @Override protected void doFilterInternal(HttpServletRequest requisicao, HttpServletResponse resposta, FilterChain cadeia)
