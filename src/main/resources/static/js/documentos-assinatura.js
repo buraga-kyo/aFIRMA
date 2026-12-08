@@ -24,7 +24,7 @@
     return `${item.legado ? '/api/assineai/assinaturas' : '/api/envelopes/documentos'}/${item.id}`;
   }
   async function carregarAssinaturas(consulta, instancia) {
-    const fonte = porId('fonte-assinaturas').value;
+    const fonte = (porId('fonte-assinaturas')?.value ?? 'todas');
     const enderecos = fonte === 'todas'
       ? ['/api/envelopes/documentos', '/api/assineai/assinaturas']
       : [fonte === 'legado' ? '/api/assineai/assinaturas' : '/api/envelopes/documentos'];
@@ -240,11 +240,11 @@
     }),
     containerId: 'tabela',
     get endpoint() {
-      return porId('fonte-assinaturas').value === 'legado' ? '/api/assineai/assinaturas' : '/api/envelopes/documentos';
+      return porId('fonte-assinaturas')?.value === 'legado' ? '/api/assineai/assinaturas' : '/api/envelopes/documentos';
     },
     storageId: 'assineai-documentos',
     get buscaEndpoint() {
-      return porId('fonte-assinaturas').value === 'legado' ? '/api/assineai/plano-busca' : '/api/envelopes/documentos/plano-busca';
+      return porId('fonte-assinaturas')?.value === 'legado' ? '/api/assineai/plano-busca' : '/api/envelopes/documentos/plano-busca';
     },
     credenciais: obterCredenciais,
     toast: aviso,
@@ -381,14 +381,7 @@
       }
     }
   });
-  const fonteAssinaturas = porId('fonte-assinaturas');
-  if (window.acessoFirma?.passkey) {
-    const filtro = fonteAssinaturas.closest('.origem-rodape');
-    filtro.classList.add('acao');
-    porId('importar-dados').after(filtro);
-    document.querySelector('.origem-passkey').remove();
-  }
-  fonteAssinaturas.addEventListener('change', () => {
+  porId('fonte-assinaturas')?.addEventListener('change', () => {
     tabela.limparSelecao();
     tabela.carregar();
   });

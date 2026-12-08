@@ -42,7 +42,7 @@ class ConvitePasskeyEmail {
                 try {
                     smtp.enviarMensagem(convite.email(), "Cadastre sua passkey da aFIRMA",
                             "Abra este link em até 15 minutos para cadastrar sua primeira passkey.\n\n"
-                            + origem.endereco() + "/passkey/cadastro#convite=" + convite.segredo()
+                            + origem.endereco() + "/entrar?cadastro#convite=" + convite.segredo()
                             + "\n\nSe você não pediu o cadastro, ignore esta mensagem.");
                 } catch (RuntimeException erro) {
                     banco.update("DELETE FROM passkey_convite WHERE resumo=?", SegredosAssinatura.resumo(convite.segredo()));

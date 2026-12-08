@@ -32,7 +32,7 @@ COMMIT;
 SQL
 )
     [[ "$criada" == "$usuario" ]]
-    printf '%s/passkey/cadastro#convite=%s\n' "${APP_PASSKEY_ORIGEM%/}" "$convite"
+    printf '%s/entrar?cadastro#convite=%s\n' "${APP_PASSKEY_ORIGEM%/}" "$convite"
     ;;
   listar)
     psql -X -v ON_ERROR_STOP=1 -v usuario="$usuario" <<'SQL'

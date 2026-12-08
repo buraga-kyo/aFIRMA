@@ -26,7 +26,7 @@ class ControleCadastroPasskey {
     @GetMapping("/passkey/cadastro")
     String pagina(jakarta.servlet.http.HttpServletResponse resposta) {
         resposta.setHeader("Cache-Control", "no-store");
-        return "paginas/acesso/cadastrar-passkey";
+        return "redirect:/entrar?cadastro";
     }
 
     @ResponseBody

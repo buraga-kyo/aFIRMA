@@ -1,8 +1,10 @@
-{
+(() => {
   let convite = new URLSearchParams(location.hash.slice(1)).get('convite');
+  if (!convite) return;
   history.replaceState(null, '', location.pathname);
   const botao = document.getElementById('cadastrar-passkey');
   const situacao = document.getElementById('situacao-passkey');
+  const entrar = document.getElementById('entrar-passkey');
 
   function informar(texto) {
     situacao.textContent = texto;
@@ -16,20 +18,24 @@
       body: JSON.stringify(dados)
     });
     if (!resposta.ok) {
-      if (resposta.status === 403) throw new Error('Convite inválido ou vencido. Solicite um novo cadastro.');
+      if (resposta.status === 403) {
+        convite = null;
+        throw new Error('Convite inválido ou vencido. Solicite um novo cadastro.');
+      }
       throw new Error('Não foi possível cadastrar a passkey. Tente novamente.');
     }
     return resposta;
   }
 
-  if (!convite || !window.PublicKeyCredential?.parseCreationOptionsFromJSON) {
-    botao.disabled = true;
-    informar(convite ? 'Abra o convite em um navegador compatível com passkeys.' : 'Abra o link de cadastro recebido.');
+  if (!window.PublicKeyCredential?.parseCreationOptionsFromJSON) {
+    informar('Abra o convite em um navegador compatível com passkeys.');
+    return;
   }
 
-  botao.addEventListener('click', async () => {
-    botao.disabled = true;
-    situacao.hidden = true;
+  async function cadastrar() {
+    entrar.disabled = true;
+    botao.hidden = true;
+    informar('Confirme o cadastro no Bitwarden.');
     try {
       const resposta = await enviar('/opcoes', { convite });
       const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(await resposta.json());
@@ -39,7 +45,12 @@
       informar('Passkey cadastrada.');
     } catch (erro) {
       informar(erro.name === 'NotAllowedError' ? 'Cadastro cancelado ou expirado. Tente novamente.' : erro.message);
-      botao.disabled = false;
+      botao.hidden = !convite;
+    } finally {
+      entrar.disabled = false;
     }
-  });
-}
+  }
+
+  botao.addEventListener('click', cadastrar);
+  cadastrar();
+})();

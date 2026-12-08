@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/css/inicio.css">
   <link rel="stylesheet" href="/css/entrar-passkey.css">
   <script defer src="/js/entrar-passkey.js"></script>
+  <script defer src="/js/cadastrar-passkey.js"></script>
 </head>
 <body class="entrada-passkey">
   <main class="porteira" aria-labelledby="titulo">
@@ -17,6 +18,8 @@
       <button class="botao botao-primario porteira-entrar" id="entrar-passkey" type="button"
               th:attr="data-continuar=${passkeyNavegador}">ENTRAR <span aria-hidden="true">↗</span></button>
       <p id="situacao-login" role="status" hidden></p>
+      <p id="situacao-passkey" role="status" hidden></p>
+      <button class="botao botao-secundario" id="cadastrar-passkey" type="button" hidden>Cadastrar no Bitwarden</button>
       <details class="porteira-cadastro">
         <summary>Cadastrar passkey</summary>
         <form id="solicitar-passkey">

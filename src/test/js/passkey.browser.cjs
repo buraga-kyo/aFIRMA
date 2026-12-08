@@ -15,17 +15,14 @@ const origem = new URL(endereco).origin;
       protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
       isUserVerified: true, automaticPresenceSimulation: true
     } });
-    await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
-    const cadastrar = pagina.getByRole('button', { name: 'Cadastrar passkey' });
     const resposta = pagina.waitForResponse(r => new URL(r.url()).pathname === '/api/passkey/cadastro');
-    await cadastrar.click();
-    const resultado = await resposta;
-    assert.equal(resultado.status(), 204);
-    await pagina.getByLabel('Mensagens daFIRMA').getByText('Passkey cadastrada.').waitFor();
+    await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
+    assert.equal((await resposta).status(), 204);
+    assert.equal(pagina.url(), origem + '/entrar');
+    await pagina.getByText('Passkey cadastrada.', { exact: true }).waitFor();
     await pagina.goto('about:blank');
     await pagina.goto(endereco, { waitUntil: 'domcontentloaded' });
-    await cadastrar.click();
-    await pagina.getByLabel('Mensagens daFIRMA').getByText('Convite inválido ou vencido. Solicite um novo cadastro.').waitFor();
+    await pagina.getByText('Convite inválido ou vencido. Solicite um novo cadastro.', { exact: true }).waitFor();
     const base = new URL(endereco).origin;
     await pagina.goto(base + '/entrar', { waitUntil: 'domcontentloaded' });
     async function entrar() {
