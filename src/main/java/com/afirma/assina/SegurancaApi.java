@@ -75,6 +75,7 @@ public class SegurancaApi {
             "/convite/**",
             "/web-panels/**",
             "/empresa",
+            "/passkey/cadastro",
             "/firma",
             "/firma-chat/trator",
             "/chat",
@@ -89,6 +90,7 @@ public class SegurancaApi {
             "/fonts/**"
           )
           .permitAll()
+          .requestMatchers(HttpMethod.POST, "/api/passkey/cadastro/opcoes", "/api/passkey/cadastro").permitAll()
           .requestMatchers("/api/acesso/**").permitAll()
           .requestMatchers("/api/convites/**")
           .permitAll()

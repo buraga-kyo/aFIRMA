@@ -52,6 +52,7 @@ public class FiltroLimitesAssinatura extends OncePerRequestFilter {
 				&& !requisicao.getServletPath().startsWith("/api/envelopes")
 				&& !requisicao.getServletPath().startsWith("/api/convites/")
                 && !requisicao.getServletPath().startsWith("/api/assineai/")
+                && !requisicao.getServletPath().startsWith("/api/passkey/")
                 && !java.util.Set.of("/CriarAssinaturaViaAPI","/AssineAi_AssinarDocumentoViaAPI","/ValidarToken","/EnviarToken","/enviarToken","/JLv3HEzbcO2uKlg0rsELA66dou","/q9zePu74UYPUaDqUyay4fIjwNV").contains(requisicao.getServletPath());
 	}
 
