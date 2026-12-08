@@ -44,7 +44,7 @@ Rode `scripts/preflight.sh <clone>` uma vez por repo/sessão. Ele confirma ident
 
 ## Fase 2: código
 
-Crie ou retome worktree a partir de `origin/main`, registre SHA inicial, sincronize base e instale `scripts/install-worktree-hooks.sh <wt>`. Cada commit: uma responsabilidade, até 200 linhas revisáveis, título curto Conventional Commits em português, corpo com motivo/efeito, `Modelo: <id exato>`, `Esforço: <nível exato>` e `Refs: #<n>`. Não use fechamento automático da issue. [worktrees.md](references/worktrees.md).
+Crie ou retome worktree a partir de `origin/main`, registre SHA inicial, sincronize base e instale `scripts/install-worktree-hooks.sh <wt>`. Cada commit: uma responsabilidade, até 200 linhas revisáveis, título curto Conventional Commits em português, corpo com motivo/efeito, `Modelo: <id exato>`, `Esforço: <nível exato>`, `Refs: #<n>` e coautoria do agente. Use a identidade GitHub do humano como autor e preserve a descrição e os trailers no squash. Não use fechamento automático da issue. [worktrees.md](references/worktrees.md).
 
 Rode gate local focado e os gates de CI que existirem; não marque teste pulado, cancelado ou sem saída como verde. Falha instável segue [testes-instaveis.md](references/testes-instaveis.md), sem repetição até passar. Em lote de três ou mais tarefas ou piloto automático, use um worker por issue quando subagentes estiverem autorizados; principal controla todas as mutações externas. [execucao-paralela.md](references/execucao-paralela.md).
 
