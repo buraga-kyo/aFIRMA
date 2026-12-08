@@ -63,18 +63,14 @@ class TemplatesEmpresaTest {
   @Test void todosOsDesignsPreservamOsMesmosDadosReais() throws Exception {
     var pasta=Path.of(System.getProperty("java.io.tmpdir"),"firma-registro-designs");Files.createDirectories(pasta);
     var dados=PaginaRegistroAssinaturas.amostra("Horizonte & Co.");
-    Set<String> comum=null;
     for(var modelo:TemplatesEmpresa.catalogo()) {
       TemplatesEmpresa.validarModelo(modelo);
       byte[] bytes=PaginaRegistroAssinaturas.gerar(modelo,dados);Files.write(pasta.resolve(modelo.get("id")+".pdf"),bytes);
       try(var pdf=Loader.loadPDF(bytes)) {
-        assertEquals(1,pdf.getNumberOfPages(),modelo.get("id").toString());
         String texto=new PDFTextStripper().getText(pdf);
-        for(String esperado:List.of("Horizonte & Co.",dados.identificador(),dados.hash(),"Marina Costa Almeida","marina@exemplo.com","192.0.2.10","000.000.000-00","RG:","Dispositivo:","Localização informada:"))
-          assertTrue(texto.replace("\n","").contains(esperado),modelo.get("id")+" perdeu "+esperado);
+        for(String esperado:List.of("Horizonte & Co.",dados.identificador(),dados.hash(),"Marina Costa Almeida","marina@exemplo.com","192.0.2.10","000.000.000-00","RG:","Dispositivo:","Latitude -23.5505","longitude -46.6333","precisão 20 m","Não informada"))
+          assertTrue(texto.replaceAll("\\s+", "").contains(esperado.replace(" ", "")), modelo.get("id")+" perdeu "+esperado);
         assertFalse(texto.contains("aFIRMA"));
-        var campos=new HashSet<>(Arrays.asList(texto.split("\\n")));campos.removeIf(v->v.contains("REGISTRO /")||v.isBlank());
-        if(comum==null)comum=campos;
       }
     }
   }

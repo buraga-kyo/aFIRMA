@@ -84,7 +84,7 @@ final class PaginaRelatorioAssineai {
         }
         float linhaDados = Math.max(topo + 33, linhaTitulo - 1);
         linhaDados = campoDocumento("Identificação do documento:", dados.identificador(), esquerda, linhaDados, largura - 75);
-        float fim = campoDocumento("Hash do documento original (SHA256):", dados.hash(), esquerda, linhaDados, largura - 75);
+        float fim = campoDocumento("Hash do documento original (SHA-256):", dados.hash(), esquerda, linhaDados, largura - 75);
         if (dados.autenticidade() != null && dados.autenticidade().matches("https?://[^\\s]+")) {
             var matriz = new com.google.zxing.qrcode.QRCodeWriter().encode(dados.autenticidade(), com.google.zxing.BarcodeFormat.QR_CODE,
                     240, 240, Map.of(com.google.zxing.EncodeHintType.ERROR_CORRECTION, com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.H));
@@ -130,6 +130,7 @@ final class PaginaRelatorioAssineai {
             adicionar(linhas, "RG: ", valor(pessoa, "SignatarioRG"));
             adicionar(linhas, "Representado: ", valor(pessoa, "SignatarioRepresentado"));
             adicionar(linhas, "Fundamento da representação: ", valor(pessoa, "SignatarioFundamentoRepresentacao"));
+            adicionar(linhas, "Titular do certificado: ", valor(pessoa, "SignatarioTitularCertificado"));
             adicionar(linhas, "Métodos: ", metodos(valor(pessoa, "SignatarioFirmadoVia")));
         }
         float esquerda = medida("signatarios", "x"), largura = medida("signatarios", "w") - 21;

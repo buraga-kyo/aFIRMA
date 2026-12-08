@@ -100,7 +100,7 @@ class PdfAssineaiTest {
       assertTrue(
         new PdfTextExtractor(leitor).getTextFromPage(2).contains("Ana")
       );
-      assertTrue(new PdfTextExtractor(leitor).getTextFromPage(2).contains("email")
+      assertTrue(new PdfTextExtractor(leitor).getTextFromPage(2).contains("Código por e-mail")
       );
     }
   }

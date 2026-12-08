@@ -24,6 +24,7 @@ public class PaginaComprovante {
     String agora=OffsetDateTime.now(ZoneId.of("America/Sao_Paulo")).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss XXX"));
     var pessoa=new LinkedHashMap<String,Object>();pessoa.put("SignatarioNome",nomeEmpresa);pessoa.put("SignatarioQualificacao","Empresa");pessoa.put("SignatarioAssinou",true);
     pessoa.put("SignatarioFirmadoVia",tipo);pessoa.put("SignatarioDataAssinatura",agora);
+    if (identificacao != null && !identificacao.isBlank()) pessoa.put("SignatarioTitularCertificado", identificacao);
     return PaginaRegistroAssinaturas.acrescentar(pdf,personalizado,new PaginaRegistroAssinaturas.Dados(nomeEmpresa,"Documento assinado",UUID.randomUUID().toString(),
       HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pdf)),"",agora,List.of(pessoa)));
   }

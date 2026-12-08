@@ -166,10 +166,10 @@ public final class PaginaRegistroAssinaturas {
     var linhas=new ArrayList<Linha>();
     for(var f:List.of(new String[]{"Nome","SignatarioNome"},new String[]{"Qualificação","SignatarioQualificacao"},
       new String[]{"Situação","_situacao"},new String[]{"Assinou em","SignatarioDataAssinatura"},new String[]{"Métodos","SignatarioFirmadoVia"},
-      new String[]{"Responsável pela empresa","SignatarioResponsavel"},new String[]{"CNPJ","SignatarioCNPJ"},new String[]{"E-mail da empresa","SignatarioEmailEmpresa"},new String[]{"Contexto do acesso","SignatarioContextoAcesso"},new String[]{"E-mail","SignatarioEmail"},new String[]{"WhatsApp","SignatarioWhatsApp"},new String[]{"CPF","SignatarioCPF"},new String[]{"RG","SignatarioRG"},
+      new String[]{"Titular do certificado","SignatarioTitularCertificado"},new String[]{"Responsável pela empresa","SignatarioResponsavel"},new String[]{"CNPJ","SignatarioCNPJ"},new String[]{"E-mail da empresa","SignatarioEmailEmpresa"},new String[]{"Contexto do acesso","SignatarioContextoAcesso"},new String[]{"E-mail","SignatarioEmail"},new String[]{"WhatsApp","SignatarioWhatsApp"},new String[]{"CPF","SignatarioCPF"},new String[]{"RG","SignatarioRG"},
       new String[]{"IP","SignatarioIp"},new String[]{"Origem do IP","SignatarioOrigemIp"},new String[]{"Dispositivo","SignatarioDispositivo"},new String[]{"Localização informada","SignatarioGeolocalizacao"})) {
       String v=f[1].equals("_situacao")?(Boolean.TRUE.equals(p.get("SignatarioAssinou"))?"Assinado":"Assinatura pendente"):valor(p,f[1]);
-      if (Set.of("SignatarioResponsavel", "SignatarioCNPJ", "SignatarioEmailEmpresa", "SignatarioContextoAcesso").contains(f[1]) && v.isBlank()) continue;
+      if (Set.of("SignatarioTitularCertificado", "SignatarioResponsavel", "SignatarioCNPJ", "SignatarioEmailEmpresa", "SignatarioContextoAcesso").contains(f[1]) && v.isBlank()) continue;
       if (f[1].equals("SignatarioOrigemIp")) v = ColetaDadosAssinatura.descreverOrigem(v);
       if (f[1].equals("SignatarioGeolocalizacao")) v = ColetaDadosAssinatura.descreverLocalizacao(v);
       for(String l:quebrar(f[0]+": "+(v.isBlank()?"Não informado":v),normal,tamanho,w)) linhas.add(new Linha(l,false,false));
