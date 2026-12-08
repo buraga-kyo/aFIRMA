@@ -10,6 +10,7 @@
     if (painel) painel.textContent = texto;
   }
   function abrirAcesso() {
+    if (acessoFirma.passkey) return location.assign("/entrar");
     if (porId('lista-token')) {
       porId('lista-token').focus();
       return;
@@ -154,6 +155,7 @@
     }
   };
   porId('firma-sair').onclick = async () => {
+    if (acessoFirma.passkey) return acessoFirma.desconectar();
     try {
       await fetch('/api/firma/logout', {
         method: 'POST',
@@ -211,6 +213,7 @@
     porId('firma-empresa').textContent = dados.nome || 'Sua empresa';
     porId('firma-usuario').textContent = dados.nome || 'Credenciais';
     porId('firma-sessao').textContent = 'Acesso da FIRMA';
+    porId('firma-entrar').hidden = !!acessoFirma.passkey;
     porId('firma-entrar').textContent = 'Credenciais';
     porId('firma-sair').hidden = false;
     if (porId('lista-conectar')) porId('lista-conectar').textContent = 'Credenciais';
@@ -220,7 +223,7 @@
   }
   async function contexto() {
     const token = localStorage.getItem('assineai-token');
-    if (!token) return;
+    if (!token && !acessoFirma.passkey) return;
     try {
       const versao = ++versaoConexao;
       const dados = await consultar(token);

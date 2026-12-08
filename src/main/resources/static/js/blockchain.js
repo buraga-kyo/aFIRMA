@@ -187,7 +187,7 @@ assinarBlockchain.addEventListener('click', async () => {
     andamentoBlockchain.textContent = 'Preparando PDF...';
     dados.append('carteira', carteira);
     const tokenFirma = (document.getElementById('token')?.value || '').trim() || localStorage.getItem('assineai-token') || '';
-    if (!tokenFirma) throw new Error('Entre na conta da empresa para usar a página de assinatura padrão.');
+    if (!tokenFirma && !window.acessoFirma?.ativa()) throw new Error('Entre na conta da empresa para usar a página de assinatura padrão.');
     const resposta = await fetch('/api/assineai/blockchain/preparar', { method: 'POST', headers: {Authorization: `Bearer ${tokenFirma}`}, body: dados, cache: 'no-store' });
     if (!resposta.ok) throw new Error(await mensagemResposta(resposta));
     const preparo = await resposta.json();

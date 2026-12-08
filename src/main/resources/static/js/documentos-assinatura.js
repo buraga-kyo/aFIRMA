@@ -11,8 +11,8 @@
     }
   }
   function obterCredenciais() {
-    const chave = porId('lista-chave').value.trim();
-    const token = porId('lista-token').value.trim();
+    const chave = (porId('lista-chave')?.value || '').trim();
+    const token = (porId('lista-token')?.value || '').trim();
     return token ? {
       ...(chave ? {
         'X-API-Key': chave
@@ -189,8 +189,8 @@
   }
   async function conectar() {
     if (painelInventor) { aviso(''); return; }
-    const token = porId('lista-token').value.trim();
-    if (!token) {
+    const token = (porId('lista-token')?.value || '').trim();
+    if (!token && !window.acessoFirma?.ativa()) {
       aviso('Conecte pelo rodapé para carregar as assinaturas.', true);
       return;
     }
@@ -451,7 +451,7 @@
   });
   const avisoInicial = porId('lista-toast');
   avisoInicial.dataset.firmaTipo = 'info';
-  avisoInicial.textContent = 'Conecte o token no rodapé para carregar os registros.';
+  avisoInicial.textContent = window.acessoFirma?.passkey ? '' : 'Conecte o token no rodapé para carregar os registros.';
   avisoInicial.hidden = !!painelInventor;
 
   // Ao voltar da preparação pelo histórico do navegador, consulta os registros novamente.

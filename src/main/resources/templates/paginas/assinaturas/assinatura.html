@@ -1,7 +1,7 @@
 <!doctype html>
 
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head><script src="/js/acesso-compartilhado.js"></script>
+  <head><script src="/js/acesso-compartilhado.js" th:attr="data-passkey=${passkeyNavegador}"></script>
     <link href="/css/mensagens-firma.css" rel="stylesheet" />
     <script defer="" src="/js/mensagens-firma.js"></script>
     <meta charset="utf-8" />
@@ -218,7 +218,7 @@
               </div>
             </div>
           </div>
-          <div class="etapa">
+          <div id="assinatura-acesso-legado" class="etapa" th:attr="hidden=${passkeyNavegador} ? 'hidden' : null">
             <div class="etapa-titulo">
               <span class="numero">03</span>
               <div>

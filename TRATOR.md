@@ -4,7 +4,9 @@ O Trator é a interface compartilhada para trabalhar com registros da aFIRMA. El
 
 ## Como usar
 
-1. Abra `/afirma/trator`. Preencha a chave e o token no rodapé e clique em **Conectar**. No ambiente local, use **Credenciais de teste** quando disponível. Alterar as credenciais limpa os registros e exige nova conexão.
+O acesso por passkey pode ser ativado no piloto. Abra **ENTRAR** na página inicial e autentique com a passkey cadastrada. A sessão dura até 24 horas. No piloto, a origem dos registros permanece disponível e a área de credenciais sai do rodapé.
+
+1. Fora do piloto, abra `/afirma/trator`. Preencha a chave e o token no rodapé e clique em **Conectar**. No ambiente local, use **Credenciais de teste** quando disponível. Alterar as credenciais limpa os registros e exige nova conexão.
 2. Use os menus dos cabeçalhos para filtrar, ordenar e salvar filtros. Use **Colunas** para escolher o que aparece ou restaurar a configuração. Ajuste a largura pelas alças e a ordem pelo menu do cabeçalho.
 3. Selecione registros pelos checkboxes e confira a contagem no rodapé. As operações individuais ficam na coluna **Ações**. Os comandos da tela, como **+ Assinatura**, **Exportar** e **Importar**, ficam na faixa superior.
 4. Use **ÁREA** para navegar e **Sementes** para mudar a quantidade de linhas por página. O controle de largura alterna entre tela inteira, 80% e conteúdo centralizado.

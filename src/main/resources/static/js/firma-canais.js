@@ -34,7 +34,7 @@
   }
   async function api(caminho, metodo = 'GET', dados) {
     const token = tokenAtivo;
-    if (!token || token !== porId('empresa-token').value.trim()) throw Error('Carregue a FIRMA antes de configurar o canal.');
+    if ((!token && !window.acessoFirma?.ativa()) || token !== porId('empresa-token').value.trim()) throw Error('Carregue a FIRMA antes de configurar o canal.');
     const resposta = await fetch('/api/firma/' + caminho, {
       method: metodo,
       cache: 'no-store',

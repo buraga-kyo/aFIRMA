@@ -289,7 +289,7 @@ window.addEventListener("pagehide", () => {
 });
 async function mostrarPadraoDaEmpresa() {
   const token = document.getElementById("token").value.trim();
-  if (!token) return;
+  if (!token && !window.acessoFirma?.ativa()) return;
   const estado = document.getElementById("estado-modelo-pagina");
   try {
     const resposta = await fetch("/api/assineai/empresa", {

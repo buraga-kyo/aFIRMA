@@ -13,7 +13,7 @@
   }
   async function pedido(metodo = 'GET', dados) {
     const token = porId('empresa-token').value.trim();
-    if (!token) throw Error('Entre na FIRMA ou informe o token.');
+    if (!token && !window.acessoFirma?.ativa()) throw Error('Entre na aFIRMA para carregar os modelos.');
     const resposta = await fetch('/api/assineai/empresa', {
       method: metodo,
       cache: 'no-store',

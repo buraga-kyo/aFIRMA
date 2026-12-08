@@ -44,6 +44,7 @@ public class IdentidadeAssineai {
   }
 
   public String autenticar(HttpServletRequest requisicao) {
+    if (requisicao.getAttribute(FiltroSessaoPasskey.IDENTIDADE) instanceof String identidade) return identidade;
     String cabecalho = requisicao.getHeader("Authorization");
     if (cabecalho == null || !cabecalho.startsWith("Bearer ")) throw erro(
       HttpStatus.UNAUTHORIZED,
@@ -142,6 +143,21 @@ public class IdentidadeAssineai {
         Map.of("id", id)
       )
     );
+  }
+
+  boolean administraTudo(int usuario) {
+    var resultado = banco.um("""
+      SELECT EXISTS (
+        SELECT 1 FROM firma_identidade."Usuario" u
+        JOIN firma_identidade."Permissao" p ON p."RepositorioId"=u."RepositorioId"
+        WHERE u.id=:id AND p."PermissaoNome"='all' AND p."PermissaoAcao"='manage'
+          AND (EXISTS (SELECT 1 FROM firma_identidade."PerfilPermissao" x
+                WHERE x."PerfilId"=u."PerfilId" AND x."PermissaoId"=p.id AND x."RepositorioId"=u."RepositorioId")
+               OR EXISTS (SELECT 1 FROM firma_identidade."UsuarioPermissao" x
+                WHERE x."UsuarioId"=u.id AND x."PermissaoId"=p.id AND x."RepositorioId"=u."RepositorioId"))
+      ) AS permitido
+      """, Map.of("id", usuario));
+    return Boolean.TRUE.equals(resultado.get("permitido"));
   }
 
   public Map<String, Object> empresaParaAdministrar(String identidade) {

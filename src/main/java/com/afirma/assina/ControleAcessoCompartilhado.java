@@ -19,14 +19,16 @@ public class ControleAcessoCompartilhado {
     private final ConfiguracaoAcessoCompartilhado configuracao;
     private final IdentidadeAssineai identidade;
     private final ServicoAcessoNavegador acessos;
+    private final PilotoPasskey piloto;
     private final String resumoChave;
     private final String origemPublica;
 
     public ControleAcessoCompartilhado(ConfiguracaoAcessoCompartilhado configuracao,
-            IdentidadeAssineai identidade, Environment ambiente, ServicoAcessoNavegador acessos) {
+            IdentidadeAssineai identidade, Environment ambiente, ServicoAcessoNavegador acessos, PilotoPasskey piloto) {
         this.configuracao = configuracao;
         this.identidade = identidade;
         this.acessos = acessos;
+        this.piloto = piloto;
         resumoChave = ambiente.getProperty("APP_API_KEY_SHA256", "");
         origemPublica = ambiente.getProperty("ASSINEAI_URL_PUBLICA", "").replaceAll("/$", "");
     }
@@ -38,7 +40,7 @@ public class ControleAcessoCompartilhado {
 
     @PostMapping("/teste")
     public ResponseEntity<?> teste(HttpServletRequest requisicao) {
-        if (!configuracao.testeLocal() || !"127.0.0.1".equals(requisicao.getRemoteAddr())) {
+        if (piloto.ativo() || !configuracao.testeLocal() || !"127.0.0.1".equals(requisicao.getRemoteAddr())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         exigirOrigem(requisicao);
@@ -47,6 +49,7 @@ public class ControleAcessoCompartilhado {
 
     @PostMapping("/conectar")
     public ResponseEntity<?> conectar(HttpServletRequest requisicao) throws Exception {
+        if (piloto.ativo()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         exigirOrigem(requisicao);
         identidade.autenticar(requisicao);
         String cabecalho = requisicao.getHeader("Authorization");

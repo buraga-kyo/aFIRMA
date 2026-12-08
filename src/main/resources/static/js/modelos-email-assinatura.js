@@ -177,7 +177,7 @@
   }
 
   async function carregar() {
-    if (!acesso() || painel.hidden) return;
+    if ((!acesso() && !window.acessoFirma?.ativa()) || painel.hidden) return;
     await executar(async () => {
       if (!window.FirmaEditorEmail) throw Error('O editor de e-mails não foi carregado. Recarregue o Trator.');
       const atual = geracao;
