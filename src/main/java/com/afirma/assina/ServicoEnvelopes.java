@@ -1060,10 +1060,12 @@ public class ServicoEnvelopes {
         : validarImagem(imagemEmpresa, false);
     byte[] dadosCertificado;
     char[] segredo;
+    boolean aceitarVencido = permitirCertificadoVencido;
     if (certificado == null || certificado.isEmpty()) {
       var material = registroParcial.carregarCertificado(envelope);
       dadosCertificado = material.dados();
       segredo = material.senha();
+      aceitarVencido = material.permitirVencido();
     } else {
       dadosCertificado = validador.validarCertificado(certificado);
       try { segredo = validador.resolverSenhaCertificado(senha).toCharArray(); }
@@ -1071,7 +1073,7 @@ public class ServicoEnvelopes {
     }
     try {
       if (envelope.getEmpresaAssinouEm() == null) {
-        registroParcial.assinarEmpresa(envelope, pdfOriginal(envelope), dadosCertificado, segredo, coletaEmpresa, dispositivoEmpresa, criador, "Assinatura manual da empresa");
+        registroParcial.assinarEmpresa(envelope, pdfOriginal(envelope), dadosCertificado, segredo, coletaEmpresa, dispositivoEmpresa, criador, "Assinatura manual da empresa", aceitarVencido);
         pdf = registroParcial.gerar(envelope, pdfOriginal(envelope), marcas(participantes), participantes);
         guardarParcial(envelope, pdf, null);
       }
@@ -1092,7 +1094,7 @@ public class ServicoEnvelopes {
         manifesto,
         dadosCertificado,
         segredo,
-        permitirCertificadoVencido
+        aceitarVencido
       );
       evidencias.guardarArquivo(
         id,
@@ -1120,9 +1122,9 @@ public class ServicoEnvelopes {
       );
       // O relatório da empresa já foi gerado. O selo final protege essas páginas sem criar uma segunda folha de assinaturas.
       byte[] finalizado = paginaPersonalizada && registroParcial.participa(envelope)
-          ? assinador.assinar(pdf, dadosCertificado, segredo, permitirCertificadoVencido, true,
+          ? assinador.assinar(pdf, dadosCertificado, segredo, aceitarVencido, true,
               envelope.getNomeEmpresa(), marcaEmpresa, registroParcial.modelo(envelope))
-          : assinador.assinar(pdf, dadosCertificado, segredo, permitirCertificadoVencido);
+          : assinador.assinar(pdf, dadosCertificado, segredo, aceitarVencido);
       envelope.finalizar(finalizado, Instant.now());
       if (armazenamento.ativo()) envelope.guardarFinalNoMinio(
         armazenamento.guardar(envelope.getId(), "final", finalizado)

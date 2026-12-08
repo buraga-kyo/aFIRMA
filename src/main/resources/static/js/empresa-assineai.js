@@ -130,7 +130,7 @@ async function pedidoCertificadoEmpresa(metodo = 'GET', dados) {
 function exibirCertificadoEmpresa(dados) {
   const estado = porId('situacao-certificado-empresa');
   estado.textContent = dados.cadastrado
-    ? `Titular: ${dados.titular}. Validade: ${new Date(dados.validoAte).toLocaleString('pt-BR')}.${dados.vencido ? ' Certificado vencido; o uso depende da configuração do servidor.' : ''}`
+    ? `Titular: ${dados.titular}. Validade: ${new Date(dados.validoAte).toLocaleString('pt-BR')}.${dados.vencido ? ' Certificado vencido.' : ''}`
     : 'Nenhum certificado cadastrado nesta tela.';
   porId('remover-certificado-empresa').hidden = !dados.cadastrado;
 }

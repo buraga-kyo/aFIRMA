@@ -71,6 +71,31 @@ class FluxoAssinaturaBancoTest {
 	private final java.util.concurrent.ConcurrentMap<String, ColetaDadosAssinatura.Dados> coletas =
 			new java.util.concurrent.ConcurrentHashMap<>();
 
+	@Test void permissaoDoCertificadoVencidoValeSomenteParaOProprioCadastro() throws Exception {
+		var material = ArquivosAssinaturaTeste.certificado(true, "RSA", Instant.now().minusSeconds(172800));
+		var arquivo = new MockMultipartFile("certificado", "teste.pfx", "application/x-pkcs12", material.arquivo());
+		var assinador = new ServicoAssinaturaPdf();
+		new org.springframework.transaction.support.TransactionTemplate(transacoes).executeWithoutResult(transacao -> {
+			transacao.setRollbackOnly();
+			long empresa = banco.queryForObject("""
+				INSERT INTO "Empresas" ("EmpresaNome", "createdAt", "updatedAt") VALUES ('Certificado vencido', now(), now()) RETURNING "EmpresaId"
+				""", Long.class);
+			String chave = java.util.Base64.getEncoder().encodeToString(new byte[32]);
+			var cofre = new CofreCertificadoEmpresa(banco, new ValidadorPedidoAssinatura(null), assinador, chave, false);
+			var cofreComPadraoPermissivo = new CofreCertificadoEmpresa(banco, new ValidadorPedidoAssinatura(null), assinador, chave, true);
+			assertThrows(ErroAssinatura.class, () -> cofreComPadraoPermissivo.salvar(empresa, "criador", arquivo, "senha-teste", false));
+			assertTrue(cofre.salvar(empresa, "criador", arquivo, "senha-teste", true).vencido());
+			try (var cadastrado = cofre.carregar(empresa).orElseThrow()) {
+				assertTrue(cadastrado.permitirVencido());
+				assertDoesNotThrow(() -> assinador.assinar(ArquivosAssinaturaTeste.pdf(), cadastrado.dados(),
+						cadastrado.senha(), cadastrado.permitirVencido()));
+			}
+
+			cofreComPadraoPermissivo.salvar(empresa, "criador", arquivo, "senha-teste", null);
+			assertThrows(ErroAssinatura.class, () -> cofre.carregar(empresa));
+		});
+	}
+
 	@Test void publicarNovaVersaoPreservaOBpmnDoEnvelopeAnterior() {
 		new org.springframework.transaction.support.TransactionTemplate(transacoes).executeWithoutResult(transacao -> {
 			transacao.setRollbackOnly();
