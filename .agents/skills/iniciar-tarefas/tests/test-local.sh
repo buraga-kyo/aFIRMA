@@ -75,6 +75,27 @@ MD
 PATH="$tmp/bin:$PATH" python3 "$skill/scripts/pr-create.py" "$wt" 123 --title 'feat(teste): mostrar prévia' --body-file "$tmp/pr.md" | grep -q 'DRY RUN'
 sed '/Esperado:/d' "$tmp/pr.md" > "$tmp/pr-vago.md"
 if python3 "$skill/scripts/receita-guard.py" "$tmp/pr-vago.md" 2>/dev/null; then echo 'Receita vaga passou' >&2; exit 1; fi
+cat > "$tmp/entrega.md" <<'MD'
+## Receita de teste #123
+
+**Ambiente** [Aplicação](http://127.0.0.1:8188/)
+**Dados e acesso** Conta fictícia sem cadastro anterior.
+
+1. Abra o cadastro pela página inicial.
+   **Esperado:** os campos do cadastro aparecem.
+
+## Verificação
+
+O teste local passou.
+MD
+python3 "$skill/scripts/receita-guard.py" --entrega "$tmp/entrega.md"
+if python3 "$skill/scripts/receita-guard.py" --entrega "$tmp/pr.md" 2>/dev/null; then
+  echo 'Entrega sem receita própria passou' >&2; exit 1
+fi
+sed '/^\*\*Dados e acesso\*\*/d' "$tmp/entrega.md" > "$tmp/entrega-incompleta.md"
+if python3 "$skill/scripts/receita-guard.py" --entrega "$tmp/entrega-incompleta.md" 2>/dev/null; then
+  echo 'Entrega sem dados de teste passou' >&2; exit 1
+fi
 if bash "$skill/scripts/ship-main.sh" 123 2>/dev/null; then echo 'Merge sem autorização passou' >&2; exit 1; fi
 AFIRMA_MENSAGEM_TESTE="$tmp/ok" AFIRMA_CORPO_SQUASH="$tmp/squash" PATH="$tmp/bin:$PATH" \
   bash "$skill/scripts/ship-main.sh" 123 --aprovado-pelo-usuario >/dev/null
