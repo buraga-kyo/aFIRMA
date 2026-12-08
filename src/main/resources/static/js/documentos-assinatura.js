@@ -220,7 +220,7 @@
     versaoHistorico++;
     if (janelaHistorico.open) janelaHistorico.close();
     tabela.limparDados();
-    aviso('Conexão encerrada. Reconecte pelo rodapé.');
+    if (!window.acessoFirma?.passkey) aviso('Conexão encerrada. Reconecte pelo rodapé.');
   });
   const tabela = window.FirmaTrator.montar({
     elemento: '#tabela-montagem',
@@ -381,7 +381,14 @@
       }
     }
   });
-  porId('fonte-assinaturas').addEventListener('change', () => {
+  const fonteAssinaturas = porId('fonte-assinaturas');
+  if (window.acessoFirma?.passkey) {
+    const filtro = fonteAssinaturas.closest('.origem-rodape');
+    filtro.classList.add('acao');
+    porId('importar-dados').after(filtro);
+    document.querySelector('.origem-passkey').remove();
+  }
+  fonteAssinaturas.addEventListener('change', () => {
     tabela.limparSelecao();
     tabela.carregar();
   });

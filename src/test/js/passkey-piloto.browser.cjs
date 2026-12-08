@@ -40,7 +40,14 @@ const origem = new URL(endereco).origin;
     await entrar();
     await pagina.waitForURL(base + '/afirma/trator');
     assert.equal(await pagina.locator('.rodape-fixo-trator, #lista-token, #lista-chave, #lista-conectar').count(), 0);
-    assert.ok(await pagina.locator('#fonte-assinaturas').isVisible());
+    const comandos = pagina.locator('.lista-toolbar .toolbar-grupo');
+    const origemAssinaturas = comandos.getByRole('combobox', { name: 'Origem das assinaturas' });
+    assert.ok(await origemAssinaturas.isVisible());
+    assert.equal(await origemAssinaturas.inputValue(), 'todas');
+    const anteriores = pagina.waitForResponse(resposta =>
+      new URL(resposta.url()).pathname === '/api/assineai/assinaturas' && resposta.ok());
+    await origemAssinaturas.selectOption('legado');
+    await anteriores;
     const sessao = await pagina.evaluate(async () => (await fetch('/api/passkey/sessao')).json());
     assert.ok(sessao.expiraEm > Date.now() + 86390000);
     assert.ok(sessao.expiraEm <= Date.now() + 86400000);
@@ -60,7 +67,7 @@ const origem = new URL(endereco).origin;
     const origemInvalida = await pagina.request.post(base + '/api/assineai/empresa/certificado',
       { headers: { Origin: 'https://outro.example.test', Cookie: cookie.name + '=' + cookie.value } });
     assert.equal(origemInvalida.status(), 403);
-    await pagina.getByRole('button', { name: 'Sair', exact: true }).click();
+    await comandos.getByRole('button', { name: 'Sair', exact: true }).click();
     await pagina.waitForURL(base + '/entrar');
     await pagina.goto(base + '/preparar-assinaturas', { waitUntil: 'domcontentloaded' });
     await pagina.waitForURL(base + '/entrar');
