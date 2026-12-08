@@ -33,17 +33,25 @@ class TemplatesEmpresaTest {
       assertEquals(dados.autenticidade(),leitura.getText());
     }
   }
-  @Test void relatorioDaFirmaVemPrimeiroSemAlterarEscolhasSalvas() throws Exception {
+  @Test void relatorioOriginalVemPrimeiroSemAlterarEscolhasSalvas() throws Exception {
     var modelo=TemplatesEmpresa.padrao();
-    assertEquals("classico",modelo.get("id"));
+    assertEquals("assineai_producao",modelo.get("id"));
     assertEquals("Relatório de Assinaturas",modelo.get("titulo"));
     var atlas=TemplatesEmpresa.catalogo().stream().filter(m -> m.get("id").equals("atlas")).findFirst().orElseThrow();
     assertEquals("atlas",TemplatesEmpresa.ativo(Map.of("versao",2,"ativo","atlas","modelos",List.of(atlas))).get("id"));
+    var classico = TemplatesEmpresa.catalogo().stream()
+        .filter(candidato -> candidato.get("id").equals("classico")).findFirst().orElseThrow();
+    assertEquals("assineai_producao",
+        TemplatesEmpresa.ativo(Map.of("versao",2,"ativo","classico","modelos",List.of(classico))).get("id"));
+    var personalizado = new LinkedHashMap<>(classico);
+    personalizado.put("titulo", "Relatório personalizado");
+    assertEquals("Relatório personalizado",
+        TemplatesEmpresa.ativo(Map.of("versao",2,"ativo","classico","modelos",List.of(personalizado))).get("titulo"));
     try(var pdf=Loader.loadPDF(PaginaRegistroAssinaturas.gerar(modelo,PaginaRegistroAssinaturas.amostra("Empresa Teste")))) {
       assertEquals(1,pdf.getNumberOfPages());
       String texto=new PDFTextStripper().getText(pdf);
       assertTrue(texto.contains("Relatório de Assinaturas"));
-      assertTrue(texto.contains("Datas e horários em UTC-0300"));
+      assertTrue(texto.contains(modelo.get("subtitulo").toString()));
       assertTrue(texto.contains(modelo.get("rodape").toString()));
       assertEquals("Empresa Teste",pdf.getDocumentInformation().getAuthor());
       var imagem=new org.apache.pdfbox.rendering.PDFRenderer(pdf).renderImageWithDPI(0,72);
@@ -120,6 +128,6 @@ class TemplatesEmpresaTest {
   @Test void rejeitaRecursosExecutaveisEImagensExternas() {
     var m=copia(TemplatesEmpresa.padrao());m.put("logo","data:image/svg+xml;base64,PHN2Zz4=");assertThrows(ResponseStatusException.class,()->TemplatesEmpresa.validarModelo(m));
     var outro=copia(TemplatesEmpresa.padrao());TemplatesEmpresa.objeto(outro.get("cores")).put("tinta","url(javascript:1)");assertThrows(ResponseStatusException.class,()->TemplatesEmpresa.validarModelo(outro));
-    assertEquals("classico",TemplatesEmpresa.ativo(Map.of("versao",1)).get("id"));
+    assertEquals("assineai_producao",TemplatesEmpresa.ativo(Map.of("versao",1)).get("id"));
   }
 }
