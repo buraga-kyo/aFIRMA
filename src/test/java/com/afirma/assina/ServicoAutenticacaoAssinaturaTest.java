@@ -20,8 +20,10 @@ class ServicoAutenticacaoAssinaturaTest {
         pessoa.setFormaDeAutenticacao(List.of("email"));
         when(pessoas.findByResumoConvite(hash(token))).thenReturn(Optional.of(pessoa));
         when(pessoas.buscarConviteParaAssinar(hash(token))).thenReturn(Optional.of(pessoa));
-        when(envelopes.findById(pessoa.getEnvelopeId())).thenReturn(Optional.of(new EnvelopeAssinatura(pessoa.getEnvelopeId(),
-            "Firma", "contrato.pdf", "dono", new byte[]{1}, java.time.Instant.now(), java.time.Instant.now().plusSeconds(3600))));
+        var envelope = new EnvelopeAssinatura(pessoa.getEnvelopeId(), "Firma", "contrato.pdf", "dono", new byte[]{1},
+            java.time.Instant.now(), java.time.Instant.now().plusSeconds(3600));
+        when(envelopes.findById(pessoa.getEnvelopeId())).thenReturn(Optional.of(envelope));
+        when(envelopes.buscarParaFinalizar(pessoa.getEnvelopeId())).thenReturn(Optional.of(envelope));
         return pessoa;
     }
     private SignatarioEnvelope pessoa() { return new SignatarioEnvelope(UUID.randomUUID(), UUID.randomUUID(), "Ana", "", "0".repeat(64)); }
