@@ -1,0 +1,36 @@
+{
+  const botao = document.getElementById('entrar-passkey');
+  const situacao = document.getElementById('situacao-login');
+
+  function informar(texto) {
+    situacao.textContent = texto;
+    situacao.hidden = false;
+  }
+
+  if (!window.PublicKeyCredential?.parseRequestOptionsFromJSON) {
+    botao.disabled = true;
+    informar('Abra a aFIRMA em um navegador compatível com passkeys.');
+  }
+
+  botao.addEventListener('click', async () => {
+    botao.disabled = true;
+    situacao.hidden = true;
+    try {
+      const opcoes = await fetch('/api/passkey/login/opcoes', { method: 'POST' });
+      if (!opcoes.ok) throw new Error('O login por passkey está indisponível neste endereço.');
+      const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(await opcoes.json());
+      const credencial = await navigator.credentials.get({ publicKey });
+      const resposta = await fetch('/api/passkey/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credencial.toJSON())
+      });
+      if (!resposta.ok) throw new Error('Passkey recusada. Tente novamente.');
+      informar('Sessão iniciada.');
+    } catch (erro) {
+      informar(erro.name === 'NotAllowedError' ? 'Acesso cancelado ou passkey indisponível. Confira seu cofre.' : erro.message);
+    } finally {
+      botao.disabled = false;
+    }
+  });
+}
