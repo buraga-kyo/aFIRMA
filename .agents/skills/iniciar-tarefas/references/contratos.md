@@ -8,6 +8,8 @@ Guarde arquivos de lote em diretório local fora do repositório alvo. Cada issu
 
 `pr.md` segue `template-pr.md`. A receita deve provar o claim na fronteira correta: UI por navegação e observação na tela; persistência por releitura; API por fluxo completo; integração por evento e efeito externo de teste. Forneça links Markdown para cada rota ou serviço necessário, sequência numerada desde a condição inicial, ação exata e `Esperado:` verificável por passo. Verifique as URLs de fato e mantenha o ambiente local ativo até o usuário terminar. Se não houver prova, declare a limitação.
 
+A resposta final da implementação é a entrega ao usuário. Cada seção `## Receita de teste` informa **Ambiente** com link verificado, **Dados e acesso** com estado inicial e dados fictícios e passos numerados com `Esperado:`. A seção `## Verificação` informa comandos executados, resultados e pendências. Quando várias issues compartilham o mesmo fluxo, identifique quais passos validam cada uma. Se um serviço necessário estiver indisponível, descreva o bloqueio e os passos que já podem ser executados. Valide o próprio texto final com `receita-guard.py --entrega`.
+
 ## Receita completa
 
 ```markdown
