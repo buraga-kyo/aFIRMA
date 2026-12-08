@@ -33,7 +33,7 @@ const origem = new URL(endereco).origin;
     await pagina.waitForURL(base + '/entrar');
     async function entrar() {
       const chegada = pagina.waitForResponse(r => new URL(r.url()).pathname === '/api/passkey/login');
-      await pagina.getByRole('button', { name: 'Entrar com passkey' }).click();
+      await pagina.getByRole('button', { name: 'ENTRAR', exact: true }).click();
       const resultado = await chegada;
       assert.equal(resultado.status(), 204);
     }

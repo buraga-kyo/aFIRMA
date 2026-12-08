@@ -38,3 +38,28 @@
     }
   });
 }
+
+{
+  const formulario = document.getElementById('solicitar-passkey');
+  const situacao = document.getElementById('situacao-convite');
+  formulario.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const botao = formulario.querySelector('button');
+    botao.disabled = true;
+    situacao.hidden = true;
+    try {
+      const resposta = await fetch('/api/passkey/cadastro/convite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: document.getElementById('email-passkey').value.trim() })
+      });
+      if (!resposta.ok) throw new Error('Não foi possível solicitar o convite. Tente novamente.');
+      situacao.textContent = 'Se a conta puder cadastrar a primeira passkey, você receberá o convite por e-mail.';
+    } catch (erro) {
+      situacao.textContent = erro.message;
+    } finally {
+      situacao.hidden = false;
+      botao.disabled = false;
+    }
+  });
+}
