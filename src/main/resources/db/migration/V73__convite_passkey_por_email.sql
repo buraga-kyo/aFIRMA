@@ -1,0 +1,1 @@
+ALTER TABLE passkey_convite ADD COLUMN por_email BOOLEAN NOT NULL DEFAULT FALSE;

@@ -88,6 +88,9 @@ class CadastroPasskey {
             JOIN firma."Cliente" c ON c.id=u."UsuarioClienteId"
             WHERE p.resumo=? AND p.expira_em>now()
               AND NOT COALESCE(u."UsuarioBloqueado", false) AND COALESCE(c."ClienteStatus", true)
+              AND (NOT p.por_email OR NOT EXISTS (
+                SELECT 1 FROM user_credentials k JOIN user_entities e ON e.id=k.user_entity_user_id
+                WHERE e.name=('firma:' || u.id)))
             FOR UPDATE OF p
             """, Integer.class, resumo);
         if (usuarios.isEmpty()) throw conviteInvalido();

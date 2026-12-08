@@ -14,10 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 class ControleCadastroPasskey {
     private final CadastroPasskey cadastro;
+    private final ConvitePasskeyEmail convites;
     private final ConfiguracaoPasskey.OrigemPasskey origem;
 
-    ControleCadastroPasskey(CadastroPasskey cadastro, ConfiguracaoPasskey.OrigemPasskey origem) {
+    ControleCadastroPasskey(CadastroPasskey cadastro, ConvitePasskeyEmail convites, ConfiguracaoPasskey.OrigemPasskey origem) {
         this.cadastro = cadastro;
+        this.convites = convites;
         this.origem = origem;
     }
 
@@ -25,6 +27,15 @@ class ControleCadastroPasskey {
     String pagina(jakarta.servlet.http.HttpServletResponse resposta) {
         resposta.setHeader("Cache-Control", "no-store");
         return "paginas/acesso/cadastrar-passkey";
+    }
+
+    @ResponseBody
+    @PostMapping(value = "/api/passkey/cadastro/convite", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> solicitarConvite(@RequestHeader(name = "Origin", required = false) String origemPedido,
+            @RequestBody Email pedido) {
+        conferirOrigem(origemPedido);
+        convites.solicitar(pedido.email());
+        return ResponseEntity.accepted().header("Cache-Control", "no-store").build();
     }
 
     @ResponseBody
@@ -54,6 +65,7 @@ class ControleCadastroPasskey {
         }
     }
 
+    record Email(String email) {}
     record Convite(String convite) {}
     record Pedido(String convite, tools.jackson.databind.JsonNode credencial) {}
 }
