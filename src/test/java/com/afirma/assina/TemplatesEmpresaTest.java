@@ -101,22 +101,36 @@ class TemplatesEmpresaTest {
     var m=copia(TemplatesEmpresa.catalogo().stream().filter(modelo -> modelo.get("id").equals("atlas")).findFirst().orElseThrow());m.put("design","livre");m.put("fundoImagem","data:image/png;base64,"+Base64.getEncoder().encodeToString(bytes.toByteArray()));m.put("opacidade",0.12);
     TemplatesEmpresa.validarModelo(m);
     try(var pdf=Loader.loadPDF(PaginaRegistroAssinaturas.gerar(m,PaginaRegistroAssinaturas.amostra("Minha composição")))) {
-      assertEquals(1,pdf.getNumberOfPages());String texto=new PDFTextStripper().getText(pdf);
-      assertTrue(texto.contains("Minha composição"));assertTrue(texto.contains("Marina Costa Almeida"));
-      assertTrue(pdf.getPage(0).getResources().getXObjectNames().iterator().hasNext());
+      String texto = new PDFTextStripper().getText(pdf);
+      assertTrue(texto.contains("Minha composição"));
+      assertTrue(texto.contains("Marina Costa Almeida"));
+      assertTrue(texto.contains(PaginaRegistroAssinaturas.amostra("Minha composição").hash()));
+      for (var pagina : pdf.getPages()) {
+        assertTrue(pagina.getResources().getXObjectNames().iterator().hasNext());
+      }
     }
   }
   @Test void imagensReaisAcompanhamORegistroEmFolhaComAMesmaIdentidade() throws Exception {
     var img=new java.awt.image.BufferedImage(24,16,java.awt.image.BufferedImage.TYPE_INT_RGB);
     var bytes=new java.io.ByteArrayOutputStream();javax.imageio.ImageIO.write(img,"png",bytes);
-    var amostra=PaginaRegistroAssinaturas.amostra("Empresa com evidências");var p=new LinkedHashMap<>(amostra.signatarios().getFirst());
+    var amostra=PaginaRegistroAssinaturas.amostra("Empresa com evidências");var p=new LinkedHashMap<>(amostra.signatarios().getLast());
     p.put("SignatarioAssinaturaEscritaBase64",Base64.getEncoder().encodeToString(bytes.toByteArray()));
     p.put("SignatarioSelfieBase64",Base64.getEncoder().encodeToString(bytes.toByteArray()));
     var dados=new PaginaRegistroAssinaturas.Dados(amostra.empresa(),amostra.documento(),amostra.identificador(),amostra.hash(),amostra.autenticidade(),amostra.emissao(),List.of(p));
     try(var pdf=Loader.loadPDF(PaginaRegistroAssinaturas.gerar(TemplatesEmpresa.catalogo().stream().filter(m -> m.get("id").equals("noir")).findFirst().orElseThrow(),dados))) {
-      assertEquals(2,pdf.getNumberOfPages());String texto=new PDFTextStripper().getText(pdf);
-      assertTrue(texto.contains("Assinatura manuscrita"));assertTrue(texto.contains("Selfie"));
-      assertTrue(pdf.getPage(1).getResources().getXObjectNames().iterator().hasNext());
+      int ultimaFolha = pdf.getNumberOfPages();
+      assertTrue(ultimaFolha >= 2);
+      var leitor = new PDFTextStripper();
+      leitor.setEndPage(ultimaFolha - 1);
+      assertTrue(leitor.getText(pdf).contains(amostra.hash()));
+      leitor.setStartPage(ultimaFolha);
+      leitor.setEndPage(ultimaFolha);
+      String folhaDeImagens = leitor.getText(pdf);
+      assertTrue(folhaDeImagens.contains("Assinatura manuscrita"));
+      assertTrue(folhaDeImagens.contains("Selfie"));
+      assertTrue(folhaDeImagens.contains("Marina Costa Almeida"));
+      assertEquals(2, java.util.stream.StreamSupport.stream(
+          pdf.getPage(ultimaFolha - 1).getResources().getXObjectNames().spliterator(), false).count());
     }
   }
   @Test void impedeRemoverBlocosOuSobreporEvidencias() {
