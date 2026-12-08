@@ -1,0 +1,208 @@
+name: CI e publicação
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  AFIRMA_VERSAO_TRIVY: v0.77.0
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  java:
+    name: Java e PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_PASSWORD: senha-isolada-testes
+          POSTGRES_DB: afirma_ci
+        ports: ['5432/tcp']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Testar com banco vazio
+        env:
+          AFIRMA_TESTE_BANCO_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/afirma_ci
+        run: ./mvnw -B -ntp verify
+
+  interface:
+    name: JavaScript e Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Testar JavaScript
+        run: node --test src/test/js/*.test.cjs
+      - name: Compilar editor de e-mail
+        working-directory: frontend/email
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- ../../src/main/resources/static/js/vendor/maily.js ../../src/main/resources/static/js/vendor/maily.css
+      - name: Validar Compose
+        env:
+          POSTGRES_DB: afirma_ci
+          POSTGRES_USER: afirma_ci
+          POSTGRES_PASSWORD: senha-descartavel-ci
+        run: |
+          docker compose -f compose.yaml config --quiet
+          docker compose -f compose.dev.yaml config --quiet
+
+  dependencias:
+    name: Segredos e dependências
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Buscar segredos sem publicar o conteúdo do relatório
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.AFIRMA_VERSAO_TRIVY }}
+          scan-type: fs
+          scanners: secret
+          exit-code: '1'
+          format: json
+          output: ${{ runner.temp }}/segredos.json
+      - name: Mostrar arquivos sinalizados
+        if: failure()
+        run: |
+          relatorio="$RUNNER_TEMP/segredos.json"
+          if test -s "$relatorio"; then
+            jq -c '.Results[] | select(.Secrets | length > 0) | {arquivo: .Target, quantidade: (.Secrets | length)}' "$relatorio"
+          fi
+      - name: Verificar dependências Maven e npm
+        if: success() || failure()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.AFIRMA_VERSAO_TRIVY }}
+          scan-type: fs
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
+
+  analise:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        linguagem: [java-kotlin, javascript-typescript]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: ${{ matrix.linguagem }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: /linguagem:${{ matrix.linguagem }}
+
+  verificacoes:
+    name: Verificações do aFIRMA
+    runs-on: ubuntu-latest
+    permissions: {}
+    needs: [java, interface, dependencias, analise]
+    if: always()
+    steps:
+      - name: Exigir sucesso de todos os jobs
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: jq -e 'length == 4 and all(.[]; .result == "success")' <<< "$RESULTADOS"
+
+  publicar:
+    name: Publicar imagem
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verificacoes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Construir imagem do commit validado
+        id: imagem
+        run: |
+          imagem="ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA"
+          contexto="$(mktemp -d)"
+          ./mvnw -B -ntp -DskipTests package
+          cp target/afirma.jar "$contexto/afirma.jar"
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$imagem" --file docker/Dockerfile.producao "$contexto"
+          printf 'referencia=%s\n' "$imagem" >> "$GITHUB_OUTPUT"
+      - name: Escanear imagem
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.AFIRMA_VERSAO_TRIVY }}
+          scan-type: image
+          timeout: 15m
+          image-ref: ${{ steps.imagem.outputs.referencia }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Gerar SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.AFIRMA_VERSAO_TRIVY }}
+          scan-type: image
+          timeout: 15m
+          image-ref: ${{ steps.imagem.outputs.referencia }}
+          format: cyclonedx
+          output: ${{ runner.temp }}/afirma.cdx.json
+      - name: Publicar e registrar o digest
+        env:
+          IMAGEM: ${{ steps.imagem.outputs.referencia }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGEM"
+          referencia="$(docker image inspect "$IMAGEM" --format '{{ index .RepoDigests 0 }}')"
+          jq -n --arg commit "$GITHUB_SHA" --arg imagem "$referencia" \
+            '{commit: $commit, imagem: $imagem}' > "$RUNNER_TEMP/afirma-imagem.json"
+          printf 'Commit: %s\n\nImagem: %s\n' "$GITHUB_SHA" "$referencia" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: afirma-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/afirma.cdx.json
+            ${{ runner.temp }}/afirma-imagem.json
+          if-no-files-found: error
