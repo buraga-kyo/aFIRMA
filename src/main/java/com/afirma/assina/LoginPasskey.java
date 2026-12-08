@@ -83,7 +83,8 @@ class LoginPasskey {
             try {
                 var titular = operacoes.authenticate(new RelyingPartyAuthenticationRequest(
                         opcoes(Bytes.fromBase64(desafios.getFirst())), credencial));
-                if (!titular.getName().equals("firma:" + usuario)) throw recusado();
+                if (!titular.getName().equals("firma:" + usuario)
+                        || !titular.getId().equals(credencial.getResponse().getUserHandle())) throw recusado();
             } catch (IllegalArgumentException | com.webauthn4j.util.exception.WebAuthnException erro) {
                 throw recusado();
             }
