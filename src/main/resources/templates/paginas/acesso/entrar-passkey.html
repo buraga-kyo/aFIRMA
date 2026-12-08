@@ -17,7 +17,7 @@
       <div class="cabecalho-area"><h2 id="titulo">Entrar na aFIRMA</h2></div>
       <div class="etapa">
         <p>Use a passkey da aFIRMA no Bitwarden. Para cadastrar ou recuperar sua passkey, procure o administrador da conta.</p>
-        <button class="botao-carteira" id="entrar-passkey" type="button">Entrar com passkey</button>
+        <button class="botao-carteira" id="entrar-passkey" type="button" th:attr="data-continuar=${passkeyNavegador}">Entrar com passkey</button>
         <p id="situacao-login" role="status" data-firma-mensagem hidden></p>
       </div>
     </section>

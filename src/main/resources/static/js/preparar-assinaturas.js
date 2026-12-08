@@ -428,6 +428,7 @@ function mostrarErro(mensagem) {
   });
 }
 function credenciais() {
+  if (window.acessoFirma?.passkey) return {};
   if (!token.value.trim())
     throw new Error("Entre com a conta da empresa ou informe o token JWT.");
   return {

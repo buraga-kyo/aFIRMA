@@ -244,3 +244,5 @@
   stroke: #356948 !important;
   stroke-width: 4px !important;
 }
+
+.origem-passkey:not(:empty) { padding: 0 24px 16px; }

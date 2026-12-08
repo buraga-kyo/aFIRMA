@@ -26,6 +26,10 @@
         body: JSON.stringify(credencial.toJSON())
       });
       if (!resposta.ok) throw new Error('Passkey recusada. Tente novamente.');
+      if (botao.dataset.continuar === 'true') {
+        location.replace('/afirma/trator');
+        return;
+      }
       informar('Sessão iniciada.');
     } catch (erro) {
       informar(erro.name === 'NotAllowedError' ? 'Acesso cancelado ou passkey indisponível. Confira seu cofre.' : erro.message);
