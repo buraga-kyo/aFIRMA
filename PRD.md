@@ -8,6 +8,16 @@ O [Trator](TRATOR.md) é a interface comum para trabalhar com registros. O [DESI
 
 Projetos open source adotados como serviços externos são integrados por APIs ou webhooks. A aFIRMA concentra as regras de negócio e a operação dos fluxos.
 
+## Acesso pelo navegador com passkey
+
+**ENTRAR** na página inicial abre o login por passkey. Após autenticar, o usuário acessa o Trator com as permissões da sua conta. Com sessão ativa, pode seguir direto ao Trator. O piloto exige Bitwarden instalado e uma passkey da aFIRMA cadastrada nele. O servidor verifica a credencial WebAuthn e a verificação do usuário. O fornecedor da credencial é um requisito do piloto e da homologação.
+
+A sessão do navegador expira 24 horas após a autenticação, mesmo com atividade. Ao sair, o servidor encerra a sessão. A passkey fica cadastrada até revogação. O primeiro cadastro e a recuperação vinculam a credencial à conta existente em fluxo controlado. A tela de login oferece somente passkey.
+
+Após a migração, as telas administrativas usam a sessão e retiram os campos de chave de API, JWT e senha usados para entrar. As integrações continuam com suas credenciais próprias. Os convites públicos e a verificação de documentos seguem as regras de acesso da assinatura digital.
+
+A liberação exige cadastro e login com Bitwarden em ambiente de teste, expiração, saída e revogação verificadas, regressão das integrações e execução do fluxo de assinatura com convite público. O [épico de acesso por passkey](https://github.com/buraga-kyo/aFIRMA/issues/259) organiza a entrega.
+
 ## Primeira entrega funcional: assinatura digital
 
 A entrada é **+ Assinatura** no Trator. O wizard atual já prepara documentos, envia convites, oferece uma tela de assinatura e guarda histórico. A validação manual feita até aqui investigou o envio de e-mail. O fluxo completo e as demais opções do wizard ainda precisam de revisão.
