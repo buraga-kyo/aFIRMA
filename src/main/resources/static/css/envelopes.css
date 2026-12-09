@@ -172,7 +172,9 @@ button:focus-visible, select:focus-visible, .campo-posicionado:focus-visible { o
 .escolhas-signatario input { flex: none; width: 20px; height: 20px; accent-color: var(--primary); }
 .escolhas-signatario label:has(input:disabled) { opacity: .55; }
 .lista-documentos { display: grid; gap: 12px; }
-.lista-documentos:not(:empty) { margin-bottom: 16px; }
+.lista-documentos:not(:empty) { margin-bottom: 20px; }
+.personalizar-pagina-documentos { margin: 20px 0 0; }
+.personalizar-pagina-documentos a { color: var(--primary); text-underline-offset: 3px; }
 .documento-wizard { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); }
 .documento-wizard strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .documento-wizard button:hover { border-color: var(--primary); color: var(--primary); }
