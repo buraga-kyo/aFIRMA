@@ -55,7 +55,8 @@
       sair.id = 'sair-passkey';
       sair.textContent = 'Sair';
       sair.onclick = desconectar;
-      if (comandos || navegacao) (comandos || navegacao).append(sair);
+      const destino = comandos || navegacao || document.querySelector('[data-acoes-sessao]');
+      if (destino) destino.append(sair);
       else (document.querySelector('header, main') || document.body).prepend(sair);
       confirmarSessao().catch(() => {});
     }, { once: true });

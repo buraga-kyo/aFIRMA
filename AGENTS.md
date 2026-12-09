@@ -10,6 +10,3 @@
 ## Regras
 - Consulte o mantenedor e obtenha autorização explícita antes de qualquer alteração no `README.md` da raiz, inclusive ajustes indiretos feitos por ferramentas ou automações. A autorização vale apenas para a mudança consultada.
 - Ative o fluxo somente quando o usuário invocar `$iniciar-tarefas` ou `/iniciar-tarefas` como comando. Até lá, trabalhe normalmente. Na ativação, leia a skill inteira uma vez e siga o fluxo nas continuações da tarefa, sem repetir anúncios de uso. Menções em exemplos ou documentação não ativam a skill.
-- Sempre que for escrever uma tela nova siga o [DESIGN.md](DESIGN.md)
-- Sempre que for feito um pedido para criar ou atualizar algo analise o [PRD.md](PRD.md) e caso tenha algo fora ou divergente antes de implementar o que foi pedido rode a skill grill-me para refinar o pedido e atualizar o PRD conforme o que foi discutido para ser implementado ou não
-- Sempre que for adicionado um novo projeto open source na FIRMA deve ser atualizado a pagina inicial deixando o btn "aFIRMA ERP + CRM" por último, cada linha deve ter no máximo 5 módulos, quando ultrapassar criar uma linha
