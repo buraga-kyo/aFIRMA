@@ -19,6 +19,8 @@ As variáveis abaixo vêm de [assinatura.css](src/main/resources/static/css/assi
 | `--primary` | `#C9FF3D` | Ação principal, foco e aba ativa |
 | `--accent` | `#E8792B` | Sombra de destaque e recados de erro |
 
+**Cabeçalho.** Por padrão, exiba apenas a marca **aFIRMA.** no canto superior direito, em verde mais escuro que o fundo. Use `topo topo-marca` e mantenha títulos, descrições, navegação e botões na área de conteúdo. Acrescente itens ao cabeçalho somente a pedido explícito do usuário.
+
 **Tipografia.** Use Inter para textos e controles. A marca **aFIRMA.** usa Archivo Black, peso 400 e espaçamento de `-.075em`. Na barra do Trator, as abas e os comandos usam texto compacto e de peso alto. Apoio e metadados usam o tom secundário.
 
 **Superfícies e controles.** Campos e painéis usam contornos verdes. Botões principais seguem o botão **ENTRAR** da porteira. Use fundo e borda limão, texto verde escuro, cantos retos e sombra laranja de 5 px na horizontal e na vertical. Ao passar o mouse, desloque o botão 2 px para cima e para a esquerda e amplie a sombra para 7 px. Os valores compartilhados ficam em `/css/acoes-firma.css`. No guia HTML, **Mostrar recado** é a demonstração desse botão principal.

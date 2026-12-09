@@ -10,6 +10,7 @@
   align-items: center;
   gap: 12px 20px;
 }
+.guia-indice { margin-top: 20px; }
 .guia-indice a, .guia #fluxos a {
   text-underline-offset: 4px;
   text-decoration-color: var(--border);
@@ -68,7 +69,6 @@
 .guia-passos [aria-current] { border-color: var(--primary); color: var(--primary); }
 
 @media (max-width: 760px) {
-  .guia .topo { flex-wrap: wrap; gap: 12px; }
   .guia-grade { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

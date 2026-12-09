@@ -27,6 +27,8 @@ a { color: inherit; }
 .topo, main, footer { max-width: 1280px; margin: 0 auto; }
 .topo { min-height: 90px; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border); }
 .marca { max-width: 70%; min-width: 0; overflow-wrap: anywhere; text-decoration: none; font-family: 'Archivo Black', sans-serif; font-size: 28px; letter-spacing: -.07em; }
+.topo-marca { justify-content: flex-end; border-bottom: 0; }
+.topo-marca .marca { color: #020905; text-shadow: 0 1px 0 var(--border); letter-spacing: -.075em; }
 .marca span:first-child { letter-spacing: -.075em; }
 .marca-ponto { color: var(--primary); }
 .topo-selo { color: var(--muted-foreground); font-size: 11px; font-weight: 800; letter-spacing: .15em; }
