@@ -118,6 +118,10 @@ public class ChatTransporte {
     String provedor =
         banco.queryForObject("SELECT provedor FROM chat_canal WHERE id = ?", String.class, canal);
     if ("META".equals(provedor)) return oficial.enviar(canal, telefone, texto, resposta);
+    return enviarBaileys(canal, telefone, texto, resposta);
+  }
+
+  String enviarBaileys(UUID canal, String telefone, String texto, String resposta) {
     String identificador =
         chamar(
                 "POST",

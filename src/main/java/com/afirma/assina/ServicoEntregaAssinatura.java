@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -14,24 +15,23 @@ public class ServicoEntregaAssinatura {
     private final EnviadorCodigoConvite email;
     private final String endereco;
     private final String segredo;
-    private final String enderecoWhatsapp;
-    private final String chaveWhatsapp;
+    private final ChatTransporte transporte;
+    private final UUID sessaoWhatsapp;
     private final ObjectMapper json;
     private final String enderecoSms;
     private final String autorizacaoSms;
     private final HttpClient clienteHttp = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
     public ServicoEntregaAssinatura(@Value("${APP_ASSINATURAS_ENTREGA_URL:}") String endereco,
             @Value("${APP_ASSINATURAS_ENTREGA_SEGREDO:}") String segredo,
-            @Value("${APP_ASSINATURAS_WHATSAPP_URL:}") String enderecoWhatsapp,
-            @Value("${APP_ASSINATURAS_WHATSAPP_CHAVE:}") String chaveWhatsapp,
+            @Value("${APP_ASSINATURAS_WHATSAPP_SESSAO:}") String sessaoWhatsapp,
             @Value("${APP_ASSINATURAS_SMS_URL:}") String enderecoSms,
             @Value("${APP_ASSINATURAS_SMS_USUARIO:}") String usuarioSms,
             @Value("${APP_ASSINATURAS_SMS_SENHA:}") String senhaSms,
-            EnviadorCodigoConvite email, ObjectMapper json) {
+            EnviadorCodigoConvite email, ObjectMapper json, ChatTransporte transporte) {
         this.endereco = endereco;
         this.segredo = segredo;
-        this.enderecoWhatsapp = enderecoWhatsapp.strip();
-        this.chaveWhatsapp = chaveWhatsapp.strip();
+        this.transporte = transporte;
+        this.sessaoWhatsapp = sessaoWhatsapp.isBlank() ? null : UUID.fromString(sessaoWhatsapp.strip());
         this.email = email;
         this.json = json;
         this.enderecoSms = enderecoSms.strip();
@@ -39,7 +39,7 @@ public class ServicoEntregaAssinatura {
             "Basic " + Base64.getEncoder().encodeToString((usuarioSms + ":" + senhaSms).getBytes(StandardCharsets.UTF_8));
     }
     public boolean disponivel() { return !endereco.isBlank() || email.configurado(); }
-    public boolean whatsappDisponivel() { return !enderecoWhatsapp.isBlank() || !endereco.isBlank(); }
+    public boolean whatsappDisponivel() { return sessaoWhatsapp != null && transporte.configurado(); }
     public boolean smsDisponivel() { return !enderecoSms.isBlank() && !autorizacaoSms.isBlank(); }
 
     public void enviar(String canal, String destino, String tipo, String conteudo) {
@@ -47,7 +47,7 @@ public class ServicoEntregaAssinatura {
             enviarSms(destino, tipo, conteudo);
             return;
         }
-        if ("whatsapp".equals(canal) && !enderecoWhatsapp.isBlank()) {
+        if ("whatsapp".equals(canal)) {
             enviarWhatsapp(destino, tipo, conteudo);
             return;
         }
@@ -60,12 +60,13 @@ public class ServicoEntregaAssinatura {
             email.enviarMensagem(destino, assunto, conteudo);
             return;
         }
-        if (endereco.isBlank()) throw new IllegalStateException("Serviço de entrega de e-mail e WhatsApp não configurado");
+        if (endereco.isBlank()) throw new IllegalStateException("Serviço de entrega de e-mail não configurado");
         postar(endereco, segredo.isBlank() ? Map.of() : Map.of("Authorization", "Bearer " + segredo),
             Map.of("canal", canal, "destino", destino, "tipo", tipo, "conteudo", conteudo));
     }
 
     private void enviarWhatsapp(String destino, String tipo, String conteudo) {
+        if (!whatsappDisponivel()) throw new IllegalStateException("Sessão Baileys não configurada");
         String telefone = DadosPessoaisSignatario.whatsapp(destino);
         if (telefone.isEmpty()) throw new IllegalArgumentException("Informe um celular para WhatsApp");
         String texto = switch (tipo) {
@@ -73,9 +74,7 @@ public class ServicoEntregaAssinatura {
             case "observador" -> conteudo;
             default -> "Convite para assinatura aFIRMA: " + conteudo;
         };
-        var cabecalhos = chaveWhatsapp.isBlank() ? Map.<String, String>of() : Map.of("X-Api-Key", chaveWhatsapp);
-        postar(enderecoWhatsapp, cabecalhos,
-            Map.of("session", "default", "chatId", telefone.substring(1) + "@c.us", "text", texto, "linkPreview", false));
+        transporte.enviarBaileys(sessaoWhatsapp, telefone, texto, null);
     }
 
     private void enviarSms(String destino, String tipo, String conteudo) {

@@ -3,6 +3,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import com.sun.net.httpserver.HttpServer;
@@ -27,12 +28,12 @@ class ServicoEntregaAssinaturaTest {
         try {
             String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
             var json = new ObjectMapper();
-            new ServicoEntregaAssinatura(base + "/entrega", "teste", "", "", "", "", "", mock(EnviadorCodigoConvite.class), json).enviar("email", "ana@example.com", "codigo", "123456");
+            new ServicoEntregaAssinatura(base + "/entrega", "teste", "", "", "", "", mock(EnviadorCodigoConvite.class), json, null).enviar("email", "ana@example.com", "codigo", "123456");
             var dados = json.readTree(recebido.get());
             assertEquals("123456", dados.get("conteudo").asText());
             assertEquals("email", dados.get("canal").asText());
             assertEquals("Bearer teste", autorizacao.get());
-            assertThrows(IllegalStateException.class, () -> new ServicoEntregaAssinatura(base + "/falha", "", "", "", "", "", "", mock(EnviadorCodigoConvite.class), json).enviar("email", "ana@example.com", "codigo", "123456"));
+            assertThrows(IllegalStateException.class, () -> new ServicoEntregaAssinatura(base + "/falha", "", "", "", "", "", mock(EnviadorCodigoConvite.class), json, null).enviar("email", "ana@example.com", "codigo", "123456"));
         } finally { servidor.stop(0); }
     }
 
@@ -50,7 +51,7 @@ class ServicoEntregaAssinaturaTest {
         try {
             var json = new ObjectMapper();
             String url = "http://127.0.0.1:" + servidor.getAddress().getPort() + "/message";
-            var servico = new ServicoEntregaAssinatura("", "", "", "", url, "app", "teste", mock(EnviadorCodigoConvite.class), json);
+            var servico = new ServicoEntregaAssinatura("", "", "", url, "app", "teste", mock(EnviadorCodigoConvite.class), json, null);
             assertTrue(servico.smsDisponivel());
             assertFalse(servico.disponivel());
             servico.enviar("sms", "(11) 99999-9999", "codigo", "123456");
@@ -67,35 +68,42 @@ class ServicoEntregaAssinaturaTest {
         }
     }
 
-    @Test void enviaConviteECodigoAoWahaComSessaoPadrao() throws Exception {
+    @Test void enviaConviteECodigoPelaSessaoBaileys() throws Exception {
         var json = new ObjectMapper();
         var pedido = new AtomicReference<tools.jackson.databind.JsonNode>();
         var chave = new AtomicReference<String>();
         var codigoResposta = new java.util.concurrent.atomic.AtomicInteger(201);
         var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        servidor.createContext("/api/sendText", requisicao -> {
+        var sessao = UUID.randomUUID();
+        servidor.createContext("/sessoes/" + sessao + "/mensagens", requisicao -> {
             pedido.set(json.readTree(requisicao.getRequestBody()));
-            chave.set(requisicao.getRequestHeaders().getFirst("X-Api-Key"));
-            requisicao.sendResponseHeaders(codigoResposta.get(), -1);
+            chave.set(requisicao.getRequestHeaders().getFirst("X-Chat-Bridge-Key"));
+            byte[] resposta = "{\"identificador\":\"mensagem-1\"}".getBytes(StandardCharsets.UTF_8);
+            requisicao.sendResponseHeaders(codigoResposta.get(), resposta.length);
+            requisicao.getResponseBody().write(resposta);
             requisicao.close();
         });
         servidor.start();
         try {
-            String url = "http://127.0.0.1:" + servidor.getAddress().getPort() + "/api/sendText";
-            var servico = new ServicoEntregaAssinatura("", "", url, "chave-de-teste", "", "", "",
-                mock(EnviadorCodigoConvite.class), json);
+            String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
+            String chavePonte = "chave-da-ponte-baileys-para-testes";
+            var transporte = new ChatTransporte(json, null, null, url, chavePonte);
+            var servico = new ServicoEntregaAssinatura("", "", sessao.toString(), "", "", "",
+                mock(EnviadorCodigoConvite.class), json, transporte);
+            var semSessao = new ServicoEntregaAssinatura(url, "", "", "", "", "",
+                mock(EnviadorCodigoConvite.class), json, transporte);
+            assertFalse(semSessao.whatsappDisponivel());
+            assertThrows(IllegalStateException.class, () -> semSessao.enviar("whatsapp", "+5511999999999", "codigo", "123456"));
             assertTrue(servico.whatsappDisponivel());
             assertFalse(servico.disponivel());
             servico.enviar("whatsapp", "(11) 99999-9999", "convite", "https://firma.example/convite/teste");
-            assertEquals("chave-de-teste", chave.get());
-            assertEquals("default", pedido.get().get("session").asText());
-            assertEquals("5511999999999@c.us", pedido.get().get("chatId").asText());
-            assertFalse(pedido.get().get("linkPreview").asBoolean());
-            assertEquals("Convite para assinatura aFIRMA: https://firma.example/convite/teste", pedido.get().get("text").asText());
+            assertEquals(chavePonte, chave.get());
+            assertEquals("+5511999999999", pedido.get().get("telefone").asText());
+            assertEquals("Convite para assinatura aFIRMA: https://firma.example/convite/teste", pedido.get().get("texto").asText());
             servico.enviar("whatsapp", "+5511999999999", "codigo", "123456");
-            assertEquals("Código de assinatura aFIRMA: 123456", pedido.get().get("text").asText());
+            assertEquals("Código de assinatura aFIRMA: 123456", pedido.get().get("texto").asText());
             codigoResposta.set(422);
-            assertThrows(IllegalStateException.class, () -> servico.enviar("whatsapp", "+5511999999999", "codigo", "123456"));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> servico.enviar("whatsapp", "+5511999999999", "codigo", "123456"));
         } finally {
             servidor.stop(0);
         }
