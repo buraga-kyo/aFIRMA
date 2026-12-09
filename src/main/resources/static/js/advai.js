@@ -115,8 +115,7 @@ async function gerar(formato, assinatura = false) {
     botao.disabled = true;
     const resposta = await fetch(`/api/advai/propostas/${formato}`, {
       method: 'POST', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'X-API-Key': valor('chave-api'),
-        Authorization: `Bearer ${valor('token')}` },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dados)
     });
     if (!resposta.ok) {
@@ -152,9 +151,9 @@ document.getElementById('preparar-assinatura').addEventListener('click', () => g
 async function carregarCatalogo() {
   try {
     const resposta = await fetch('/api/advai/catalogo', {
-      cache: 'no-store', headers: { 'X-API-Key': valor('chave-api'), Authorization: `Bearer ${valor('token')}` }
+      cache: 'no-store'
     });
-    if (!resposta.ok) throw new Error('Informe a chave da API e o token JWT para carregar o catálogo.');
+    if (!resposta.ok) throw new Error('Não foi possível carregar o catálogo.');
     catalogo.replaceChildren();
     for (const area of await resposta.json()) {
       const grupo = document.createElement('div');
@@ -185,13 +184,6 @@ async function carregarCatalogo() {
   } catch (falha) { mostrarErro(falha.message); }
 }
 
-let esperaCatalogo;
-for (const id of ['chave-api', 'token']) {
-  document.getElementById(id).addEventListener('input', () => {
-    clearTimeout(esperaCatalogo);
-    if (valor('chave-api') && valor('token')) esperaCatalogo = setTimeout(carregarCatalogo, 500);
-  });
-}
 atualizarPrevia();
 
 document.addEventListener('firma:acesso-conectado', () => carregarCatalogo().catch(falha => mostrarErro(falha.message)));

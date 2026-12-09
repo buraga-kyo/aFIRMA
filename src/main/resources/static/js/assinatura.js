@@ -55,10 +55,7 @@ document
       await assinaturasDigitais.consultarCertificado(
         arquivo,
         senha,
-        {
-          "X-API-Key": document.getElementById("chave-api").value.trim(),
-          Authorization: `Bearer ${document.getElementById("token").value.trim()}`,
-        },
+        {},
         document.getElementById("dados-certificado"),
       );
       certificadoConferido =
@@ -199,22 +196,16 @@ formulario.addEventListener("submit", async (ocorrencia) => {
     dados.append("idRequisicao", identificadorPedidoDireto);
     dados.append("declaracaoPoderes", await politicaAssinatura.poderes());
     adicionarPersonalizacao(dados);
-    const chave = document.getElementById("chave-api").value.trim();
-    const token = document.getElementById("token").value.trim();
     const resposta = await fetch(formulario.action, {
       method: "POST",
-      headers: {
-        "X-API-Key": chave,
-        Authorization: `Bearer ${token}`,
-      },
       body: dados,
       cache: "no-store",
     });
     if (!resposta.ok) {
       const mensagens = {
         400: "Confira PDF, certificado e senha. Tente novamente.",
-        401: "Chave da API ou token inválido.",
-        403: "Token sem permissão para assinar PDF.",
+        401: "Entre na aFIRMA para assinar.",
+        403: "Sua conta não tem permissão para assinar PDF.",
         413: "Arquivo acima do limite permitido.",
         415: "O arquivo enviado não é um PDF válido.",
         429: "Muitas tentativas. Aguarde um minuto.",
@@ -256,7 +247,7 @@ formulario.addEventListener("submit", async (ocorrencia) => {
     try {
       await assinaturasDigitais.conferirEndereco(
         `/api/envelopes/${identificadorAssinaturaDireta}/verificacao`,
-        { "X-API-Key": chave, Authorization: `Bearer ${token}` },
+        {},
         document.getElementById("verificacao-assinatura"),
       );
     } catch {
@@ -280,23 +271,18 @@ window.addEventListener("pagehide", () => {
   if (enderecoArquivo) URL.revokeObjectURL(enderecoArquivo);
   if (enderecoRevisao) URL.revokeObjectURL(enderecoRevisao);
   document.getElementById("senha").value = "";
-  document.getElementById("chave-api").value = "";
-  document.getElementById("token").value = "";
   entradaCertificado.value = "";
 });
 async function mostrarPadraoDaEmpresa() {
-  const token = document.getElementById("token").value.trim();
-  if (!token && !window.acessoFirma?.ativa()) return;
+  if (!window.acessoFirma?.ativa()) return;
   const estado = document.getElementById("estado-modelo-pagina");
   try {
     const resposta = await fetch("/api/assineai/empresa", {
-      headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });
     if (!resposta.ok)
       throw Error("Confira seu acesso para consultar o padrão da empresa.");
     const empresa = await resposta.json();
-    if (token !== document.getElementById("token").value.trim()) return;
     const biblioteca = empresa.EmpresaTemplates;
     const modelo = biblioteca?.modelos?.find(
       (item) => item.id === biblioteca.ativo,
@@ -307,15 +293,11 @@ async function mostrarPadraoDaEmpresa() {
       (modelo?.nome || "daFIRMA / Relatório de assinaturas") +
       ". Aplicado automaticamente ao assinar.";
   } catch (erro) {
-    if (token === document.getElementById("token").value.trim())
-      estado.textContent = erro.message;
+    if (window.acessoFirma?.ativa()) estado.textContent = erro.message;
   }
 }
-const tokenDaTela = document.getElementById("token");
-if (!tokenDaTela.value)
-  tokenDaTela.value = localStorage.getItem("assineai-token") || "";
-tokenDaTela.addEventListener("change", mostrarPadraoDaEmpresa);
-mostrarPadraoDaEmpresa();
+document.addEventListener('firma:acesso-conectado', mostrarPadraoDaEmpresa);
+if (window.acessoFirma?.ativa()) mostrarPadraoDaEmpresa();
 
 document
   .getElementById("baixar-evidencias-diretas")
@@ -327,16 +309,12 @@ document
       const resposta = await fetch(
         `/api/envelopes/${identificadorAssinaturaDireta}/evidencias/pacote`,
         {
-          headers: {
-            "X-API-Key": document.getElementById("chave-api").value.trim(),
-            Authorization: `Bearer ${document.getElementById("token").value.trim()}`,
-          },
           cache: "no-store",
         },
       );
       if (!resposta.ok)
         throw new Error(
-          "Não foi possível baixar as evidências. Confira suas credenciais.",
+          "Não foi possível baixar as evidências. Confira sua sessão.",
         );
       const endereco = URL.createObjectURL(await resposta.blob());
       const link = document.createElement("a");
