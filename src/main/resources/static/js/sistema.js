@@ -109,11 +109,9 @@
     delete window.FirmaContexto;
     document.body.classList.remove('firma-autenticado');
     porId('firma-sessao').textContent = 'Acesse seu espaço';
-    porId('firma-sair').hidden = true;
     porId('firma-entrar').textContent = 'Conectar acesso';
   }
   document.addEventListener('firma:desconectado', desconectar);
-  porId('firma-sair').onclick = () => acessoFirma.desconectar();
   function ativar(dados) {
     window.FirmaContexto = dados;
     window.FirmaAcesso = Object.freeze({
@@ -131,7 +129,6 @@
     porId('firma-usuario').textContent = dados.nome || 'Credenciais';
     porId('firma-sessao').textContent = 'Acesso da FIRMA';
     porId('firma-entrar').hidden = true;
-    porId('firma-sair').hidden = false;
     document.dispatchEvent(new CustomEvent('firma:contexto', {
       detail: dados
     }));
