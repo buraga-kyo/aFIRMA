@@ -481,7 +481,7 @@ function mostrarEtapaWizard(indice) {
 
 function avancarParaDocumentos() {
   erroPreparacao.hidden = true;
-  for (const campo of listaSignatarios.querySelectorAll('[data-dado-pessoal]')) {
+  for (const campo of listaSignatarios.querySelectorAll('[data-dado-pessoal], input[type="email"][required]')) {
     if (!campo.reportValidity()) return;
   }
   try {
@@ -496,21 +496,10 @@ function avancarParaDocumentos() {
   if (
     signatarios.some(
       (itemAtual) =>
-        itemAtual.email.trim() &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(itemAtual.email.trim()),
     )
   )
-    return mostrarErro("Informe um e-mail válido ou deixe o campo vazio.");
-  if (
-    signatarios.some(
-      (itemAtual) =>
-        [
-          ...itemAtual.formaDeAutenticacao,
-          ...itemAtual.formaDeNotificacao,
-        ].includes("email") && !itemAtual.email.trim(),
-    )
-  )
-    return mostrarErro("Informe e-mail para os canais selecionados.");
+    return mostrarErro("Informe um e-mail válido para cada signatário.");
   if (
     signatarios.some(
       (itemAtual) =>
@@ -605,6 +594,7 @@ function atualizarSignatarios() {
     entradaNome.placeholder = "Nome do signatário";
     entradaNome.addEventListener("input", () => {
       signatario.nome = entradaNome.value;
+    entradaEmail.required = true;
       atualizarSeletor();
       desenharCampos();
     });
@@ -612,7 +602,7 @@ function atualizarSignatarios() {
 
     const email = document.createElement("div");
     email.className = "campo";
-    email.innerHTML = "<label>E-MAIL</label>";
+    email.innerHTML = "<label>E-MAIL *</label>";
     const entradaEmail = document.createElement("input");
     entradaEmail.type = "email";
     entradaEmail.maxLength = 254;
