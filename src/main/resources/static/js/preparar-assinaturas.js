@@ -770,25 +770,22 @@ document
     seletorSignatario.value = signatario.id;
   });
 function atualizarControlesPdf() {
-  document.getElementById("abrir-pdf").disabled = carregandoPdf;
-  document.getElementById("pagina-anterior").disabled =
-    carregandoPdf || paginaAtual <= 1;
-  document.getElementById("pagina-seguinte").disabled =
-    carregandoPdf || paginaAtual >= totalPaginas;
-  document.getElementById("adicionar-campo").disabled =
-    carregandoPdf || !totalPaginas;
+  const emCampos = etapaAtual === 2;
+  escolherDocumento.disabled = carregandoPdf;
+  document.getElementById("lista-documentos").inert = carregandoPdf;
+  seletorDocumento.disabled = carregandoPdf;
+  document.getElementById("pagina-anterior").disabled = carregandoPdf || visualizador.hidden || paginaAtual <= 1;
+  document.getElementById("pagina-seguinte").disabled = carregandoPdf || visualizador.hidden || paginaAtual >= totalPaginas;
   atualizarNavegacaoWizard();
-  document.getElementById("adicionar-documento").disabled = carregandoPdf;
-  atualizarDocumentos();
   visualizador.inert = carregandoPdf;
   visualizador.setAttribute("aria-busy", String(carregandoPdf));
-  document.getElementById("estado-pdf").hidden = !carregandoPdf;
+  document.getElementById("estado-pdf").hidden = !carregandoPdf || !emCampos;
   document.getElementById("estado-pdf").textContent =
     "Carregando página do documento…";
 }
-async function mostrarPagina(pagina = paginaAtual, versao = versaoPdf) {
+async function mostrarPagina(pagina) {
   const dados = new FormData();
-  dados.append("pdf", arquivoPdf.files[0]);
+  dados.append("pdf", documentoAtual.arquivo);
   dados.append("pagina", String(pagina));
   const resposta = await verificarResposta(
     await fetch("/api/assineai/previsualizar", {
@@ -803,10 +800,6 @@ async function mostrarPagina(pagina = paginaAtual, versao = versaoPdf) {
   try {
     imagem.src = novoEndereco;
     await imagem.decode();
-    if (versao !== versaoPdf) {
-      URL.revokeObjectURL(novoEndereco);
-      return;
-    }
     imagemPagina.src = novoEndereco;
     if (enderecoImagem) URL.revokeObjectURL(enderecoImagem);
     enderecoImagem = novoEndereco;
@@ -819,96 +812,48 @@ async function mostrarPagina(pagina = paginaAtual, versao = versaoPdf) {
   paginaAtual = pagina;
   documentoAtual.pagina = pagina;
   visualizador.hidden = false;
-  document.getElementById("header-posicionamento").hidden = false;
-  document.getElementById("etapa-posicionamento").hidden = false;
   document.getElementById("numero-pagina").textContent =
     `PÁGINA ${paginaAtual} / ${totalPaginas}`;
   desenharCampos();
 }
-document.getElementById("abrir-pdf").addEventListener("click", async () => {
-  if (carregandoPdf) return;
-  erroPreparacao.hidden = true;
-  const versao = versaoPdf;
-  carregandoPdf = true;
-  atualizarControlesPdf();
-  try {
-    if (!arquivoPdf.files[0]) throw new Error("Escolha um PDF.");
-    const dados = new FormData();
-    dados.append("pdf", arquivoPdf.files[0]);
-    const resposta = await verificarResposta(
-      await fetch("/api/assineai/paginas", {
-        method: "POST",
-        headers: credenciais(),
-        body: dados,
-        cache: "no-store",
-      }),
-    );
-    const quantidade = (await resposta.json()).paginas;
-    if (versao !== versaoPdf) return;
-    if (!Number.isInteger(quantidade) || quantidade < 1)
-      throw new Error("O PDF não contém páginas válidas.");
-    totalPaginas = quantidade;
-    documentoAtual.paginas = quantidade;
-    await mostrarPagina(1, versao);
-  } catch (erro) {
-    if (versao === versaoPdf) mostrarErro(erro.message);
-  } finally {
-    if (versao === versaoPdf) {
-      carregandoPdf = false;
-      atualizarControlesPdf();
-      atualizarDocumentos();
-    }
-  }
-});
-arquivoPdf.addEventListener("change", () => {
-  versaoPdf++;
-  carregandoPdf = false;
-  totalPaginas = 0;
-  paginaAtual = 1;
+async function selecionarDocumento(documento) {
+  documentoAtual = documento;
+  seletorDocumento.value = documento.id;
+  totalPaginas = documento.paginas;
   visualizador.hidden = true;
-  if (enderecoImagem) URL.revokeObjectURL(enderecoImagem);
-  enderecoImagem = null;
-  document.getElementById("header-posicionamento").hidden = true;
-  document.getElementById("etapa-posicionamento").hidden = true;
-  document.getElementById("numero-pagina").textContent =
-    "Abra o PDF para começar.";
-  documentoAtual.arquivo = arquivoPdf.files[0] || null;
-  documentoAtual.paginas = 0;
-  documentoAtual.pagina = 1;
-  if (!documentoAtual.nome && documentoAtual.arquivo) {
-    documentoAtual.nome = documentoAtual.arquivo.name
-      .replace(/\.pdf$/i, "")
-      .slice(0, 255);
-    nomeDocumento.value = documentoAtual.nome;
-  }
-  for (const signatario of signatarios)
-    signatario.campos = signatario.campos.filter(
-      (campo) => campo.documento !== documentoAtual.id,
-    );
-  atualizarDocumentos();
-  if (!token.value) token.value = localStorage.getItem("assineai-token") || "";
-  if (!chaveApi.value)
-    chaveApi.value = localStorage.getItem("assineai-chave") || "";
-  atualizarSignatarios();
+  document.getElementById("numero-pagina").textContent = "Prévia do PDF";
   atualizarControlesPdf();
+  await mostrarPagina(documento.pagina);
+}
+
+seletorDocumento.addEventListener("change", async () => {
+  if (carregandoPdf) return;
+  const documento = documentos.find(item => item.id === seletorDocumento.value);
+  erroPreparacao.hidden = true;
+  carregandoPdf = true;
+  try {
+    await selecionarDocumento(documento);
+  } catch (erro) {
+    mostrarErro(erro.message);
+  } finally {
+    carregandoPdf = false;
+    atualizarControlesPdf();
+  }
 });
+
 async function navegarPagina(deslocamento) {
   const pagina = paginaAtual + deslocamento;
   if (carregandoPdf || pagina < 1 || pagina > totalPaginas) return;
-  const versao = versaoPdf;
   carregandoPdf = true;
   atualizarControlesPdf();
   erroPreparacao.hidden = true;
   try {
-    await mostrarPagina(pagina, versao);
+    await mostrarPagina(pagina);
   } catch (erro) {
-    if (versao === versaoPdf) mostrarErro(erro.message);
+    mostrarErro(erro.message);
   } finally {
-    if (versao === versaoPdf) {
-      carregandoPdf = false;
-      atualizarControlesPdf();
-      atualizarDocumentos();
-    }
+    carregandoPdf = false;
+    atualizarControlesPdf();
   }
 }
 document
@@ -918,7 +863,7 @@ document
   .getElementById("pagina-seguinte")
   .addEventListener("click", () => navegarPagina(1));
 function adicionarCampo(x, y) {
-  if (carregandoPdf || visualizador.hidden) return;
+  if (carregandoPdf || visualizador.hidden || !signatarios.length) return;
   const signatario = signatarios.find(
     (item) => item.id === seletorSignatario.value,
   );
@@ -947,7 +892,7 @@ function adicionarCampo(x, y) {
   atualizarSignatarios();
   seletorSignatario.value = signatario.id;
   desenharCampos();
-  camadaCampos.lastElementChild?.focus({
+  camadaCampos.querySelector(`[data-campo="${signatario.campos.at(-1).id}"]`)?.focus({
     preventScroll: true,
   });
 }
@@ -959,16 +904,17 @@ camadaCampos.addEventListener("click", (evento) => {
     (evento.clientY - retangulo.top) / retangulo.height,
   );
 });
-document
-  .getElementById("adicionar-campo")
-  .addEventListener("click", () => adicionarCampo(0.5, 0.5));
-seletorSignatario.addEventListener("change", desenharCampos);
+camadaCampos.addEventListener("keydown", evento => {
+  if (evento.target !== camadaCampos || evento.key !== "Enter") return;
+  evento.preventDefault();
+  adicionarCampo(0.5, 0.5);
+});
 function desenharCampos() {
   camadaCampos.replaceChildren();
   for (const signatario of signatarios) {
     for (const campo of signatario.campos.filter(
       (item) =>
-        item.pagina === paginaAtual && item.documento === documentoAtual.id,
+        item.pagina === paginaAtual && item.documento === documentoAtual?.id,
     )) {
       const caixa = document.createElement("div");
       caixa.className = "campo-posicionado";
@@ -978,10 +924,6 @@ function desenharCampos() {
       caixa.setAttribute(
         "aria-label",
         `${nomeTipos[campo.tipo]} de ${signatario.nome}, página ${campo.pagina}, rotação ${campo.rotacao || 0} graus. Use as setas para mover.`,
-      );
-      caixa.classList.toggle(
-        "campo-ativo",
-        signatario.id === seletorSignatario.value,
       );
       caixa.style.left = `${campo.posicaoX * 100}%`;
       caixa.style.top = `${campo.posicaoY * 100}%`;
@@ -993,12 +935,14 @@ function desenharCampos() {
       const remover = document.createElement("button");
       remover.type = "button";
       remover.setAttribute("aria-label", "Remover campo");
+      remover.title = "Remover campo";
       remover.textContent = "×";
       remover.addEventListener("click", (evento) => {
         evento.stopPropagation();
         signatario.campos.splice(signatario.campos.indexOf(campo), 1);
         atualizarSignatarios();
         desenharCampos();
+        camadaCampos.focus({ preventScroll: true });
       });
       const alca = document.createElement("span");
       alca.className = "alca-redimensionar";
@@ -1009,8 +953,8 @@ function desenharCampos() {
         controles.style.left = "auto";
         controles.style.right = "0";
       }
-      for (const [titulo, acao] of [
-        ["Girar 90°", () => {
+      for (const [icone, titulo, acao] of [
+        ["↻", "Girar 90°", () => {
           const pagina = camadaCampos.getBoundingClientRect();
           const largura = campo.altura * pagina.height / pagina.width;
           const altura = campo.largura * pagina.width / pagina.height;
@@ -1024,7 +968,7 @@ function desenharCampos() {
           desenharCampos();
           camadaCampos.querySelector(`[data-campo="${campo.id}"]`)?.focus({ preventScroll: true });
         }],
-        ["Duplicar esse campo em todas as páginas", () => {
+        ["⧉", "Duplicar campo em todas as páginas", () => {
           const paginas = Array.from({ length: totalPaginas }, (_, indice) => indice + 1)
             .filter(pagina => pagina !== campo.pagina && !signatario.campos.some(outro =>
               outro.documento === campo.documento && outro.pagina === pagina && outro.tipo === campo.tipo &&
@@ -1039,19 +983,23 @@ function desenharCampos() {
             signatario.campos.push({ ...campo, id: crypto.randomUUID(), pagina });
           atualizarSignatarios();
           desenharCampos();
+          camadaCampos.querySelector(`[data-campo="${campo.id}"]`)?.focus({ preventScroll: true });
         }],
       ]) {
         if (titulo === "Girar 90°" && !["ASSINATURA", "RUBRICA"].includes(campo.tipo)) continue;
         const botao = document.createElement("button");
         botao.type = "button";
-        botao.textContent = titulo;
+        botao.textContent = icone;
+        botao.title = titulo;
+        botao.setAttribute("aria-label", titulo);
         botao.addEventListener("click", (evento) => {
           evento.stopPropagation();
           acao();
         });
         controles.append(botao);
       }
-      caixa.append(texto, remover, alca, controles);
+      controles.append(remover);
+      caixa.append(texto, alca, controles);
       const atualizarGeometria = () => {
         caixa.style.left = `${campo.posicaoX * 100}%`;
         caixa.style.top = `${campo.posicaoY * 100}%`;
