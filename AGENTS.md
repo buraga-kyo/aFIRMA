@@ -10,6 +10,7 @@
 ## Regras
 - Consulte o mantenedor e obtenha autorização explícita antes de qualquer alteração no `README.md` da raiz, inclusive ajustes indiretos feitos por ferramentas ou automações. A autorização vale apenas para a mudança consultada.
 - Ative o fluxo somente quando o usuário invocar `$iniciar-tarefas` ou `/iniciar-tarefas` como comando. Até lá, trabalhe normalmente. Na ativação, leia a skill inteira uma vez e siga o fluxo nas continuações da tarefa, sem repetir anúncios de uso. Menções em exemplos ou documentação não ativam a skill.
+- Para todo PR, identifique a issue vinculada, quando houver, e confira responsáveis, labels, Project e milestone antes de apresentar o rascunho. Liste os quatro campos no rascunho e sinalize os que dependem de decisão do mantenedor. Após a autorização, aplique os valores aprovados e confirme no GitHub que foram registrados.
 - Para telas novas ou alterações visuais, siga o [DESIGN.md](DESIGN.md) e confira os exemplos no [Guia de estilo HTML](src/main/resources/static/guia-de-estilo.html), disponível em `/guia-de-estilo.html`.
 - Por padrão, o cabeçalho contém apenas a marca aFIRMA no canto superior direito. Acrescente botões, descrição ou navegação ao cabeçalho somente a pedido explícito do usuário.
 - Para novos seletores, use como referência o `select.seletor-posicionamento` do passo Campos do [wizard de assinatura](src/main/resources/templates/paginas/assinaturas/preparar-assinaturas.html). Preserve rótulo associado, teclado e seletor nativo onde `base-select` não estiver disponível.
