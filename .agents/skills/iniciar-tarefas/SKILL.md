@@ -1,12 +1,14 @@
 ---
 name: iniciar-tarefas
-description: Cria, retoma, implementa, revisa e entrega tarefas apenas do repositório buraga-kyo/aFIRMA no GitHub Project #6, com worktree, teste manual do usuário, PR para main, piloto automático e planejamento semanal.
+description: Uso exclusivo por comando explícito ($iniciar-tarefas ou /iniciar-tarefas). Cria, retoma, implementa, revisa e entrega tarefas apenas do repositório buraga-kyo/aFIRMA no GitHub Project #6, com worktree, teste manual do usuário, PR para main, piloto automático e planejamento semanal.
 metadata:
-  version: 7.1.0-afirma
+  version: 7.2.0-afirma
   author: Matheus Braga Almeida
 ---
 
 # Iniciar tarefas do aFIRMA
+
+Ative o fluxo somente quando o usuário invocar `$iniciar-tarefas` ou `/iniciar-tarefas` como comando. Até lá, trabalhe normalmente. Na ativação, leia a skill inteira uma vez e siga o fluxo nas continuações da tarefa, sem repetir anúncios de uso. Menções em exemplos ou documentação não ativam a skill.
 
 Escopo único: `buraga-kyo/aFIRMA` e Project `buraga-kyo/6`. Leia `AGENTS.md`, `PRD.md` e, para telas, `DESIGN.md` do commit atual antes de editar. Código e comentários em português, breves e sem travessão. Issue, Project e repositório são fontes de verdade; ledger local é registro da execução. O usuário escolhe tarefas, salvo pedido explícito de piloto automático.
 
@@ -14,12 +16,12 @@ Escopo único: `buraga-kyo/aFIRMA` e Project `buraga-kyo/6`. Leia `AGENTS.md`, `
 
 - Uma issue por responsabilidade, um worktree e um PR por issue, base `main`. Antes de criar, pesquise duplicatas, pai e dependências. Issue nova entra no Project #6. Ao assumir uma tarefa, preencha assignee, label e milestone da issue e confirme o status no Project. Não use item rascunho para trabalho de código.
 - O usuário valida o produto manualmente. O agente roda gates locais e regressão automatizada pertinentes e prepara o ambiente local para o teste dele. Evidência automática não substitui o aceite manual exigido pelo PRD.
-- PR normal pode ser aberto antes do teste manual, inclusive no piloto automático. Merge exige `ok` do teste e autorização explícita de merge. Neste Project, `EM PRODUÇÂO` significa merge confirmado em `main`, não prova de deploy externo.
+- Entregue a receita e aguarde o teste manual. Se o usuário relatar erro, corrija e reentregue a receita. Após o primeiro ok, apresente no chat o título e a descrição completos do PR. Aguarde um segundo ok sobre esse texto antes de criar o PR no GitHub. Se houver ajustes de texto, reapresente a versão final. Isso vale também no piloto automático e para PR em modo draft. Merge exige `ok` do teste e autorização explícita de merge. Neste Project, `EM PRODUÇÂO` significa merge confirmado em `main`, não prova de deploy externo.
 - Não preencha `Pontos`. Registre modelo exato e esforço real do agente que produziu cada commit; se os metadados faltarem, pergunte antes de commitar.
 
 ## Escritas e idempotência
 
-Moves de trabalho para `EM ANDAMENTO`, `EM REVISÃO` e `EM TESTES` acompanham fatos comprovados e podem ser feitos autonomamente. `INVALIDADO PELO QA` acompanha reprovação do usuário. `EM PRODUÇÂO` só após prova do merge. Assignee, label de classificação, milestone e Project são preenchidos ao assumir a issue e replicados no PR na abertura; a issue aparece em Development. Comentário e publicação de entrega: faça `--dry-run`/prévia, mostre ao usuário e execute somente após o ok. Criação de issue refinada e abertura de PR normal são autorizadas pelo pedido de criar e executar. Não repita escrita por falta de saída: releia issue, item ou PR, e recupere só a etapa faltante. Use `projeto.py ensure-project <n>` para completar vínculo após criação parcial. Veja [github-project.md](references/github-project.md) e [contratos.md](references/contratos.md).
+Moves de trabalho para `EM ANDAMENTO`, `EM REVISÃO` e `EM TESTES` acompanham fatos comprovados e podem ser feitos autonomamente. `INVALIDADO PELO QA` acompanha reprovação do usuário. `EM PRODUÇÂO` só após prova do merge. Assignee, label de classificação, milestone e Project são preenchidos ao assumir a issue e replicados no PR na abertura; a issue aparece em Development. Comentário e publicação de entrega: faça `--dry-run`/prévia, mostre ao usuário e execute somente após o ok. O pedido de criar e executar autoriza a criação da issue refinada. Não repita escrita por falta de saída: releia issue, item ou PR, e recupere só a etapa faltante. Use `projeto.py ensure-project <n>` para completar vínculo após criação parcial. Veja [github-project.md](references/github-project.md) e [contratos.md](references/contratos.md).
 
 ## Roteamento por status
 
@@ -68,13 +70,13 @@ Antes de encerrar uma implementação ou reentrega, prepare o texto da resposta 
 
 ## Fase 4: PR e merge
 
-Faça push, confirme branch remota e abra ou re-use PR normal para `main` com `scripts/pr-create.py`; corpo conforme [template-pr.md](references/template-pr.md), com receita e resultados reais. O script exige metadados completos na issue, cria o PR com assignee, labels, milestone e Project, sincroniza status e vínculo Development, e relê tudo. `pr-size-guard.sh` avisa acima de 400 linhas revisáveis. Confira CI, inclusive suites puladas/canceladas; até três tentativas de correção. Sem workflow, peça autorização específica para o merge sem CI. Só depois de `ok` do teste e autorização do merge use `scripts/ship-main.sh <pr> --aprovado-pelo-usuario` (e `--sem-ci-autorizado` se aprovado). `verify-merged.sh` prova commit em `main`.
+Somente após o aceite manual e a aprovação da última prévia do texto, faça push, confirme branch remota e abra ou re-use PR normal para `main` com `scripts/pr-create.py --execute --teste-aprovado --texto-aprovado`; corpo conforme [template-pr.md](references/template-pr.md), com receita e resultados reais. O script exige metadados completos na issue, cria o PR com assignee, labels, milestone e Project, sincroniza status e vínculo Development, e relê tudo. `pr-size-guard.sh` avisa acima de 400 linhas revisáveis. Confira CI, inclusive suites puladas/canceladas; até três tentativas de correção. Sem workflow, peça autorização específica para o merge sem CI. Só depois de `ok` do teste e autorização do merge use `scripts/ship-main.sh <pr> --aprovado-pelo-usuario` (e `--sem-ci-autorizado` se aprovado). `verify-merged.sh` prova commit em `main`.
 
 Prepare comentário de entrega e receita em `entrega.md`. Rode `scripts/publicar.py publish <n> --pr <pr> --body-file <comentário>` para prévia; após ok, acrescente `--execute --aprovado-pelo-usuario`. A publicação verifica merge, evita comentário duplicado, fecha issue e move para `EM PRODUÇÂO`, com leitura após cada etapa. Comentários avulsos e links de arquivos passam por `publicar.py` com prévia e autorização. Para arquivo externo, `attach-link` publica uma referência HTTPS já acessível; não faz upload binário. Não publique texto que atribua ao usuário testes não relatados.
 
 ## Piloto automático
 
-Só quando o usuário pedir. Elegíveis: issue atribuída a ele, escopo pequeno e claro, sem decisão de produto pendente, alteração arriscada no banco ou dependência externa irresolvida. Pode criar issue refinada, implementar, rodar gates, revisar, preparar ambiente e receita, fazer push e abrir PR normal. Não faz merge nem publica comentário/label de entrega sem retorno do usuário. Dúvida de escopo: deixe a issue pendente de acordo pelo grill-me e siga as demais. Ao retorno, entregue uma mensagem com receitas completas e tarefas puladas. Worker falho tem no máximo uma retomada antes de voltar ao principal.
+Só quando o usuário pedir. Elegíveis: issue atribuída a ele, escopo pequeno e claro, sem decisão de produto pendente, alteração arriscada no banco ou dependência externa irresolvida. Pode criar issue refinada, implementar, rodar gates, revisar, preparar o ambiente e entregar a receita. Aguarde os dois aceites da fase de PR. Não faz merge nem publica comentário/label de entrega sem retorno do usuário. Dúvida de escopo: deixe a issue pendente de acordo pelo grill-me e siga as demais. Ao retorno, entregue uma mensagem com receitas completas e tarefas puladas. Worker falho tem no máximo uma retomada antes de voltar ao principal.
 
 ## Fechamento e semana
 

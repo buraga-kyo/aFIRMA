@@ -14,7 +14,11 @@ p.add_argument('number', type=int)
 p.add_argument('--title', required=True)
 p.add_argument('--body-file', required=True)
 p.add_argument('--execute', action='store_true')
+p.add_argument('--teste-aprovado', action='store_true')
+p.add_argument('--texto-aprovado', action='store_true')
 a = p.parse_args()
+if a.execute and not (a.teste_aprovado and a.texto_aprovado):
+    p.error('A abertura exige aceite do teste manual e aprovação posterior do título e da descrição.')
 wt = Path(a.worktree).resolve()
 branch = subprocess.run(['git', '-C', str(wt), 'branch', '--show-current'], text=True, capture_output=True, check=True).stdout.strip()
 if not branch.startswith(f'{a.number}-'):
