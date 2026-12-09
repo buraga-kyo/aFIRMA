@@ -1,6 +1,6 @@
 # PR único para main
 
-Um PR por issue, branch com número da issue no início, base `main`. Confira PR existente antes de criar. Valide título e corpo com `voz-guard.sh` e passe o corpo por `--body-file`. O texto deve ser concreto e não atribuir ao usuário um teste que ele ainda não executou. Abertura de PR normal é permitida antes do teste manual; merge não é.
+Um PR por issue, branch com número da issue no início, base `main`. Confira PR existente antes de criar. Valide título e corpo com `voz-guard.sh` e passe o corpo por `--body-file`. O texto deve ser concreto e não atribuir ao usuário um teste que ele ainda não executou. Após o ok do teste manual, apresente o título e a descrição no chat. Abra o PR somente após o ok do usuário para o texto apresentado.
 
 ```markdown
 Refs #<n>
