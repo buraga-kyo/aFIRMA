@@ -49,7 +49,7 @@ class ControleAssinaturaPdfTest {
       .param("tipoDocumento", "CONTRATO_PARTICULAR")
       .param(
         "declaracaoFormalidades",
-        PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES
+        "Declaração de integração legada"
       )
       .param(
         "declaracaoPoderes",

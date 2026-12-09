@@ -38,7 +38,7 @@ class RelacionamentosAssinaturaTest {
         var signatario = new ServicoEnvelopes.SignatarioNovo("Ana", "", List.of(campoNovo),
             "EM_NOME_PROPRIO", null, null);
         var pedido = new ServicoEnvelopes.PedidoCriacao("Firma", "Contrato", List.of(signatario),
-            "CONTRATO_PARTICULAR", PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
+            "CONTRATO_PARTICULAR", "Declaração de integração legada", UUID.randomUUID());
         var criado = servico.criar(pdf(), pedido, "dono");
         var documento = ArgumentCaptor.forClass(DocumentoAssinatura.class);
         var campo = ArgumentCaptor.forClass(CampoAssinatura.class);

@@ -498,8 +498,6 @@ class FluxoAssinaturaBancoTest {
 		pedido.setIdRequisicao(UUID.randomUUID());
 		byte[] original = ArquivosAssinaturaTeste.pdf();
 		pedido.setPdf(new MockMultipartFile("pdf", "original.pdf", "application/pdf", original));
-		pedido.setTipoDocumento("CONTRATO_PARTICULAR");
-		pedido.setDeclaracaoFormalidades(PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES);
 		pedido.setDeclaracaoPoderes(PoliticaDocumentosAssinatura.DECLARACAO_PODERES);
 		var resultado = assinaturasDiretas.assinar(pedido, new ValidadorPedidoAssinatura.ArquivosValidados(original, certificado.clone()),
 				"senha-teste".toCharArray(), false, "criador");
@@ -510,10 +508,9 @@ class FluxoAssinaturaBancoTest {
 		assertArrayEquals(resultado.pdf(), repetido.pdf());
 		var tipos = evidencias.arquivos(resultado.identificador()).stream().map(ServicoEvidenciasAssinatura.Arquivo::tipo).toList();
 		assertTrue(tipos.containsAll(List.of("PDF_ORIGINAL", "MANIFESTO_ASSINADO", "SELO_MANIFESTO", "PDF_FINAL")));
-		pedido.setTipoDocumento("SAUDE");
-		assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, assertThrows(ResponseStatusException.class, () ->
-				assinaturasDiretas.assinar(pedido, new ValidadorPedidoAssinatura.ArquivosValidados(original, certificado.clone()),
-						"senha-teste".toCharArray(), false, "criador")).getStatusCode());
+		var evento = evidencias.eventos(resultado.identificador()).stream()
+				.filter(item -> item.tipo().equals("ASSINATURA_DIRETA_SOLICITADA")).findFirst().orElseThrow();
+		assertFalse(evento.conteudo().contains("declaracaoFormalidades"));
 	}
 
 	@Test void criacaoRepetidaRecuperaOsMesmosLinksSemGuardarTokensAbertos() throws Exception {
@@ -522,16 +519,14 @@ class FluxoAssinaturaBancoTest {
 		var participante = new ServicoEnvelopes.SignatarioNovo("Pessoa", "pessoa@exemplo.com",
 				List.of(new ServicoEnvelopes.CampoNovo(CampoAssinatura.Tipo.ASSINATURA, 1, .1, .1, .4, .2)), "EM_NOME_PROPRIO", null, null);
 		UUID requisicao = UUID.randomUUID();
-		var pedido = new ServicoEnvelopes.PedidoCriacao("Empresa", List.of(participante), "CONTRATO_PARTICULAR",
-				PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, requisicao);
+		var pedido = new ServicoEnvelopes.PedidoCriacao("Empresa", List.of(participante), null, null, requisicao);
 		var primeira = servico.criar(pdf, pedido, "criador");
 		var segunda = servico.criar(pdf, pedido, "criador");
 		assertEquals(primeira, segunda);
 		byte[] cifrado = banco.queryForObject("SELECT resposta_cifrada FROM pedido_assinatura WHERE criador=? AND requisicao_id=?",
 				byte[].class, "criador", requisicao);
 		assertFalse(new String(cifrado, java.nio.charset.StandardCharsets.UTF_8).contains(primeira.convites().getFirst().token()));
-		var alterado = new ServicoEnvelopes.PedidoCriacao("Outra empresa", List.of(participante), "CONTRATO_PARTICULAR",
-				PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, requisicao);
+		var alterado = new ServicoEnvelopes.PedidoCriacao("Outra empresa", List.of(participante), null, null, requisicao);
 		assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () -> servico.criar(pdf, alterado, "criador")).getStatusCode());
 	}
 
@@ -540,7 +535,7 @@ class FluxoAssinaturaBancoTest {
 		var participante = new ServicoEnvelopes.SignatarioNovo("Pessoa", "pessoa@exemplo.com",
 				List.of(new ServicoEnvelopes.CampoNovo(CampoAssinatura.Tipo.ASSINATURA, 1, .1, .1, .4, .2)), "EM_NOME_PROPRIO", null, null);
 		var pedido = new ServicoEnvelopes.PedidoCriacao("Empresa", List.of(participante), "CONTRATO_PARTICULAR",
-				PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
+				"Declaração de integração legada", UUID.randomUUID());
 		var respostas = simultaneos(() -> servico.criar(pdf, pedido, "criador"));
 		assertEquals(respostas.getFirst(), respostas.getLast());
 	}
@@ -583,7 +578,7 @@ class FluxoAssinaturaBancoTest {
 		}
 		return servico.criar(new MockMultipartFile("pdf", "contrato.pdf", "application/pdf", ArquivosAssinaturaTeste.pdf()),
 				new ServicoEnvelopes.PedidoCriacao("Empresa", null, pessoas, "CONTRATO_PARTICULAR",
-						PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID()), "criador");
+						"Declaração de integração legada", UUID.randomUUID()), "criador");
 	}
 	private void assinar(String token, String resumo) throws Exception {
 		confirmarAceite(token, imagem, resumo, ServicoEnvelopes.TEXTO_ACEITE, sessao(token));

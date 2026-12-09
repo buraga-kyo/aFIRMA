@@ -1,6 +1,5 @@
 package com.afirma.assina;
 
-import java.util.List;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,10 +22,8 @@ public class ControlePoliticaAssinatura {
 
 	@GetMapping("/politica")
 	public Politica consultar() {
-		return new Politica(politica.tiposPermitidos(), PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES,
-				PoliticaDocumentosAssinatura.DECLARACAO_PODERES, controlador, contato,
+		return new Politica(PoliticaDocumentosAssinatura.DECLARACAO_PODERES, controlador, contato,
 				politica.avisoPrivacidade(), politica.fotografiaPermitida(), carteiraExperimental);
 	}
-	public record Politica(List<PoliticaDocumentosAssinatura.TipoPermitido> tiposDocumento, String declaracaoFormalidades,
-			String declaracaoPoderes, String controlador, String contato, String avisoPrivacidade, boolean fotografiaPermitida, boolean carteiraExperimental) { }
+	public record Politica(String declaracaoPoderes, String controlador, String contato, String avisoPrivacidade, boolean fotografiaPermitida, boolean carteiraExperimental) { }
 }

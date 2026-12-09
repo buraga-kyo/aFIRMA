@@ -124,10 +124,7 @@ public class ServicoEnvelopes {
     if (
       pedido.nomeAssinatura() != null && pedido.nomeAssinatura().length() > 255
     ) throw erro("Nome da assinatura deve ter até 255 caracteres");
-    politicaDocumentos.validarCriacao(
-      pedido.tipoDocumento(),
-      pedido.declaracaoFormalidades()
-    );
+    politicaDocumentos.validarConfiguracaoPrivacidade();
     byte[] pdf = validador.validarPdf(arquivo);
     // O identificador interno do PDF reunido pode variar entre tentativas; os originais não.
     String resumoFontes = fontes == null ? null : fontes.stream()
@@ -176,9 +173,7 @@ public class ServicoEnvelopes {
       armazenamento.guardar(identificador, "original", pdf)
     );
     novoEnvelope.definirFormalidades(
-      pedido.tipoDocumento(),
-      pedido.declaracaoFormalidades(),
-      politicaDocumentos.prazoPreservacao(agora)
+      null, null, politicaDocumentos.prazoPreservacao(agora)
     );
     // O UUID já está definido, então o repositório pode devolver outra instância gerenciada.
     // As alterações feitas depois do cadastro precisam continuar nessa instância para chegar ao banco.
@@ -190,10 +185,6 @@ public class ServicoEnvelopes {
       java.util.Map.of(
         "criador",
         criador,
-        "tipoDocumento",
-        pedido.tipoDocumento(),
-        "declaracaoFormalidades",
-        pedido.declaracaoFormalidades(),
         "reterAte",
         novoEnvelope.getReterEvidenciasAte().toString()
       )
@@ -1019,10 +1010,7 @@ public class ServicoEnvelopes {
     ) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     registroParcial.restaurarCriacao(envelope);
     if (temFinal(envelope)) return pdfDisponivel(envelope);
-    politicaDocumentos.validarCriacao(
-      envelope.getTipoDocumento(),
-      envelope.getDeclaracaoFormalidades()
-    );
+    politicaDocumentos.validarConfiguracaoPrivacidade();
     if (
       !PoliticaDocumentosAssinatura.DECLARACAO_PODERES.equals(declaracaoPoderes)
     ) throw erro("Confirme os poderes para usar o certificado");

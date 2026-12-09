@@ -31,7 +31,7 @@ class ServicoLoteAssinaturaTest {
     private ServicoLoteAssinatura.Pedido pedido(List<ServicoEnvelopes.CampoNovo> campos) {
         return new ServicoLoteAssinatura.Pedido("Firma", "Contrato e anexo", List.of(new ServicoEnvelopes.SignatarioNovo(
             "Ana", "", null, null, null, "Associado", campos)),
-            List.of(new ServicoLoteAssinatura.DocumentoNovo("Contrato"), new ServicoLoteAssinatura.DocumentoNovo("Anexo")), "CONTRATO_PARTICULAR", PoliticaDocumentosAssinatura.DECLARACAO_FORMALIDADES, UUID.randomUUID());
+            List.of(new ServicoLoteAssinatura.DocumentoNovo("Contrato"), new ServicoLoteAssinatura.DocumentoNovo("Anexo")), "CONTRATO_PARTICULAR", "Declaração de integração legada", UUID.randomUUID());
     }
     @Test void conservaOriginaisEConvertePaginasLocaisSemMisturarDocumentos() throws Exception {
         var primeiro = arquivo(2); var segundo = arquivo(1);
