@@ -353,16 +353,7 @@ if (new URLSearchParams(location.search).get("origem") === "advai") {
         atob(dados.conteudo.split(",")[1]),
         (letra) => letra.charCodeAt(0),
       );
-      const arquivos = new DataTransfer();
-      arquivos.items.add(
-        new File([bytes], "proposta.pdf", {
-          type: "application/pdf",
-        }),
-      );
-      arquivoPdf.files = arquivos.files;
-      documentoAtual.arquivo = arquivos.files[0];
-      documentoAtual.nome = "Proposta";
-      nomeDocumento.value = "Proposta";
+      incluirDocumento(new File([bytes], "proposta.pdf", { type: "application/pdf" }), "Proposta");
       empresa.value = dados.empresa;
       empresa.dispatchEvent(new Event("input"));
     } catch {
@@ -403,35 +394,36 @@ async function verificarResposta(resposta) {
 }
 
 const secaoSignatarios = document.getElementById("step-1-signatarios");
-const secaoFinalizar = document.getElementById("step-3-finalizar");
+const secaoFinalizar = document.getElementById("step-4-finalizar");
 const etapasWizard = [
   { secao: secaoSignatarios, indicador: document.getElementById("btn-step-1") },
   { secao: document.getElementById("step-2-documentos"), indicador: document.getElementById("btn-step-2") },
-  { secao: secaoFinalizar, indicador: document.getElementById("btn-step-3") },
+  { secao: document.getElementById("step-3-campos"), indicador: document.getElementById("btn-step-3") },
+  { secao: secaoFinalizar, indicador: document.getElementById("btn-step-4") },
 ];
+for (const { secao } of etapasWizard) secao.tabIndex = -1;
 const voltarWizard = document.getElementById("voltar-wizard");
 const avancarWizard = document.getElementById("avancar-wizard");
 let etapaAtual = 0;
 
 function atualizarNavegacaoWizard() {
-  voltarWizard.disabled = etapaAtual === 0;
-  avancarWizard.disabled = etapaAtual === 2 || (etapaAtual === 1 && carregandoPdf);
+  voltarWizard.disabled = etapaAtual === 0 || carregandoPdf || criacaoConcluida;
+  avancarWizard.disabled = etapaAtual === etapasWizard.length - 1 || carregandoPdf;
 }
 
 function mostrarEtapaWizard(indice) {
   etapaAtual = indice;
   const { secao, indicador } = etapasWizard[indice];
-  secao.hidden = false;
   for (const etapa of etapasWizard) {
     const ativa = etapa.indicador === indicador;
+    etapa.secao.hidden = !ativa;
     etapa.indicador.classList.toggle("ativo", ativa);
     etapa.indicador.classList.toggle("inativo", !ativa);
     if (ativa) etapa.indicador.setAttribute("aria-current", "step");
     else etapa.indicador.removeAttribute("aria-current");
   }
   atualizarNavegacaoWizard();
-  if (voltarWizard.disabled) avancarWizard.focus({ preventScroll: true });
-  if (avancarWizard.disabled) voltarWizard.focus({ preventScroll: true });
+  secao.focus({ preventScroll: true });
   secao.scrollIntoView({ block: "start" });
 }
 
@@ -479,22 +471,62 @@ function avancarParaDocumentos() {
   mostrarEtapaWizard(1);
 }
 
+async function avancarParaCampos(documento = documentoAtual || documentos[0]) {
+  if (carregandoPdf) return;
+  erroPreparacao.hidden = true;
+  carregandoPdf = true;
+  atualizarControlesPdf();
+  try {
+    validarPreparacao();
+    await politicaAssinatura.formalidades();
+    for (const item of documentos) {
+      if (item.paginas) continue;
+      const dados = new FormData();
+      dados.append("pdf", item.arquivo);
+      try {
+        const resposta = await verificarResposta(await fetch("/api/assineai/paginas", {
+          method: "POST", headers: credenciais(), body: dados, cache: "no-store",
+        }));
+        const { paginas } = await resposta.json();
+        if (!Number.isInteger(paginas) || paginas < 1)
+          throw new Error("O PDF não contém páginas válidas.");
+        item.paginas = paginas;
+      } catch (erro) {
+        throw new Error(`${item.nome}: ${erro.message}`);
+      }
+    }
+    seletorDocumento.replaceChildren(...documentos.map(item => new Option(item.nome, item.id)));
+    mostrarEtapaWizard(2);
+    await selecionarDocumento(documento);
+  } catch (erro) {
+    mostrarErro(erro.message);
+  } finally {
+    carregandoPdf = false;
+    atualizarControlesPdf();
+  }
+}
+
 function avancarParaFinalizar() {
   erroPreparacao.hidden = true;
   try {
     validarPreparacao();
+    const pendentes = signatarios.filter(pessoa => !pessoa.campos.length);
+    if (pendentes.length)
+      throw new Error(`Posicione um campo para: ${pendentes.map(pessoa => pessoa.nome.trim()).join(", ")}.`);
   } catch (erro) {
     return mostrarErro(erro.message);
   }
   mostrarRevisao();
-  mostrarEtapaWizard(2);
+  mostrarEtapaWizard(3);
 }
 
 avancarWizard.addEventListener("click", () => {
   if (etapaAtual === 0) avancarParaDocumentos();
-  else if (etapaAtual === 1) avancarParaFinalizar();
+  else if (etapaAtual === 1) avancarParaCampos();
+  else if (etapaAtual === 2) avancarParaFinalizar();
 });
 voltarWizard.addEventListener("click", () => {
+  erroPreparacao.hidden = true;
   if (etapaAtual > 0) mostrarEtapaWizard(etapaAtual - 1);
 });
 function atualizarSeletor() {
@@ -513,6 +545,8 @@ function atualizarSeletor() {
 }
 function atualizarResumo() {
   seletorSignatario.disabled = !signatarios.length;
+  seletorTipo.disabled = !signatarios.length;
+  camadaCampos.tabIndex = signatarios.length ? 0 : -1;
   const pendentes = signatarios.filter((item) => !item.campos.length);
   document.getElementById("resumo-campos").textContent = !signatarios.length && empresaParticipante
     ? 'A empresa assina com o certificado cadastrado. Não é necessário posicionar uma imagem de assinatura.'
@@ -1148,6 +1182,7 @@ document
             [
               JSON.stringify({
                 nomeEmpresa: empresa.value.trim(),
+      atualizarNavegacaoWizard();
                 empresaParticipante,
                 nomeAssinatura,
                 ...formalidades,
