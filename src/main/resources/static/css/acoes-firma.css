@@ -1,0 +1,5 @@
+:root {
+  --borda-acao-principal: 2px solid var(--primary);
+  --sombra-acao-principal: 5px 5px 0 var(--accent);
+  --sombra-acao-principal-hover: 7px 7px 0 var(--accent);
+}

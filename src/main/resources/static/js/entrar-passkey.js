@@ -54,7 +54,7 @@
         body: JSON.stringify({ email: document.getElementById('email-passkey').value.trim() })
       });
       if (!resposta.ok) throw new Error('Não foi possível solicitar o convite. Tente novamente.');
-      situacao.textContent = 'Se a conta puder cadastrar a primeira passkey, você receberá o convite por e-mail.';
+      situacao.textContent = 'Pedido recebido. Se esta for sua primeira passkey, confira seu e-mail para continuar. Se você já cadastrou uma passkey, use Entrar.';
     } catch (erro) {
       situacao.textContent = erro.message;
     } finally {

@@ -27,10 +27,6 @@
   color: var(--foreground);
 }
 
-.porteira-acesso > p:first-of-type {
-  margin-bottom: 28px;
-}
-
 .porteira-entrar {
   min-width: 12rem;
   cursor: pointer;

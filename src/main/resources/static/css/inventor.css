@@ -14,7 +14,7 @@
 .area-trabalho p { overflow-wrap: anywhere; }
 .area-trabalho, .apresentacao-texto { min-width: 0; }
 
-.inventor-acao { min-height: 48px; padding: 12px 18px; border: 2px solid var(--primary); background: var(--primary); color: var(--background); font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 0 var(--accent); }
+.inventor-acao { min-height: 48px; padding: 12px 18px; font-size: 12px; font-weight: 800; cursor: pointer; background: var(--primary); color: var(--background); border: var(--borda-acao-principal); border-radius: 0; box-shadow: var(--sombra-acao-principal); }
 .inventor-acao:disabled { opacity: .55; cursor: wait; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
@@ -36,3 +36,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 #pagina-documentos.com-inventor #importar-dados,
 #pagina-documentos.com-inventor .origem-rodape { display:none; }
 @media(max-width:700px) { #pagina-documentos.com-inventor .inventor-conteudo { padding:12px; } }
+
+.inventor-acao:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--sombra-acao-principal-hover);
+}
