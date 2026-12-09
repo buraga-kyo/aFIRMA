@@ -1,4 +1,4 @@
-select { min-width: 0; width: 100%; height: 52px; padding: 12px 15px; border: 2px solid var(--border); border-radius: 0; background: var(--background); color: var(--foreground); font: inherit; }
+select { min-width: 0; width: 100%; height: 52px; padding: 12px 15px; border: 2px solid var(--border); border-radius: 0; background: var(--background); color: var(--foreground); font: 500 14px/1.5 Inter, sans-serif; letter-spacing: 0; }
 button { cursor: pointer; }
 .lista-signatarios, .lista-convites { display: grid; gap: 16px; margin-bottom: 20px; }
 .cartao-signatario, .cartao-convite { padding: 18px; border: 2px solid var(--border); background: var(--background); }
@@ -298,7 +298,13 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 
 @supports (appearance: base-select) {
   .seletor-posicionamento, .seletor-posicionamento::picker(select) { appearance: base-select; }
-  .seletor-posicionamento::picker-icon { color: var(--primary); }
+  .seletor-posicionamento {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0;
+    gap: 12px;
+  }
+  .seletor-posicionamento::picker-icon { flex: none; margin-inline-start: auto; color: var(--primary); }
   .seletor-posicionamento::picker(select) {
     max-height: 240px;
     margin-top: 4px;

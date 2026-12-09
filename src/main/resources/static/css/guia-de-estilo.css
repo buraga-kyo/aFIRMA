@@ -49,7 +49,8 @@
 .guia-tipo-marca { font-family: 'Archivo Black', sans-serif; letter-spacing: -.06em; }
 .guia-tipo-interface { font-weight: 800; }
 .guia .guia-nota { color: var(--muted-foreground); font-size: 13px; }
-.guia-acoes { margin: 20px 0 16px; }
+.guia h3.guia-titulo-acoes { margin: 24px 0 12px; }
+.guia-acoes { margin: 0 0 16px; }
 .guia-acoes .botao-navegacao-wizard { gap: 14px; }
 .guia-passos {
   display: flex;
