@@ -127,7 +127,7 @@ async function verificarCanais() {
     if (!empresaCarregada) {
       for (const { secao } of etapasWizard) secao.hidden = true;
     } else if (cadastroRecuperado) {
-      etapasWizard[etapaAtual].secao.hidden = false;
+      etapasWizard.slice(0, ultimaEtapaAberta + 1).forEach(({ secao }) => { secao.hidden = false; });
     }
   }
   atualizarNavegacaoWizard();
@@ -190,6 +190,8 @@ function atualizarDocumentos() {
           pessoa.campos = pessoa.campos.filter(campo => campo.documento !== documento.id);
         atualizarDocumentos();
         atualizarSignatarios();
+        if (!documentoAtual) visualizador.hidden = true;
+        seletorDocumento.querySelector(`option[value="${documento.id}"]`)?.remove();
         escolherDocumento.focus();
       }],
     ]) {
@@ -215,6 +217,8 @@ function renomearDocumento(documento) {
     documento.nome = entrada.value.trim();
     janela.close();
     atualizarDocumentos();
+    const opcao = seletorDocumento.querySelector(`option[value="${documento.id}"]`);
+    if (opcao) opcao.textContent = documento.nome;
     const indice = documentos.indexOf(documento);
     document.getElementById("lista-documentos").children[indice].querySelectorAll("button")[1].focus();
   };
@@ -405,6 +409,7 @@ for (const { secao } of etapasWizard) secao.tabIndex = -1;
 const voltarWizard = document.getElementById("voltar-wizard");
 const avancarWizard = document.getElementById("avancar-wizard");
 let etapaAtual = 0;
+let ultimaEtapaAberta = 0;
 
 function atualizarNavegacaoWizard() {
   voltarWizard.disabled = etapaAtual === 0 || carregandoPdf || criacaoConcluida;
@@ -413,10 +418,11 @@ function atualizarNavegacaoWizard() {
 
 function mostrarEtapaWizard(indice) {
   etapaAtual = indice;
+  ultimaEtapaAberta = Math.max(ultimaEtapaAberta, indice);
   const { secao, indicador } = etapasWizard[indice];
   for (const etapa of etapasWizard) {
     const ativa = etapa.indicador === indicador;
-    etapa.secao.hidden = !ativa;
+    if (ativa) etapa.secao.hidden = false;
     etapa.indicador.classList.toggle("ativo", ativa);
     etapa.indicador.classList.toggle("inativo", !ativa);
     if (ativa) etapa.indicador.setAttribute("aria-current", "step");
@@ -478,7 +484,6 @@ async function avancarParaCampos(documento = documentoAtual || documentos[0]) {
   atualizarControlesPdf();
   try {
     validarPreparacao();
-    await politicaAssinatura.formalidades();
     for (const item of documentos) {
       if (item.paginas) continue;
       const dados = new FormData();
@@ -1101,17 +1106,20 @@ document
     try {
       await verificarCanais();
       validarPreparacao();
+      if (documentos.some(documento => !documento.paginas))
+        throw new Error("Avance pela etapa Documentos para verificar os PDFs adicionados.");
+      if (signatarios.some(pessoa => !pessoa.campos.length))
+        throw new Error("Posicione um campo para cada signatário.");
       const nomeAssinatura = document
         .getElementById("nome-assinatura")
         .value.trim();
       if (!nomeAssinatura) throw new Error("Informe o nome da assinatura.");
       if (
         signatarios.some(
-          (pessoa) => !pessoa.nome.trim() || !pessoa.email.trim(),
+          (pessoa) => !pessoa.nome.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pessoa.email.trim()),
         )
       )
         throw new Error("Informe nome e e-mail de todos os participantes.");
-      const formalidades = await politicaAssinatura.formalidades();
       FirmaMensagens.mostrar('Preparando os documentos e os convites.', { id: 'assinatura-andamento', tipo: 'processando' });
       if (!formularioCriacaoPendente) {
         const dados = new FormData();
@@ -1133,7 +1141,6 @@ document
                 nomeEmpresa: empresa.value.trim(),
                 empresaParticipante,
                 nomeAssinatura,
-                ...formalidades,
                 idRequisicao: identificadorPedidoCriacao,
                 documentos: documentos.map((documento) => ({
                   nome: documento.nome.trim(),

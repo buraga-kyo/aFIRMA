@@ -61,6 +61,7 @@ Permitir certificado vencido
 </section>
 <div class="erro" data-firma-mensagem="" hidden="" id="erro-preparacao" role="alert"></div>
 <section aria-label="Passo 1: Signatários" class="area-trabalho" hidden="" id="step-1-signatarios">
+<div class="cabecalho-area"><h2>Quem vai assinar</h2></div>
 <div class="etapa">
 <datalist id="qualificacoes-signatario">
 <option value="Testemunha"></option>
@@ -103,24 +104,9 @@ Permitir certificado vencido
 <button class="botao-primario botao" id="escolher-documento" type="button">Escolher documento</button>
 <p><a href="/assineai/pagina-assinatura" rel="noopener" target="_blank">Personalizar página com dados da assinatura ↗</a></p>
 </div>
-<section class="etapa">
-<h2>Revisão do documento</h2>
-<p>
-            Este fluxo atende documentos particulares sem forma especial. Não
-            use para documentos de saúde, procurações, atos públicos ou atos
-            notariais.
-          </p>
-<div class="campo">
-<label for="tipo-documento">TIPO DO DOCUMENTO</label><select data-tipo-documento="" id="tipo-documento"></select>
-</div>
-<label class="escolha-pagina"><input id="formalidades-documento" type="checkbox"/><span data-declaracao-formalidades=""></span></label>
-<details>
-<summary>Tratamento e preservação dos dados</summary>
-<p data-aviso-privacidade=""></p>
-</details>
-</section>
 </section>
 <section aria-label="Passo 3: Campos" class="area-trabalho" hidden id="step-3-campos">
+<div class="cabecalho-area"><h2>Posicionar campos</h2></div>
 <div class="etapa">
 <div class="campo">
 <label for="pdf-posicionamento">DOCUMENTO</label>
@@ -155,7 +141,7 @@ Permitir certificado vencido
 </section>
 <section aria-label="Passo 4: Finalizar" class="area-trabalho" hidden="" id="step-4-finalizar">
 <div class="cabecalho-area">
-<span>FINALIZAR</span>
+<h2>Finalizar</h2>
 </div>
 <div class="etapa campos">
 <div class="campo campo-largo">

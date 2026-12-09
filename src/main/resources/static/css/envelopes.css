@@ -225,6 +225,8 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 
 
 .preparacao-assinaturas { padding-block: 64px 120px; }
+.preparacao-assinaturas > .area-trabalho { scroll-margin-top: 24px; }
+.preparacao-assinaturas > .area-trabalho .cabecalho-area > h2 { color: var(--primary); }
 .navegacao-preparacao {
   position: fixed;
   z-index: 20;
@@ -246,6 +248,8 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
   background: transparent;
   box-shadow: none;
 }
+.navegacao-preparacao .modulo-wizard { padding-inline: 8px; }
+.navegacao-preparacao .modulo-texto strong { font-size: clamp(12px, 1.35vw, 17px); }
 .navegacao-preparacao .modulo-wizard.ativo {
   transform: none;
   border-color: transparent;
@@ -258,6 +262,7 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .navegacao-preparacao .botao-navegacao-wizard:disabled { cursor: default; }
 #voltar-wizard:disabled { opacity: 1; cursor: not-allowed; }
 @media (max-width: 1180px) {
+  .navegacao-preparacao .modulos-wizard { gap: 8px; }
   .navegacao-preparacao .modulo-wizard { flex-direction: column; justify-content: center; padding-inline: 2px; gap: 4px; }
   .navegacao-preparacao .modulo-texto strong { font-size: 10px; letter-spacing: 0; }
   .navegacao-preparacao .modulo-texto small { display: none; }
