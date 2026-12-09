@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><script src="/js/acesso-compartilhado.js" th:attr="data-passkey=${passkeyNavegador}"></script><link rel="stylesheet" href="/css/mensagens-firma.css"><script src="/js/mensagens-firma.js" defer></script>
+<head><script src="/js/acesso-compartilhado.js"></script><link rel="stylesheet" href="/css/mensagens-firma.css"><script src="/js/mensagens-firma.js" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${telaTrator == 'emails'} ? 'Cartas · Trator' : (${telaTrator == 'inventor'} ? 'O Inventor · Trator do AssineAI' : (${telaTrator == 'conexoes'} ? 'Conexões do Inventor · Trator do AssineAI' : 'Trator daFIRMA'))">Trator daFIRMA</title>
@@ -29,7 +29,7 @@
     <script src="/js/cartas.js" defer></script>
   </th:block>
 </head>
-<body class="sistema-trator" th:classappend="${telaTrator == 'emails'} ? 'pagina-cartas' : ''" th:attr="data-token-teste=${tokenTeste},data-chave-teste=${chaveTeste}">
+<body class="sistema-trator" th:classappend="${telaTrator == 'emails'} ? 'pagina-cartas' : ''">
 
 <main id="pagina-documentos" class="lista-documentos" data-largura="total"
     th:replace="~{fragmentos/modelos/trator :: estrutura('pagina-documentos', ${telaTrator == 'emails' ? 'pagina-cartas' : ''}, ~{::conteudoTrator})}"><th:block th:fragment="conteudoTrator">
@@ -104,6 +104,5 @@
   </dialog>
 </th:block></main>
 
-<div th:replace="~{fragmentos/organismos/acesso-trator :: acesso(${telaTrator != 'emails'})}"></div>
 </body>
 </html>

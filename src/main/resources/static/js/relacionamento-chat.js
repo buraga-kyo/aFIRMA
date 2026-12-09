@@ -13,7 +13,7 @@
     temMaisMensagens = false;
   async function api(caminho, metodo = 'GET', dados) {
     const acesso = window.FirmaAcesso;
-    if (!contexto || !acesso) throw Error('Conecte um token válido no rodapé.');
+    if (!contexto || !acesso) throw Error('Entre na aFIRMA para consultar as conversas.');
     const respostaAtual = await fetch('/api/firma/' + caminho, {
       method: metodo,
       headers: {
@@ -147,7 +147,7 @@
   }
   async function listar() {
     if (!contexto || !window.FirmaAcesso) {
-      porId('chat-aviso').textContent = 'Conecte o token no rodapé para carregar as conversas.';
+      porId('chat-aviso').textContent = 'Entre na aFIRMA para carregar as conversas.';
       return;
     }
     const requisicao = ++versaoLista,
@@ -937,7 +937,7 @@
       tabela.storageId = 'firma-chat-desconectado';
     }
     desenhar();
-    porId('chat-aviso').textContent = 'Conecte o token no rodapé para carregar as conversas.';
+    porId('chat-aviso').textContent = 'Entre na aFIRMA para carregar as conversas.';
   });
   // Atualização em segundo plano preserva rascunhos e somente consulta dados.
   const atualizacaoPeriodica = setInterval(() => {

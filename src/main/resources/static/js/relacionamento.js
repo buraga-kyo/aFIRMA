@@ -21,7 +21,7 @@
     recursos: {buscaIA: false, edicao: false},
     buscarNoServidor: () => {},
     slots: slotsDoTrator(),
-    textos: {vazio: 'Conecte o token no rodapé para carregar os registros.'}
+    textos: {vazio: 'Entre na aFIRMA para carregar os registros.'}
   });
   tabela.raiz.querySelectorAll('input,select,button').forEach(controle => controle.disabled = true);
   const nomeCampo = item => ({
@@ -37,7 +37,7 @@
   })[item] || item.replace(/Id$/, '').replace(new RegExp('^' + (modulo?.tabela || '') + '(?=[A-Z])'), '').replace(/([a-zà-ú])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2').replace(/^./, itemAtual => itemAtual.toUpperCase());
   async function api(caminho, metodo = 'GET', dados) {
     const acesso = window.FirmaAcesso;
-    if (!acesso) throw Error('Conecte um token válido no rodapé.');
+    if (!acesso) throw Error('Entre na aFIRMA para consultar os dados.');
     const resposta = await fetch('/api/firma/' + caminho, {
       method: metodo,
       headers: {
@@ -493,7 +493,7 @@
     tabela?.raiz.querySelectorAll('input,select,button').forEach(controle => controle.disabled = true);
     porId('relacionamento-total')?.replaceChildren();
     document.querySelectorAll('dialog[open]').forEach(dadosAtuais => dadosAtuais.close());
-    aviso('Conecte o token no rodapé para carregar os dados.');
+    aviso('Entre na aFIRMA para carregar os dados.');
   });
   document.addEventListener('firma:contexto', evento => iniciar(evento.detail));
   if (window.FirmaContexto) iniciar(window.FirmaContexto);

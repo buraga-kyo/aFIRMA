@@ -1,6 +1,5 @@
 (() => {
   const porId = id => document.getElementById(id),
-    acesso = porId('firma-login'),
     busca = porId('firma-busca'),
     links = [...document.querySelectorAll('.firma-menu a')];
   const atual = links.find(registro => registro.getAttribute('aria-current') === 'page');
@@ -9,17 +8,7 @@
     const painel = porId('relacionamento-aviso') || porId('chat-aviso') || porId('indicadores-aviso');
     if (painel) painel.textContent = texto;
   }
-  function abrirAcesso() {
-    if (acessoFirma.passkey) return location.assign("/entrar");
-    if (porId('lista-token')) {
-      porId('lista-token').focus();
-      return;
-    }
-    porId('firma-chave').value = localStorage.getItem('assineai-chave') || '';
-    porId('firma-token').value = localStorage.getItem('assineai-token') || '';
-    acesso.showModal();
-    porId('firma-token').focus();
-  }
+  function abrirAcesso() { location.assign('/entrar'); }
   porId('firma-entrar').onclick = porId('firma-conta').onclick = abrirAcesso;
   document.querySelector('[data-firma-chat-acesso]')?.addEventListener('click', abrirAcesso);
   document.querySelectorAll('[data-firma-fechar]').forEach(botaoAtual => botaoAtual.onclick = () => botaoAtual.closest('dialog').close());
@@ -108,14 +97,9 @@
     document.body.classList.toggle(noCelular ? 'firma-menu-aberto' : 'firma-menu-recolhido');
     porId('firma-menu-toggle').setAttribute('aria-expanded', String(document.body.classList.contains('firma-menu-aberto')));
   };
-  async function consultar(token) {
-    const resposta = await fetch('/api/firma/contexto', {
-      headers: {
-        Authorization: 'Bearer ' + token
-      },
-      cache: 'no-store'
-    });
-    if (!resposta.ok) throw Error('Token inválido ou expirado. Informe um JWT válido.');
+  async function consultar() {
+    const resposta = await fetch('/api/firma/contexto', { cache: 'no-store' });
+    if (!resposta.ok) throw Error('Não foi possível carregar o acesso da FIRMA.');
     return resposta.json();
   }
   let versaoConexao = 0;
@@ -127,80 +111,13 @@
     porId('firma-sessao').textContent = 'Acesse seu espaço';
     porId('firma-sair').hidden = true;
     porId('firma-entrar').textContent = 'Conectar acesso';
-    if (porId('lista-conectar')) porId('lista-conectar').textContent = '✓ CONECTAR';
   }
   document.addEventListener('firma:desconectado', desconectar);
-  async function conectar(chave, token) {
-    document.dispatchEvent(new CustomEvent('firma:desconectado'));
-    token = token.trim();
-    if (!token) throw Error('Informe o token JWT.');
-    const versao = ++versaoConexao,
-      dados = await consultar(token);
-    if (versao !== versaoConexao) throw Error('As credenciais foram alteradas. Conecte novamente.');
-    await acessoFirma.conectar(chave, token);
-    ativar(dados, token);
-    if (acesso.open) acesso.close();
-  }
-  porId('firma-login-form').onsubmit = async evento => {
-    evento.preventDefault();
-    const botaoAtual = evento.target.querySelector('[type=submit]');
-    botaoAtual.disabled = true;
-    porId('firma-login-erro').textContent = '';
-    try {
-      await conectar(porId('firma-chave').value, porId('firma-token').value);
-    } catch (evento) {
-      porId('firma-login-erro').textContent = evento.message;
-    } finally {
-      botaoAtual.disabled = false;
-    }
-  };
-  porId('firma-sair').onclick = async () => {
-    if (acessoFirma.passkey) return acessoFirma.desconectar();
-    try {
-      await fetch('/api/firma/logout', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + localStorage.getItem('assineai-token')
-        }
-      });
-    } catch {}
-    acessoFirma.desconectar();
-    location.reload();
-  };
-  if (porId('lista-conectar')) {
-    porId('lista-chave').value = localStorage.getItem('assineai-chave') || '';
-    porId('lista-token').value = localStorage.getItem('assineai-token') || '';
-    porId('lista-conectar').onclick = async () => {
-      const elementoAtual = porId('lista-conectar');
-      elementoAtual.disabled = true;
-      aviso('Conectando…');
-      try {
-        await conectar(porId('lista-chave').value, porId('lista-token').value);
-      } catch (evento) {
-        aviso(evento.message);
-      } finally {
-        elementoAtual.disabled = false;
-      }
-    };
-    for (const id of ['lista-chave', 'lista-token']) porId(id).addEventListener('input', () => document.dispatchEvent(new CustomEvent('firma:desconectado')));
-    const teste = porId('usar-credenciais-teste');
-    if (teste && document.body.dataset.tokenTeste && document.body.dataset.chaveTeste) {
-      teste.hidden = false;
-      teste.onclick = () => {
-        porId('lista-chave').value = document.body.dataset.chaveTeste;
-        porId('lista-token').value = document.body.dataset.tokenTeste;
-        porId('lista-conectar').click();
-      };
-      if (!porId('lista-chave').value && !porId('lista-token').value) {
-        porId('lista-chave').value = document.body.dataset.chaveTeste;
-        porId('lista-token').value = document.body.dataset.tokenTeste;
-      }
-    }
-  }
-  function ativar(dados, token) {
+  porId('firma-sair').onclick = () => acessoFirma.desconectar();
+  function ativar(dados) {
     window.FirmaContexto = dados;
     window.FirmaAcesso = Object.freeze({
-      token,
+      token: null,
       contexto: dados
     });
     const permitidos = new Set(dados.modulos.map(modulo => modulo.slug));
@@ -213,28 +130,21 @@
     porId('firma-empresa').textContent = dados.nome || 'Sua empresa';
     porId('firma-usuario').textContent = dados.nome || 'Credenciais';
     porId('firma-sessao').textContent = 'Acesso da FIRMA';
-    porId('firma-entrar').hidden = !!acessoFirma.passkey;
-    porId('firma-entrar').textContent = 'Credenciais';
+    porId('firma-entrar').hidden = true;
     porId('firma-sair').hidden = false;
-    if (porId('lista-conectar')) porId('lista-conectar').textContent = 'Credenciais';
     document.dispatchEvent(new CustomEvent('firma:contexto', {
       detail: dados
     }));
   }
   async function contexto() {
-    const token = localStorage.getItem('assineai-token');
-    if (!token && !acessoFirma.passkey) return;
     try {
       const versao = ++versaoConexao;
-      const dados = await consultar(token);
-      if (versao === versaoConexao && acessoFirma.ativa() && token === localStorage.getItem('assineai-token')) ativar(dados, token);
+      const dados = await consultar();
+      if (versao === versaoConexao && acessoFirma.ativa()) ativar(dados);
     } catch (evento) {
       aviso(evento.message);
     }
   }
-  window.addEventListener('storage', evento => {
-    if (evento.key === 'afirma-acesso-compartilhado') contexto();
-  });
   document.addEventListener('firma:acesso-conectado', contexto);
   if (acessoFirma.ativa()) contexto();
 })();
