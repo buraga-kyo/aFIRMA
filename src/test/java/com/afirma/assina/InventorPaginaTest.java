@@ -5,7 +5,6 @@ import static org.mockito.Mockito.*;
 
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,25 +27,25 @@ class InventorPaginaTest {
   }
 
   @Test
-  void exigeAConexaoCompartilhadaDoTrator() throws Exception {
-    var acessos = mock(ServicoAcessoNavegador.class);
-    var filtro = new FiltroPaginaComAcesso(acessos);
+  void exigeSessaoPasskey() throws Exception {
+    var acessos = mock(SessaoPasskey.class);
+    var filtro = new FiltroPaginasPasskey(acessos);
     var pedido = pedido();
     var resposta = new MockHttpServletResponse();
     var cadeia = mock(FilterChain.class);
+    when(acessos.buscar(pedido)).thenReturn(new SessaoPasskey.Acesso(1, java.time.Instant.now().plusSeconds(60)));
     filtro.doFilter(pedido, resposta, cadeia);
-    verify(acessos).exigir(pedido);
+    verify(acessos).buscar(pedido);
     verify(cadeia).doFilter(pedido, resposta);
   }
 
   @Test
   void redirecionaQuandoNaoHaAcesso() throws Exception {
-    var acessos = mock(ServicoAcessoNavegador.class);
-    when(acessos.exigir(any())).thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    var acessos = mock(SessaoPasskey.class);
     var resposta = new MockHttpServletResponse();
     var cadeia = mock(FilterChain.class);
-    new FiltroPaginaComAcesso(acessos).doFilter(pedido(), resposta, cadeia);
-    assertEquals("/afirma/trator?acesso=necessario", resposta.getRedirectedUrl());
+    new FiltroPaginasPasskey(acessos).doFilter(pedido(), resposta, cadeia);
+    assertEquals("/entrar", resposta.getRedirectedUrl());
     verifyNoInteractions(cadeia);
   }
 
@@ -83,10 +82,10 @@ class InventorPaginaTest {
   void configuracaoExigeAcessoETemCabecalhosPrivados() throws Exception {
     var pedido = new MockHttpServletRequest("GET", "/assineai/inventor/configuracao");
     pedido.setServletPath("/assineai/inventor/configuracao");
-    var acessos = mock(ServicoAcessoNavegador.class);
+    var acessos = mock(SessaoPasskey.class);
     var resposta = new MockHttpServletResponse();
-    new FiltroPaginaComAcesso(acessos).doFilter(pedido, resposta, mock(FilterChain.class));
-    verify(acessos).exigir(pedido);
+    new FiltroPaginasPasskey(acessos).doFilter(pedido, resposta, mock(FilterChain.class));
+    verify(acessos).buscar(pedido);
     new FiltroCabecalhosAssinatura().doFilter(pedido, resposta, mock(FilterChain.class));
     assertEquals("no-store", resposta.getHeader("Cache-Control"));
     assertEquals("DENY", resposta.getHeader("X-Frame-Options"));

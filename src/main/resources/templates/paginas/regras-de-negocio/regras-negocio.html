@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/js/vendor/bpmn-js/bpmn-js.css">
   <link rel="stylesheet" href="/js/vendor/bpmn-js/bpmn-embedded.css">
   <link rel="stylesheet" href="/css/regras-negocio.css">
-  <script src="/js/acesso-compartilhado.js" th:attr="data-passkey=${passkeyNavegador}"></script>
+  <script src="/js/acesso-compartilhado.js"></script>
   <script src="/js/mensagens-firma.js" defer></script>
   <script src="/js/tabela-core.js" defer></script>
   <script src="/js/trator-firma.js" defer></script>
@@ -41,6 +41,5 @@
     </dialog>
     <th:block th:replace="~{fragmentos/organismos/editor-bpmn :: editor}"></th:block>
   </th:block></main>
-  <div th:replace="~{fragmentos/organismos/acesso-trator :: acesso(false)}"></div>
 </body>
 </html>

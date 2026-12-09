@@ -59,14 +59,12 @@
   const atual = () => campos.find((c) => c.id === selecionado);
   const limitar = (v, min, max) => Math.max(min, Math.min(max, v));
   async function pedir(caminho, corpo, metodo = 'POST') {
-    const credencial = id('empresa-token').value.trim();
     const resposta = await fetch('/api/assineai/editor/' + caminho, {
       method: metodo,
-      headers: { Authorization: `Bearer ${id('empresa-token').value.trim()}` },
       body: corpo,
     });
     // Uma resposta iniciada com outra credencial não pode atualizar esta sessão.
-    if (credencial !== id('empresa-token').value.trim())
+    if (!window.acessoFirma?.ativa())
       throw Error('Acesso alterado. Reabra o documento na sessão atual.');
     if (!resposta.ok) {
       if (resposta.status === 429)
@@ -462,7 +460,6 @@
     try {
       const resposta = await fetch('/api/assineai/docuseal/templates', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${id('empresa-token').value.trim()}` },
         body: form,
       });
       if (!resposta.ok) {
@@ -480,7 +477,7 @@
       id('studio-docuseal').disabled = !pdf;
     }
   };
-  id('empresa-token').addEventListener('input', () => {
+  document.addEventListener('firma:desconectado', () => {
     ++versaoPrevia;
     ++versaoCarga;
     modeloId = null;

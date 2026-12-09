@@ -24,7 +24,6 @@
       method: dados ? 'POST' : 'GET',
       cache: 'no-store',
       headers: {
-        Authorization: `Bearer ${porId('empresa-token').value.trim()}`,
         ...(dados ? {
           'Content-Type': 'application/json'
         } : {})

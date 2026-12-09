@@ -20,16 +20,14 @@ class FiltroPaginasPasskey extends OncePerRequestFilter {
             "/empresa", "/firma", "/firma-chat/trator", "/chat", "/chat/canais", "/chat/gestao", "/advai",
             "/sistema", "/talkative/trator");
     private final SessaoPasskey sessoes;
-    private final PilotoPasskey piloto;
 
-    FiltroPaginasPasskey(SessaoPasskey sessoes, PilotoPasskey piloto) {
+    FiltroPaginasPasskey(SessaoPasskey sessoes) {
         this.sessoes = sessoes;
-        this.piloto = piloto;
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest pedido) {
-        return !piloto.ativo() || !PAGINAS.contains(pedido.getServletPath());
+        return !PAGINAS.contains(pedido.getServletPath());
     }
 
     @Override

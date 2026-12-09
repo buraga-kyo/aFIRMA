@@ -9,6 +9,11 @@ const origem = new URL(endereco).origin;
   try {
     const pagina = await navegador.newPage();
     pagina.setDefaultTimeout(12000);
+    const errosPaginas = [];
+    pagina.on('pageerror', erro => errosPaginas.push({
+      rota: new URL(pagina.url()).pathname,
+      erro: erro.message,
+    }));
     await pagina.route(url => url.origin !== origem, rota => rota.abort());
     const cdp = await pagina.context().newCDPSession(pagina);
     await cdp.send('WebAuthn.enable');
@@ -52,7 +57,8 @@ const origem = new URL(endereco).origin;
     for (const rota of ['/afirma/regras-de-negocio', '/preparar-assinaturas', '/empresa', '/chat', '/talkative/trator', '/assinatura', '/advai', '/assineai/modelos-email', '/assineai/inventor', '/assineai/inventor/configuracao', '/assineai/pagina-assinatura']) {
       const tela = await pagina.goto(base + rota, { waitUntil: 'domcontentloaded' });
       assert.equal(tela.status(), 200, rota);
-      assert.equal(await pagina.locator('#lista-token:visible, #lista-chave:visible, #lista-conectar:visible, #empresa-token:visible').count(), 0, rota);
+      await pagina.waitForLoadState('load');
+      assert.equal(await pagina.locator('#lista-token, #lista-chave, #lista-conectar, #empresa-token').count(), 0, rota);
     }
     await pagina.goto(base + '/afirma/trator', {waitUntil: 'domcontentloaded'});
     for (const rota of ['/api/envelopes/documentos', '/api/assineai/recursos', '/api/regras-negocio']) {
@@ -67,6 +73,7 @@ const origem = new URL(endereco).origin;
     await pagina.waitForURL(base + '/entrar');
     await pagina.goto(base + '/convite/convite-de-teste', { waitUntil: 'domcontentloaded' });
     assert.ok(pagina.url().includes('/convite/'));
+    assert.deepEqual(errosPaginas, []);
     console.log('Entrada por passkey, navegação sem rodapé de credenciais, proteção de origem e saída passaram.');
   } finally { await navegador.close(); }
 })().catch(erro => { console.error(erro); process.exitCode = 1; });

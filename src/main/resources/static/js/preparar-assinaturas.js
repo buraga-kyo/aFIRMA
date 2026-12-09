@@ -12,8 +12,6 @@ function formatarCnpj(valor) {
     .replace(/(\/\d{4})(\d)/, "$1-$2");
 }
 const arquivoPdf = document.getElementById("arquivo-pdf");
-const chaveApi = document.getElementById("chave-api");
-const token = document.getElementById("token");
 const listaSignatarios = document.getElementById("lista-signatarios");
 const seletorSignatario = document.getElementById("signatario-atual");
 const seletorTipo = document.getElementById("tipo-campo");
@@ -80,7 +78,7 @@ const rotulosMetodos = {
 async function verificarCanais() {
   const resposta = await verificarResposta(
     await fetch("/api/assineai/recursos", {
-      headers: credenciais(),
+
       cache: "no-store",
     }),
   );
@@ -141,7 +139,6 @@ document.getElementById('completar-empresa').addEventListener('submit', async ev
   botao.disabled = true;
   erroPreparacao.hidden = true;
   try {
-    const headers = credenciais();
     const certificado = cadastroCertificado.hidden ? null : new FormData();
     if (certificado) {
       certificado.set('certificado', arquivoCertificado.files[0]);
@@ -149,7 +146,7 @@ document.getElementById('completar-empresa').addEventListener('submit', async ev
       certificado.set('permitirVencido', String(permitirCertificadoVencido.checked));
     }
     await verificarResposta(await fetch('/api/assineai/empresa', {
-      method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ EmpresaNome: empresa.value.trim(),
         EmpresaEmail: document.getElementById('empresa-email').value.trim(),
         EmpresaCNPJ: cnpjEmpresa.value,
@@ -157,7 +154,7 @@ document.getElementById('completar-empresa').addEventListener('submit', async ev
     }));
     if (certificado) {
       await verificarResposta(await fetch('/api/assineai/empresa/certificado', {
-        method: 'POST', headers, body: certificado
+        method: 'POST', body: certificado
       }));
       arquivoCertificado.value = '';
       senhaCertificado.value = '';
@@ -378,19 +375,6 @@ function mostrarErro(mensagem) {
     block: "nearest",
   });
 }
-function credenciais() {
-  if (window.acessoFirma?.passkey) return {};
-  if (!token.value.trim())
-    throw new Error("Entre com a conta da empresa ou informe o token JWT.");
-  return {
-    ...(chaveApi.value.trim()
-      ? {
-          "X-API-Key": chaveApi.value.trim(),
-        }
-      : {}),
-    Authorization: `Bearer ${token.value.trim()}`,
-  };
-}
 async function verificarResposta(resposta) {
   if (resposta.ok) return resposta;
   const dados = await resposta.json().catch(() => null);
@@ -469,7 +453,7 @@ function avancarParaDocumentos() {
     ...pessoa.formaDeAutenticacao, ...pessoa.formaDeNotificacao,
   ]);
   if (!recursos.entregaDisponivel && canaisSelecionados.includes("email"))
-    return mostrarErro("Verifique a disponibilidade dos canais com as credenciais atuais.");
+    return mostrarErro("Verifique a disponibilidade dos canais da empresa.");
   if (!recursos.whatsappDisponivel && canaisSelecionados.includes("whatsapp"))
     return mostrarErro("A entrega por WhatsApp não está configurada.");
   if (!recursos.smsDisponivel && canaisSelecionados.includes("sms"))
@@ -490,7 +474,7 @@ async function avancarParaCampos(documento = documentoAtual || documentos[0]) {
       dados.append("pdf", item.arquivo);
       try {
         const resposta = await verificarResposta(await fetch("/api/assineai/paginas", {
-          method: "POST", headers: credenciais(), body: dados, cache: "no-store",
+          method: "POST",  body: dados, cache: "no-store",
         }));
         const { paginas } = await resposta.json();
         if (!Number.isInteger(paginas) || paginas < 1)
@@ -796,7 +780,7 @@ async function mostrarPagina(pagina) {
   const resposta = await verificarResposta(
     await fetch("/api/assineai/previsualizar", {
       method: "POST",
-      headers: credenciais(),
+
       body: dados,
       cache: "no-store",
     }),
@@ -1176,7 +1160,7 @@ document
       }
       const resposta = await fetch("/api/envelopes/lote", {
         method: "POST",
-        headers: credenciais(),
+
         body: formularioCriacaoPendente,
         cache: "no-store",
       });
@@ -1249,27 +1233,27 @@ async function atualizarEstado() {
   if (!identificadorEnvelope) return;
   const resposta = await verificarResposta(
     await fetch(`/api/envelopes/${identificadorEnvelope}`, {
-      headers: credenciais(),
+
       cache: "no-store",
     }),
   );
   let estado = await resposta.json();
   if (estado.assinaturaAutomatica && !estado.empresaAssinouEm && !estado.finalizadoEm && !estado.canceladoEm) {
     await verificarResposta(await fetch(`/api/envelopes/${identificadorEnvelope}/sincronizar-empresa`, {
-      method: 'POST', headers: credenciais(), cache: 'no-store'
+      method: 'POST',  cache: 'no-store'
     }));
     estado = await (await verificarResposta(await fetch(`/api/envelopes/${identificadorEnvelope}`, {
-      headers: credenciais(), cache: 'no-store'
+       cache: 'no-store'
     }))).json();
   }
   if ((estado.assinaturaAutomatica || estado.empresaAssinouEm) && !estado.finalizadoEm && !estado.canceladoEm
       && (estado.signatarios.length || estado.empresaParticipante) && estado.signatarios.every(pessoa => pessoa.assinadoEm)) {
     // Conclui também documentos que receberam o último aceite antes desta correção.
     await verificarResposta(await fetch(`/api/envelopes/${identificadorEnvelope}/concluir-automaticamente`, {
-      method: 'POST', headers: credenciais(), cache: 'no-store'
+      method: 'POST',  cache: 'no-store'
     }));
     estado = await (await verificarResposta(await fetch(`/api/envelopes/${identificadorEnvelope}`, {
-      headers: credenciais(), cache: 'no-store'
+       cache: 'no-store'
     }))).json();
   }
   assinaturaEmpresaRegistrada = !!estado.empresaAssinouEm;
@@ -1307,7 +1291,7 @@ async function atualizarEstado() {
               {
                 method: "POST",
                 headers: {
-                  ...credenciais(),
+
                   "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
@@ -1382,7 +1366,7 @@ async function atualizarEstado() {
       `PDF finalizado em ${new Date(estado.finalizadoEm).toLocaleString("pt-BR")}.`;
     const verificacao = await assinaturasDigitais.conferirEndereco(
       `/api/envelopes/${identificadorEnvelope}/verificacao`,
-      credenciais(),
+      {},
       document.getElementById("verificacao-assinatura"),
     );
     document.getElementById("resumo-validacao").value =
@@ -1397,7 +1381,7 @@ document
     try {
       const respostaPdf = await verificarResposta(
         await fetch(`/api/envelopes/${identificadorEnvelope}/pdf`, {
-          headers: credenciais(),
+
           cache: "no-store",
         }),
       );
@@ -1429,7 +1413,7 @@ document
       const resposta = await verificarResposta(
         await fetch(`/api/envelopes/${identificadorEnvelope}/finalizar`, {
           method: "POST",
-          headers: credenciais(),
+
           body: dados,
           cache: "no-store",
         }),
@@ -1455,8 +1439,6 @@ document
 window.addEventListener("pagehide", () => {
   if (enderecoImagem) URL.revokeObjectURL(enderecoImagem);
   if (enderecoFinal) URL.revokeObjectURL(enderecoFinal);
-  chaveApi.value = "";
-  token.value = "";
   formularioCriacaoPendente = null;
 });
 document.getElementById("adicionar-eu").addEventListener("click", async () => {
@@ -1481,7 +1463,7 @@ async function enviarNotificacoes() {
       await fetch(`/api/envelopes/${identificadorEnvelope}/notificar`, {
         method: "POST",
         headers: {
-          ...credenciais(),
+
           "Content-Type": "application/json",
         },
         body: JSON.stringify(
@@ -1514,7 +1496,7 @@ async function carregarOriginalParaNovaColeta() {
   try {
     const resposta = await verificarResposta(await fetch(
       `/api/envelopes/${encodeURIComponent(origemNovaColeta)}/original-para-nova-coleta`,
-      { headers: credenciais(), cache: 'no-store' }
+      {  cache: 'no-store' }
     ));
     const conteudo = await resposta.blob();
     if (documentos.length || !window.acessoFirma?.ativa()) return;
@@ -1527,9 +1509,6 @@ document.addEventListener('firma:acesso-conectado', carregarOriginalParaNovaCole
 
 // Renderiza o signatário inicial
 document.addEventListener("DOMContentLoaded", () => {
-  if (!token.value) token.value = localStorage.getItem("assineai-token") || "";
-  if (!chaveApi.value)
-    chaveApi.value = localStorage.getItem("assineai-chave") || "";
   atualizarSignatarios();
   atualizarControlesPdf();
   carregarOriginalParaNovaColeta();
@@ -1545,7 +1524,7 @@ document
       const resposta = await verificarResposta(
         await fetch(
           `/api/envelopes/${identificadorEnvelope}/evidencias/pacote`,
-          { headers: credenciais(), cache: "no-store" },
+          {  cache: "no-store" },
         ),
       );
       const endereco = URL.createObjectURL(await resposta.blob());
@@ -1570,7 +1549,7 @@ document
       await verificarResposta(
         await fetch(`/api/envelopes/${identificadorEnvelope}/cancelar`, {
           method: "POST",
-          headers: { ...credenciais(), "Content-Type": "application/json" },
+          headers: {  "Content-Type": "application/json" },
           body: JSON.stringify({
             motivo: document.getElementById("motivo-controle").value,
           }),
@@ -1613,7 +1592,7 @@ document
           `/api/envelopes/${identificadorEnvelope}/relatorios-externos`,
           {
             method: "POST",
-            headers: credenciais(),
+
             body: dados,
             cache: "no-store",
           },
@@ -1661,7 +1640,7 @@ document.getElementById('assinar-pela-empresa').addEventListener('click', async 
     await adicionarColetaEmpresa(dados);
     dados.append('declaracaoPoderes', await politicaAssinatura.poderes());
     await verificarResposta(await fetch(`/api/envelopes/${identificadorEnvelope}/assinar-empresa`, {
-      method: 'POST', headers: credenciais(), body: dados, cache: 'no-store'
+      method: 'POST',  body: dados, cache: 'no-store'
     }));
     await atualizarEstado();
   } catch (falha) { mostrarErro(falha.message); }

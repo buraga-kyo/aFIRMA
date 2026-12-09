@@ -14,7 +14,7 @@ Projetos open source adotados como serviços externos são integrados por APIs o
 
 A sessão do navegador expira 24 horas após a autenticação, mesmo com atividade. Ao sair, o servidor encerra a sessão. A passkey fica cadastrada até revogação. A tela de login oferece somente passkey. O primeiro cadastro pode começar na tela de entrada e usa um convite de uso único, enviado ao e-mail de uma conta ativa, com validade de 15 minutos. O link volta à tela de entrada e solicita o cadastro ao autenticador. A recuperação de acesso usa o fluxo assistido.
 
-Após a migração, as telas administrativas usam a sessão e retiram os campos de chave de API, JWT e senha usados para entrar. As integrações continuam com suas credenciais próprias. Os convites públicos e a verificação de documentos seguem as regras de acesso da assinatura digital.
+As telas administrativas exigem sessão por passkey. A entrada por chave de API, JWT ou senha foi retirada dessas telas. As integrações continuam com suas credenciais próprias. Os convites públicos e a verificação de documentos seguem as regras de acesso da assinatura digital.
 
 A liberação exige cadastro e login com Bitwarden em ambiente de teste, expiração, saída e revogação verificadas, regressão das integrações e execução do fluxo de assinatura com convite público. O [épico de acesso por passkey](https://github.com/buraga-kyo/aFIRMA/issues/259) organiza a entrega.
 

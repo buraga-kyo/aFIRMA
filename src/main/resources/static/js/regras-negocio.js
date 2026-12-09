@@ -100,7 +100,7 @@
     endpoint: endereco,
     recursos: { buscaIA: false, detalhes: false, selecao: false },
     templates: { comandos: '#regras-comandos', abasFinais: '#regras-abas', rodape: '#regras-rodape' },
-    textos: { vazio: 'Conecte pelo rodapé para carregar as regras.' },
+    textos: { vazio: 'Entre na aFIRMA para carregar as regras.' },
     colunas: [
       { id: 'nome', nome: 'REGRA', largura: 300 },
       { id: 'versao', nome: 'VERSÃO PUBLICADA', valor: item => item.versao ?? 'Rascunho' },
@@ -130,7 +130,7 @@
 
   porId('regras-nova').addEventListener('click', () => {
     if (window.acessoFirma.ativa()) nova.showModal();
-    else aviso('Conecte pelo rodapé para criar uma regra.', true);
+    else aviso('Entre na aFIRMA para criar uma regra.', true);
   });
   nova.querySelector('form').addEventListener('submit', async evento => {
     evento.preventDefault();

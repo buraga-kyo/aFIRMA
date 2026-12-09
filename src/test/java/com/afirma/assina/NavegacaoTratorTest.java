@@ -25,7 +25,7 @@ class NavegacaoTratorTest {
       }
       String html=motor.process("paginas/assinaturas/documentos-assinatura",contexto);
       assertTrue(html.contains("id=\"tabela-montagem\""));
-      assertTrue(html.contains("id=\"lista-token\""));
+      assertFalse(html.contains("id=\"lista-token\""));
       assertTrue(html.contains("href=\"/chat\""));assertTrue(html.contains("href=\"/advai\""));
       assertFalse(html.contains("trator-assineai-menu"));
       assertEquals(tela.getValue().equals("emails"), html.contains("<iframe"));
@@ -67,7 +67,7 @@ class NavegacaoTratorTest {
     assertTrue(html.contains("id=\"regras-negocio\""));
     assertTrue(html.contains("id=\"regras-tabela\""));
     assertEquals(1, html.split("id=\"regra-editor\"", -1).length - 1);
-    assertEquals(1, html.split("id=\"lista-token\"", -1).length - 1);
+    assertFalse(html.contains("id=\"lista-token\""));
     assertFalse(html.contains("id=\"fonte-assinaturas\""));
     var pasta = Path.of("target/telas-trator-test");
     Files.createDirectories(pasta);

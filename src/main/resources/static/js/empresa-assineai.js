@@ -8,10 +8,7 @@ async function pedido(endereco, dados, metodo = "POST") {
   const resposta = await fetch(endereco, {
     method: metodo,
     headers: {
-      "Content-Type": "application/json",
-      ...(porId("empresa-token").value ? {
-        Authorization: `Bearer ${porId("empresa-token").value.trim()}`
-      } : {})
+      "Content-Type": "application/json"
     },
     ...(dados ? {
       body: JSON.stringify(dados)
@@ -46,41 +43,10 @@ async function carregar() {
   porId('identificacao-empresa-certificado').textContent = `Empresa nº ${dados.EmpresaId}`;
   atualizarOpcaoAssinaturaEmpresa();
   porId("perfil-empresa").hidden = false;
-  porId("login-empresa").closest("section").hidden = true;
   await carregarCertificadoEmpresa();
   await window.FirmaCanais.carregar();
 
 }
-porId("login-empresa").addEventListener("submit", async evento => {
-  evento.preventDefault();
-  try {
-    const dados = await pedido("/JLv3HEzbcO2uKlg0rsELA66dou", {
-      email: porId("login-email").value,
-      password: porId("login-senha").value
-    });
-    await acessoFirma.conectar("", dados.token);
-    porId("empresa-token").value = dados.token;
-    await carregar();
-    mensagem("Acesso confirmado.");
-  } catch (erro) {
-    mensagem(erro.message);
-  }
-});
-porId("registro-empresa").addEventListener("submit", async evento => {
-  evento.preventDefault();
-  try {
-    await pedido("/q9zePu74UYPUaDqUyay4fIjwNV", {
-      username: porId("registro-usuario").value,
-      email: porId("registro-email").value,
-      password: porId("registro-senha").value
-    });
-    mensagem("Conta criada. Entre com e-mail e senha.");
-    porId("registro-senha").value = "";
-  } catch (erro) {
-    mensagem(erro.message);
-  }
-});
-porId("carregar-empresa").addEventListener("click", () => carregar().catch(erro => mensagem(erro.message)));
 porId("dados-empresa").addEventListener("submit", async evento => {
   evento.preventDefault();
   try {
@@ -98,14 +64,12 @@ porId("dados-empresa").addEventListener("submit", async evento => {
     mensagem(erro.message);
   }
 });
-porId("empresa-token").value = localStorage.getItem("assineai-token") || "";
-if (porId("empresa-token").value) carregar().catch(erro => mensagem(erro.message));
+if (window.acessoFirma?.ativa()) carregar().catch(erro => mensagem(erro.message));
 
 document.addEventListener('firma:acesso-conectado', () => carregar().catch(falha => mensagem(falha.message)));
 
 document.addEventListener('firma:desconectado', () => {
   porId('perfil-empresa').hidden = true;
-  porId('login-empresa').closest('section').hidden = false;
 });
 
 function atualizarOpcaoAssinaturaEmpresa() {
@@ -119,7 +83,6 @@ let versaoCertificadoEmpresa = 0;
 async function pedidoCertificadoEmpresa(metodo = 'GET', dados) {
   const resposta = await fetch('/api/assineai/empresa/certificado', {
     method: metodo, cache: 'no-store',
-    headers: { Authorization: `Bearer ${porId('empresa-token').value.trim()}` },
     ...(dados ? { body: dados } : {})
   });
   if (resposta.status === 204) return null;

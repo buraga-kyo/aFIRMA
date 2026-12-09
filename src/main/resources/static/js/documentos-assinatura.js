@@ -10,16 +10,6 @@
       caixa.hidden = !mensagemAtual;
     }
   }
-  function obterCredenciais() {
-    const chave = (porId('lista-chave')?.value || '').trim();
-    const token = (porId('lista-token')?.value || '').trim();
-    return token ? {
-      ...(chave ? {
-        'X-API-Key': chave
-      } : {}),
-      Authorization: `Bearer ${token}`
-    } : {};
-  }
   function enderecoRegistro(item) {
     return `${item.legado ? '/api/assineai/assinaturas' : '/api/envelopes/documentos'}/${item.id}`;
   }
@@ -63,7 +53,7 @@
     }).format(new Date(valor));
     try {
       const resposta = await fetch(item.legado ? `/api/assineai/assinaturas/${item.id}` : `/api/envelopes/${item.id}`, {
-        headers: obterCredenciais(),
+
         cache: 'no-store'
       });
       if (!resposta.ok) throw new Error(`Não foi possível consultar o histórico (${resposta.status}).`);
@@ -86,9 +76,7 @@
           baixar.type = 'button';
           baixar.addEventListener('click', async () => {
             try {
-              const resposta = await fetch(`/api/assineai/assinaturas/${item.id}/documentos/${documento.identificador}/pdf`, {
-                headers: obterCredenciais()
-              });
+              const resposta = await fetch(`/api/assineai/assinaturas/${item.id}/documentos/${documento.identificador}/pdf`);
               if (!resposta.ok) throw new Error(`Documento indisponível (${resposta.status}).`);
               const endereco = URL.createObjectURL(await resposta.blob());
               const link = document.createElement('a');
@@ -139,7 +127,7 @@
             corpo.append('senha', senha.value);
             const resposta = await fetch(`/api/assineai/assinaturas/${item.id}/certificar`, {
               method: 'POST',
-              headers: obterCredenciais(),
+
               body: corpo
             });
             if (!resposta.ok) {
@@ -189,11 +177,7 @@
   }
   async function conectar() {
     if (painelInventor) { aviso(''); return; }
-    const token = (porId('lista-token')?.value || '').trim();
-    if (!token && !window.acessoFirma?.ativa()) {
-      aviso('Conecte pelo rodapé para carregar as assinaturas.', true);
-      return;
-    }
+    if (!window.acessoFirma?.ativa()) return;
     aviso('Conectando...');
 
     await tabela.carregar();
@@ -220,7 +204,6 @@
     versaoHistorico++;
     if (janelaHistorico.open) janelaHistorico.close();
     tabela.limparDados();
-    if (!window.acessoFirma?.passkey) aviso('Conexão encerrada. Reconecte pelo rodapé.');
   });
   const tabela = window.FirmaTrator.montar({
     elemento: '#tabela-montagem',
@@ -246,7 +229,6 @@
     get buscaEndpoint() {
       return porId('fonte-assinaturas')?.value === 'legado' ? '/api/assineai/plano-busca' : '/api/envelopes/documentos/plano-busca';
     },
-    credenciais: obterCredenciais,
     toast: aviso,
     onRender: instancia => {
       const area = painelInventor;
@@ -329,9 +311,7 @@
               await abrirHistorico(item);
               return;
             }
-            const resposta = await fetch(`/api/envelopes/${item.id}/pdf`, {
-              headers: obterCredenciais()
-            });
+            const resposta = await fetch(`/api/envelopes/${item.id}/pdf`);
             if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao baixar PDF`);
             const endereco = URL.createObjectURL(await resposta.blob());
             const link = document.createElement('a');
@@ -451,7 +431,6 @@
   });
   const avisoInicial = porId('lista-toast');
   avisoInicial.dataset.firmaTipo = 'info';
-  avisoInicial.textContent = window.acessoFirma?.passkey ? '' : 'Conecte o token no rodapé para carregar os registros.';
   avisoInicial.hidden = !!painelInventor;
 
   // Ao voltar da preparação pelo histórico do navegador, consulta os registros novamente.

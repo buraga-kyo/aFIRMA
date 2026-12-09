@@ -5,8 +5,7 @@
     atual = null,
     versao = 0,
     versaoQR = 0,
-    espera,
-    tokenAtivo = '';
+    espera;
   const rotulos = {
     CanalNome: 'NOME DO CANAL',
     CanalNumeroCelular: 'NÚMERO DO WHATSAPP',
@@ -33,20 +32,19 @@
     no.hidden = !texto;
   }
   async function api(caminho, metodo = 'GET', dados) {
-    const token = tokenAtivo;
-    if ((!token && !window.acessoFirma?.ativa()) || token !== porId('empresa-token').value.trim()) throw Error('Carregue a FIRMA antes de configurar o canal.');
+    if (!window.acessoFirma?.ativa()) throw Error('Entre na aFIRMA para configurar o canal.');
+    const versaoPedido = versao;
     const resposta = await fetch('/api/firma/' + caminho, {
       method: metodo,
       cache: 'no-store',
       headers: {
-        Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json'
       },
       ...(dados ? {
         body: JSON.stringify(dados)
       } : {})
     });
-    if (token !== tokenAtivo || token !== porId('empresa-token').value.trim()) throw Error('O acesso mudou. Carregue a FIRMA novamente.');
+    if (versaoPedido !== versao) throw Error('O acesso mudou. Carregue a FIRMA novamente.');
     const dadosAtuais = await resposta.json().catch(() => ({}));
     if (!resposta.ok) throw Error(dadosAtuais.mensagem || dadosAtuais.message || `Operação recusada (${resposta.status}).`);
     return dadosAtuais;
@@ -222,11 +220,8 @@
     atual = null;
     modulo = null;
     porId('firma-canais').hidden = true;
-    tokenAtivo = porId('empresa-token').value.trim();
-    const token = tokenAtivo;
     try {
       const item = await api('contexto');
-      if (token !== tokenAtivo) return;
       modulo = item.modulos.find(moduloAtual => moduloAtual.slug === 'canais');
       if (!modulo) return;
       porId('firma-canais').hidden = false;
@@ -284,8 +279,7 @@
       elementoDoRegistro.disabled = false;
     }
   };
-  porId('empresa-token').addEventListener('input', () => {
-    tokenAtivo = '';
+  document.addEventListener('firma:desconectado', () => {
     versao++;
     pararQR();
     porId('firma-canais').hidden = true;

@@ -22,21 +22,18 @@ final class FiltroSessaoPasskey extends OncePerRequestFilter {
             "/api/canais/oficiais", "/api/blockchain");
     private final SessaoPasskey sessoes;
     private final ConfiguracaoPasskey.OrigemPasskey origem;
-    private final PilotoPasskey piloto;
     private final IdentidadeAssineai identidades;
 
-    FiltroSessaoPasskey(SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origem,
-            PilotoPasskey piloto, IdentidadeAssineai identidades) {
+    FiltroSessaoPasskey(SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origem, IdentidadeAssineai identidades) {
         this.sessoes = sessoes;
         this.origem = origem;
-        this.piloto = piloto;
         this.identidades = identidades;
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest pedido) {
         String caminho = pedido.getServletPath();
-        return !piloto.ativo() || pedido.getHeader("Authorization") != null || pedido.getHeader("X-API-Key") != null
+        return pedido.getHeader("Authorization") != null || pedido.getHeader("X-API-Key") != null
                 || caminho.equals("/api/firma/logout") || caminho.startsWith("/api/firma/v1/") || caminho.startsWith("/api/chat/interno/")
                 || caminho.equals("/api/canais/oficiais/webhook")
                 || ADMINISTRATIVAS.stream().noneMatch(prefixo -> caminho.equals(prefixo) || caminho.startsWith(prefixo + "/"));
