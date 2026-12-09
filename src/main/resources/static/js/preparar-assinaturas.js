@@ -510,11 +510,12 @@ function avancarParaFinalizar() {
   erroPreparacao.hidden = true;
   try {
     validarPreparacao();
-    const pendentes = signatarios.filter(pessoa => !pessoa.campos.length);
-    if (pendentes.length)
-      throw new Error(`Posicione um campo para: ${pendentes.map(pessoa => pessoa.nome.trim()).join(", ")}.`);
   } catch (erro) {
     return mostrarErro(erro.message);
+  }
+  if (signatarios.some(pessoa => !pessoa.campos.length)) {
+    document.getElementById("resumo-campos").focus();
+    return;
   }
   mostrarRevisao();
   mostrarEtapaWizard(3);
