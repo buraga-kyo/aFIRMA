@@ -1,6 +1,6 @@
 # Homologação do acesso por passkey
 
-A retirada do rodapé em um ambiente depende de ativar `APP_PASSKEY_NAVEGADOR=true` e configurar `APP_PASSKEY_ORIGEM` com a origem externa exata, sem caminho ou barra no fim. O piloto usa HTTPS fora do perfil `local-test`. No perfil local, use `localhost` com a porta publicada. A credencial fica vinculada ao domínio em que foi cadastrada.
+O acesso administrativo pelo navegador exige passkey. Configure `APP_PASSKEY_ORIGEM` com a origem externa exata, sem caminho ou barra no fim. Use HTTPS fora do perfil `local-test`. O Compose de desenvolvimento usa `localhost` com a porta publicada. A credencial fica vinculada ao domínio em que foi cadastrada.
 
 | Fluxo | Autenticação | Verificação |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ A retirada do rodapé em um ambiente depende de ativar `APP_PASSKEY_NAVEGADOR=tr
 ## Ambiente de teste
 
 ```sh
-APP_PASSKEY_NAVEGADOR=true APP_PASSKEY_ORIGEM=http://localhost:8086 \
+APP_PASSKEY_ORIGEM=http://localhost:8086 \
   ASSINEAI_URL_PUBLICA=http://localhost:8086 \
   .agents/skills/iniciar-tarefas/scripts/up-worktree-env.sh "$PWD" 6
 ```
@@ -25,8 +25,7 @@ Abra [aFIRMA local](http://localhost:8086/) e use o [Mailpit](http://localhost:8
 
 O roteiro automatizado `src/test/js/passkey-piloto.browser.cjs` recebe pela entrada padrão um link de cadastro de uma conta descartável e usa o autenticador virtual do Chrome. Rode com Playwright disponível e `CHROME_BIN` apontando para o Chrome se ele estiver fora do caminho padrão. Use um convite diferente para validar com Bitwarden.
 
-## Recuperação e reversão
+## Recuperação
 
 - O operador de identidade usa `scripts/administrar-passkeys.sh listar|emitir|recuperar|revogar` com o ID confirmado da conta. O comando `recuperar` invalida as credenciais daquele usuário e emite um novo convite. Faça a entrega do link pelo canal autorizado.
 - Antes de ativar o novo acesso no ambiente de uso, confirme que os operadores necessários conseguiram cadastrar uma passkey, que o SMTP entrega os convites e que a equipe consegue recuperar uma conta. Registre o aceite com Bitwarden na issue #264.
-- Se for necessário reverter durante a migração, volte a configuração anterior de `APP_PASSKEY_NAVEGADOR` e reinicie o serviço. Preserve as tabelas de credenciais e sessões, os registros históricos e as credenciais das integrações. Reative após restabelecer o cadastro e o login no ambiente de teste.

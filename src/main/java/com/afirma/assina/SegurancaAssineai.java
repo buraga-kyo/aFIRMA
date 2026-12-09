@@ -12,10 +12,9 @@ public class SegurancaAssineai {
   @Bean
   @Order(0)
   SecurityFilterChain rotasCompativeis(HttpSecurity segurancaHttp, IdentidadeAssineai identidade, ChavesIntegracaoFirma chaves,
-      SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origemPasskey, PilotoPasskey piloto) throws Exception {
+      SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origemPasskey) throws Exception {
     return segurancaHttp
       .securityMatcher(
-        "/api/acesso/**",
         "/api/assineai/**",
         "/api/firma/**",
         "/API/v1/**",
@@ -33,7 +32,7 @@ public class SegurancaAssineai {
         "/JLv3HEzbcO2uKlg0rsELA66dou",
         "/q9zePu74UYPUaDqUyay4fIjwNV"
       )
-      .addFilterBefore(new FiltroSessaoPasskey(sessoes, origemPasskey, piloto, identidade),
+      .addFilterBefore(new FiltroSessaoPasskey(sessoes, origemPasskey, identidade),
           org.springframework.security.web.authentication.www.BasicAuthenticationFilter.class)
       .addFilterBefore(new FiltroAcessoFirma(identidade,chaves), org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
       .csrf(c -> c.disable())

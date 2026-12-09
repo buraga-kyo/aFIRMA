@@ -39,7 +39,7 @@ public class SegurancaApi {
     HttpSecurity segurancaHttp,
     @Value("${APP_API_KEY_SHA256:}") String resumoChaveApi,
     Environment ambiente, SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origemPasskey,
-    PilotoPasskey piloto, IdentidadeAssineai identidades
+    IdentidadeAssineai identidades
   ) throws Exception {
     if (ambiente.matchesProfiles("local-test")) {
       try {
@@ -96,7 +96,6 @@ public class SegurancaApi {
           .requestMatchers(HttpMethod.POST, "/api/passkey/cadastro/opcoes", "/api/passkey/cadastro",
               "/api/passkey/login/opcoes", "/api/passkey/login", "/api/passkey/sair",
               "/api/passkey/cadastro/convite").permitAll()
-          .requestMatchers("/api/acesso/**").permitAll()
           .requestMatchers("/api/convites/**")
           .permitAll()
           .requestMatchers(HttpMethod.GET, "/api/assinaturas/politica")
@@ -133,7 +132,7 @@ public class SegurancaApi {
           .denyAll()
       )
       .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
-      .addFilterBefore(new FiltroSessaoPasskey(sessoes, origemPasskey, piloto, identidades),
+      .addFilterBefore(new FiltroSessaoPasskey(sessoes, origemPasskey, identidades),
           BearerTokenAuthenticationFilter.class)
       .addFilterAfter(
         new FiltroChaveApi(resumoChaveApi),
