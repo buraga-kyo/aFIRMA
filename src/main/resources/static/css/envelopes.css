@@ -227,7 +227,22 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .entrada-qualificacao-firma input:hover, .entrada-qualificacao-firma input[aria-expanded="true"] { border-color: var(--primary); }
 
 
-.preparacao-assinaturas { padding-block: 64px 120px; }
+.preparacao-assinaturas { padding-block: 24px 120px; }
+.cabecalho-preparacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 40px 24px;
+}
+.cabecalho-preparacao h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); }
+.acoes-cadastro-empresa { justify-self: end; }
+@media (max-width: 760px) {
+  .cabecalho-preparacao { margin-inline: 20px; }
+  .acoes-cadastro-empresa { justify-self: stretch; }
+  .acoes-cadastro-empresa button { width: 100%; }
+}
 .preparacao-assinaturas > .area-trabalho { scroll-margin-top: 24px; }
 .preparacao-assinaturas > .area-trabalho .cabecalho-area > h2 { color: var(--primary); }
 .navegacao-preparacao {
@@ -269,7 +284,18 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .navegacao-preparacao .modulo-wizard.ativo .modulo-texto small { color: inherit; }
 .navegacao-preparacao .botao-navegacao-wizard { justify-content: center; white-space: nowrap; }
 .navegacao-preparacao .botao-navegacao-wizard:disabled { cursor: default; }
-#voltar-wizard:disabled { opacity: 1; cursor: not-allowed; }
+.navegacao-preparacao .botao-navegacao-wizard.botao-secundario {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: none;
+  transform: none;
+}
+.navegacao-preparacao .botao-navegacao-wizard.botao-secundario:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.navegacao-preparacao .botao-secundario:disabled { cursor: not-allowed; }
 @media (max-width: 1180px) {
   .navegacao-preparacao .modulos-wizard { gap: 8px; }
   .navegacao-preparacao .modulo-wizard { gap: 4px; }

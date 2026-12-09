@@ -17,14 +17,18 @@
 <script defer="" src="/js/conferencia-assinatura.js" th:src="@{/js/conferencia-assinatura.js}"></script>
 </head>
 <body>
-<header class="topo">
-<a class="marca" href="/">aFIRMA<span class="marca-ponto">.</span></a><span class="topo-selo">CRIAR ASSINATURA</span>
+<header class="topo topo-marca">
+<span class="marca">aFIRMA<span class="marca-ponto">.</span></span>
 </header>
-<main class="preparacao-assinaturas"><p hidden="" id="disponibilidade-canais"></p>
+<main class="preparacao-assinaturas">
+<div class="cabecalho-preparacao" data-acoes-sessao>
+<h1>Criar assinatura</h1>
+</div>
+<p hidden="" id="disponibilidade-canais"></p>
 <section aria-labelledby="titulo-cadastro-empresa" class="area-trabalho" hidden="" id="cadastro-empresa-pendente">
 <div class="cabecalho-area"><h2 id="titulo-cadastro-empresa">Complete os dados da empresa</h2></div>
 <form class="etapa campos" id="completar-empresa">
-<p class="campo-largo">Informe o nome e o e-mail da empresa e vincule um certificado digital para preparar as assinaturas.</p>
+<p class="campo-largo">Informe o nome e o e-mail da empresa para preparar as assinaturas.</p>
 <div class="campo campo-largo">
 <label for="empresa">NOME DA EMPRESA</label><input id="empresa" maxlength="255" placeholder="Empresa solicitante" required=""/>
 </div><div class="campo">
@@ -32,7 +36,7 @@
 </div><div class="campo">
 <label for="empresa-cnpj">CNPJ</label><input id="empresa-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"/>
 </div><div class="campo campo-largo">
-<label for="tema-assinatura">TEMA DA TELA DE ASSINATURA</label><select id="tema-assinatura">
+<label for="tema-assinatura">TEMA DA TELA DE ASSINATURA</label><select class="seletor-posicionamento" id="tema-assinatura">
 <option value="firma">Firma</option>
 <option value="Caderno">Caderno</option>
 <option value="Cor Solida">Cor sólida</option>
@@ -40,6 +44,7 @@
 </div>
 <fieldset class="campos cartao-signatario campo-largo" hidden="" id="cadastro-certificado-empresa">
 <legend>Certificado digital da empresa</legend>
+<p class="campo-largo">Vincule o certificado digital para continuar.</p>
 <div class="campo campo-largo">
 <label for="cadastro-certificado-arquivo">ARQUIVO DO CERTIFICADO (.PFX OU .P12)</label>
 <input type="file" id="cadastro-certificado-arquivo" accept=".pfx,.p12,application/x-pkcs12"/>
@@ -48,7 +53,7 @@
 <label for="cadastro-certificado-senha">SENHA DO CERTIFICADO</label>
 <input type="password" id="cadastro-certificado-senha" autocomplete="off" maxlength="256"/>
 </div>
-<div class="campo campo-largo">
+<div class="campo-largo">
 <label class="escolha-pagina">
 <input type="checkbox" role="switch" id="cadastro-certificado-permitir-vencido" aria-describedby="aviso-certificado-vencido"/>
 Permitir certificado vencido
@@ -56,7 +61,9 @@ Permitir certificado vencido
 <p id="aviso-certificado-vencido">O uso do certificado vencido não comprova sua validade atual.</p>
 </div>
 </fieldset>
-<button class="botao-carteira" type="submit">SALVAR E CONTINUAR</button>
+<div class="campo-largo acoes-cadastro-empresa">
+<button class="botao-navegacao-wizard" type="submit">SALVAR E CONTINUAR <span aria-hidden="true">↗</span></button>
+</div>
 </form>
 </section>
 <div class="erro" data-firma-mensagem="" hidden="" id="erro-preparacao" role="alert"></div>
