@@ -2,17 +2,15 @@
   const porId=id=>document.getElementById(id);
   const base='/api/assineai/nostr';
   let autorizacao='', versao=0;
-  const tokenAtual=()=> (porId('empresa-token')?.value||localStorage.getItem('assineai-token')||'').trim();
   const estado=texto=>{porId('firma-nostr-estado').textContent=texto;};
   async function pedir(caminho,dados,metodo='GET') {
-    const token=tokenAtual();
-    const r=await fetch(base+caminho,{method:metodo,headers:{Authorization:`Bearer ${token}`,...(dados?{'Content-Type':'application/json'}:{})},...(dados?{body:JSON.stringify(dados)}:{}),cache:'no-store'});
+    const r=await fetch(base+caminho,{method:metodo,headers:{...(dados?{'Content-Type':'application/json'}:{})},...(dados?{body:JSON.stringify(dados)}:{}),cache:'no-store'});
     if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.mensagem||e.detail||`Operação recusada (${r.status}).`);}
     return r.status===204?null:r.json();
   }
   async function carregar() {
-    const atual=++versao, acesso=tokenAtual();
-    const vigente=()=>atual===versao&&acesso===tokenAtual();
+    const atual=++versao;
+    const vigente=()=>atual===versao&&window.acessoFirma?.ativa();
     try {
       const config=await pedir('/estado');if(!vigente())return;autorizacao=config.autorizacao;
       porId('firma-nostr-autorizacao-texto').textContent=autorizacao;
@@ -43,7 +41,6 @@
       porId('firma-nostr-autorizar').checked=false;await carregar();
     }catch(erro){estado(erro.message);}finally{botao.disabled=false;}
   });
-  porId('empresa-token')?.addEventListener('change',carregar);
   document.addEventListener('firma:acesso-conectado',carregar);
-  if((porId('empresa-token')?.value||localStorage.getItem('assineai-token')||'').trim())carregar();
+  if(window.acessoFirma?.ativa())carregar();
 })();
