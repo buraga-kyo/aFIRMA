@@ -43,15 +43,8 @@
 
 .botao-trator-inicio {
   justify-content: center;
-  border-color: var(--background);
-  border-radius: 0;
-  box-shadow: 4px 4px 0 var(--accent);
   letter-spacing: .04em;
   text-align: center;
-}
-
-.botao-trator-inicio:hover {
-  box-shadow: 6px 6px 0 var(--accent);
 }
 
 .rodape-inicio {
