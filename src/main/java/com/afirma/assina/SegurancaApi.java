@@ -88,6 +88,7 @@ public class SegurancaApi {
             "/sistema",
             "/talkative/trator",
             "/institucional",
+            "/guia-de-estilo.html",
             "/css/**",
             "/js/**",
             "/fonts/**"

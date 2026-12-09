@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guia de estilo | aFIRMA</title>
+  <link rel="stylesheet" href="/css/assinatura.css">
+  <link rel="stylesheet" href="/css/envelopes.css">
+  <link rel="stylesheet" href="/css/mensagens-firma.css">
+  <link rel="stylesheet" href="/css/guia-de-estilo.css">
+  <script src="/js/mensagens-firma.js" defer></script>
+  <script src="/js/guia-de-estilo.js" defer></script>
+</head>
+<body class="guia">
+  <header class="topo">
+    <a class="marca" href="/" aria-label="aFIRMA, início">aFIRMA<span class="marca-ponto">.</span></a>
+    <nav class="guia-indice" aria-label="Seções do guia">
+      <a href="#fundamentos">Fundamentos</a>
+      <a href="#controles">Controles</a>
+      <a href="#fluxos">Fluxos</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="apresentacao" aria-labelledby="titulo-guia">
+      <div>
+        <h1 id="titulo-guia">Guia de <span>estilo.</span></h1>
+        <p>Referência visual da aFIRMA para compor telas a partir dos componentes do Trator e do wizard de assinatura.</p>
+      </div>
+    </section>
+
+    <section class="area-trabalho" id="fundamentos" aria-labelledby="titulo-fundamentos">
+      <div class="cabecalho-area"><h2 id="titulo-fundamentos">Fundamentos</h2></div>
+      <div class="etapa guia-grade">
+        <div>
+          <h3>Paleta</h3>
+          <dl class="guia-paleta">
+            <div><dt><i style="--amostra: var(--background)"></i>Fundo</dt><dd><code>--background</code></dd></div>
+            <div><dt><i style="--amostra: var(--card)"></i>Painel</dt><dd><code>--card</code></dd></div>
+            <div><dt><i style="--amostra: var(--secondary)"></i>Terra</dt><dd><code>--secondary</code></dd></div>
+            <div><dt><i style="--amostra: var(--border)"></i>Borda</dt><dd><code>--border</code></dd></div>
+            <div><dt><i style="--amostra: var(--foreground)"></i>Texto</dt><dd><code>--foreground</code></dd></div>
+            <div><dt><i style="--amostra: var(--muted-foreground)"></i>Apoio</dt><dd><code>--muted-foreground</code></dd></div>
+            <div><dt><i style="--amostra: var(--primary)"></i>Ação e foco</dt><dd><code>--primary</code></dd></div>
+            <div><dt><i style="--amostra: var(--accent)"></i>Sombra e erro</dt><dd><code>--accent</code></dd></div>
+          </dl>
+        </div>
+        <div class="guia-tipos">
+          <h3>Tipografia</h3>
+          <p class="guia-tipo-marca">Archivo Black</p>
+          <p class="guia-nota">Marca e títulos</p>
+          <p class="guia-tipo-interface">Inter</p>
+          <p class="guia-nota">Texto, rótulos e controles</p>
+          <p>Use alto contraste no conteúdo principal. Reserve o tom de apoio para instruções e metadados.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="area-trabalho" id="controles" aria-labelledby="titulo-controles">
+      <div class="cabecalho-area"><h2 id="titulo-controles">Controles</h2></div>
+      <div class="etapa guia-grade">
+        <div>
+          <h3>Seletor do wizard</h3>
+          <p>Use <code>&lt;select class="seletor-posicionamento"&gt;</code> com rótulo associado. O menu realça a opção ativa e mantém o seletor nativo em navegadores sem suporte a <code>base-select</code>.</p>
+          <p class="guia-nota">Abra com o teclado, navegue com as setas e confirme com Enter.</p>
+        </div>
+        <form id="exemplo-controles">
+          <div class="campos">
+            <div class="campo">
+              <label for="exemplo-nome">Signatário</label>
+              <input id="exemplo-nome" placeholder="Nome de exemplo" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="exemplo-campo">Campo</label>
+              <select id="exemplo-campo" class="seletor-posicionamento">
+                <option>Assinatura</option>
+                <option>Rubrica</option>
+                <option>Selfie</option>
+              </select>
+            </div>
+          </div>
+          <div class="guia-acoes">
+            <button class="botao-navegacao-wizard" type="submit">Mostrar recado <span aria-hidden="true">↗</span></button>
+            <button class="botao-carteira" type="reset">Restaurar</button>
+          </div>
+          <p class="guia-nota">A ação principal usa limão e sombra laranja. A ação secundária usa contorno verde.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="area-trabalho" id="fluxos" aria-labelledby="titulo-fluxos">
+      <div class="cabecalho-area"><h2 id="titulo-fluxos">Fluxos e estados</h2></div>
+      <div class="etapa guia-grade">
+        <div>
+          <h3>Wizard de assinatura</h3>
+          <ol class="guia-passos" aria-label="Etapas da assinatura">
+            <li>Signatários</li>
+            <li>Documentos</li>
+            <li aria-current="step">Campos</li>
+            <li>Finalizar</li>
+          </ol>
+          <p>Identifique a etapa atual e mantenha Voltar e Avançar junto da navegação.</p>
+          <a href="/preparar-assinaturas">Abrir o wizard ↗</a>
+        </div>
+        <div>
+          <h3>Trator e feedback</h3>
+          <p>Monte tabelas com <code>FirmaTrator.montar</code>. Mantenha filtros no cabeçalho e paginação, contagem e largura na barra inferior.</p>
+          <p>Exiba carregamento na área afetada. Use <code>FirmaMensagens.mostrar</code> para recados e descreva erros em texto.</p>
+          <a href="/afirma/trator">Abrir o Trator ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
