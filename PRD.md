@@ -55,7 +55,7 @@ A aceitação final exige que o responsável pelo produto percorra pessoalmente 
 
 ### Roteiro de aceite manual
 
-O ambiente local usa Mailpit para e-mail e sobe o WAHA com Baileys para WhatsApp. No painel do WAHA, conecte a sessão `default` pelo QR antes de testar convites ou códigos. Para SMS, configure o gateway com as variáveis de `.env.example`. Para abrir os convites em outro aparelho, use um ambiente de teste com endereço acessível ao aparelho.
+O ambiente local usa Mailpit para e-mail. Para testar convites e códigos por WhatsApp, configure a ponte Baileys e informe o UUID da sessão pareada em `APP_ASSINATURAS_WHATSAPP_SESSAO`. Para SMS, configure o gateway com as variáveis de `.env.example`. Para abrir os convites em outro aparelho, use um ambiente de teste com endereço acessível ao aparelho.
 
 1. No Trator Regras de Negócio, abra **+ Assinatura**, salve o rascunho, publique e confira a versão.
 2. No Trator de Assinatura, abra **+ Assinatura**. Prepare um PDF e passe por todos os passos do wizard. Use destinatários de teste e confirme a entrega por e-mail, WhatsApp e SMS quando selecionar cada canal.
@@ -99,7 +99,7 @@ Avaliar o [bpmn-js](https://github.com/bpmn-io/bpmn-js) para edição e visualiz
 
 ## Relacionamento com o cliente
 
-O WAHA opera como serviço separado e cuida do pareamento por QR no próprio painel. Na primeira entrega, a aFIRMA usa essa sessão para os envios de assinatura. Conversas, histórico e pareamento dentro do Trator ficam para a fase de relacionamento com o cliente.
+A aFIRMA usa a ponte Baileys para os envios de assinatura por WhatsApp. O pareamento é feito por QR e os envios usam a sessão definida na configuração do ambiente.
 
 ## Tabela GLOBAL
 

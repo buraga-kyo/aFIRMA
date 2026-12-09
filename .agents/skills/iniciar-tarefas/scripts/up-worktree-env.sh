@@ -15,11 +15,10 @@ fi
 project="afirma-teste-$slot"
 export AFIRMA_DEV_PORTA="$((8080 + slot))"
 export AFIRMA_DEV_PORTA_MAILPIT="$((8024 + slot))"
-export AFIRMA_DEV_PORTA_WAHA="$((3000 + slot))"
 docker compose -p "$project" -f "$wt/compose.dev.yaml" config --quiet
 printf '%s\n' "$(cd "$wt" && pwd)" > "$slot_file"
 docker compose -p "$project" -f "$wt/compose.dev.yaml" up -d --build
-printf 'Projeto: %s\nCandidata URL: http://127.0.0.1:%s/\nMailpit: http://127.0.0.1:%s/\nWAHA: http://127.0.0.1:%s/dashboard\n' "$project" "$AFIRMA_DEV_PORTA" "$AFIRMA_DEV_PORTA_MAILPIT" "$AFIRMA_DEV_PORTA_WAHA"
+printf 'Projeto: %s\nCandidata URL: http://127.0.0.1:%s/\nMailpit: http://127.0.0.1:%s/\n' "$project" "$AFIRMA_DEV_PORTA" "$AFIRMA_DEV_PORTA_MAILPIT"
 docker compose -p "$project" -f "$wt/compose.dev.yaml" ps
 if ! curl --fail --silent --show-error --max-time 5 --output /dev/null "http://127.0.0.1:${AFIRMA_DEV_PORTA}/"; then
   echo 'URL não respondeu; não entregue como ambiente vivo. Inspecione logs e portas.' >&2
