@@ -52,17 +52,10 @@ let identificadorEnvelope = new URLSearchParams(location.search).get(
 );
 
 let carregandoPdf = false;
-let versaoPdf = 0;
-const documentos = [
-  {
-    id: crypto.randomUUID(),
-    nome: "",
-    arquivo: null,
-    paginas: 0,
-    pagina: 1,
-  },
-];
-let documentoAtual = documentos[0];
+const documentos = [];
+let documentoAtual = null;
+const seletorDocumento = document.getElementById("pdf-posicionamento");
+const escolherDocumento = document.getElementById("escolher-documento");
 let empresaCarregada = false;
 let consultandoEstado = false;
 let acompanhamento;
@@ -73,7 +66,6 @@ let recursos = {
   usuario: "",
 };
 let convitesGerados = [];
-const nomeDocumento = document.getElementById("nome-documento");
 const cadastroCertificado = document.getElementById("cadastro-certificado-empresa");
 const arquivoCertificado = document.getElementById("cadastro-certificado-arquivo");
 const senhaCertificado = document.getElementById("cadastro-certificado-senha");
@@ -135,7 +127,7 @@ async function verificarCanais() {
     if (!empresaCarregada) {
       for (const { secao } of etapasWizard) secao.hidden = true;
     } else if (cadastroRecuperado) {
-      etapasWizard.slice(0, etapaAtual + 1).forEach(({ secao }) => { secao.hidden = false; });
+      etapasWizard[etapaAtual].secao.hidden = false;
     }
   }
   atualizarNavegacaoWizard();
@@ -174,99 +166,71 @@ document.getElementById('completar-empresa').addEventListener('submit', async ev
   } catch (falha) { mostrarErro(falha.message); }
   finally { botao.disabled = false; }
 });
+function incluirDocumento(arquivo, nome = arquivo.name.replace(/\.pdf$/i, "").trim().slice(0, 255)) {
+  documentos.push({ id: crypto.randomUUID(), nome: nome || "Documento", arquivo, paginas: 0, pagina: 1 });
+  atualizarDocumentos();
+}
+
 function atualizarDocumentos() {
   const lista = document.getElementById("lista-documentos");
   lista.replaceChildren();
-  lista.hidden = documentos.length === 1;
-  const posicaoAtual = documentos.indexOf(documentoAtual) + 1;
-  document.getElementById('documento-em-edicao').textContent = documentoAtual.arquivo
-    ? `Documento ${posicaoAtual}: ${documentoAtual.arquivo.name}`
-    : `Documento ${posicaoAtual} · escolha o PDF abaixo.`;
-  for (const [indice, documento] of documentos.entries()) {
+  for (const documento of documentos) {
     const linha = document.createElement("div");
     linha.className = "documento-wizard";
-    const editar = document.createElement("button");
-    editar.type = "button";
-    editar.textContent = `${indice + 1}. ${documento.nome || `Documento ${indice + 1}`} · ${documento.paginas ? `${documento.paginas} pág.` : documento.arquivo ? "PDF selecionado" : "Escolha o PDF"}`;
-    editar.setAttribute("aria-pressed", String(documento === documentoAtual));
-    editar.disabled = carregandoPdf;
-    editar.addEventListener("click", () => {
-      if (documento !== documentoAtual) selecionarDocumento(documento);
-    });
-    const remover = document.createElement("button");
-    remover.type = "button";
-    remover.textContent = "REMOVER";
-    remover.hidden = documentos.length === 1;
-    remover.disabled = carregandoPdf;
-    remover.title = carregandoPdf ? "Aguarde a abertura do PDF" : "Remover este documento";
-    remover.setAttribute(
-      "aria-label",
-      `Remover documento ${documento.nome || indice + 1}`,
-    );
-    remover.addEventListener("click", () => {
-      documentos.splice(documentos.indexOf(documento), 1);
-      for (const pessoa of signatarios)
-        pessoa.campos = pessoa.campos.filter(
-          (campo) => campo.documento !== documento.id,
-        );
-      if (documento === documentoAtual) selecionarDocumento(documentos[0]);
-      atualizarDocumentos();
-      atualizarSignatarios();
-      desenharCampos();
-    });
-    linha.append(editar, remover);
+    const nome = document.createElement("strong");
+    nome.textContent = documento.nome;
+    linha.append(nome);
+    for (const [rotulo, acao] of [
+      ["Posicionar assinaturas", () => avancarParaCampos(documento)],
+      ["Renomear", () => renomearDocumento(documento)],
+      ["Remover", () => {
+        documentos.splice(documentos.indexOf(documento), 1);
+        if (documento === documentoAtual) documentoAtual = null;
+        for (const pessoa of signatarios)
+          pessoa.campos = pessoa.campos.filter(campo => campo.documento !== documento.id);
+        atualizarDocumentos();
+        atualizarSignatarios();
+        escolherDocumento.focus();
+      }],
+    ]) {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = rotulo;
+      botao.setAttribute("aria-label", `${rotulo}: ${documento.nome}`);
+      botao.addEventListener("click", acao);
+      linha.append(botao);
+    }
     lista.append(linha);
   }
 }
-async function selecionarDocumento(documento) {
-  if (carregandoPdf) return;
-  const versao = ++versaoPdf;
-  documentoAtual.pagina = paginaAtual;
-  documentoAtual = documento;
-  nomeDocumento.value = documento.nome;
-  const arquivos = new DataTransfer();
-  if (documento.arquivo) arquivos.items.add(documento.arquivo);
-  arquivoPdf.files = arquivos.files;
-  totalPaginas = documento.paginas;
-  paginaAtual = documento.pagina;
-  visualizador.hidden = true;
-  document.getElementById("header-posicionamento").hidden = true;
-  document.getElementById("etapa-posicionamento").hidden = true;
-  atualizarDocumentos();
-  atualizarControlesPdf();
-  if (!totalPaginas) return;
-  carregandoPdf = true;
-  atualizarControlesPdf();
-  try {
-    await mostrarPagina(paginaAtual, versao);
-  } catch (erro) {
-    if (versao === versaoPdf) mostrarErro(erro.message);
-  } finally {
-    if (versao === versaoPdf) {
-      carregandoPdf = false;
-      atualizarControlesPdf();
-      atualizarDocumentos();
-    }
-  }
-}
-nomeDocumento.addEventListener("input", () => {
-  documentoAtual.nome = nomeDocumento.value;
-  atualizarDocumentos();
-});
-document.getElementById("adicionar-documento").addEventListener("click", () => {
-  if (carregandoPdf) return;
-  if (documentos.length >= 10)
-    return mostrarErro("Limite de 10 documentos por assinatura.");
-  const documento = {
-    id: crypto.randomUUID(),
-    nome: "",
-    arquivo: null,
-    paginas: 0,
-    pagina: 1,
+
+function renomearDocumento(documento) {
+  const janela = document.getElementById("renomear-documento");
+  const entrada = document.getElementById("novo-nome-documento");
+  entrada.value = documento.nome;
+  janela.querySelector("form").onsubmit = evento => {
+    if (evento.submitter?.value === "cancelar") return;
+    evento.preventDefault();
+    if (!entrada.value.trim()) return;
+    documento.nome = entrada.value.trim();
+    janela.close();
+    atualizarDocumentos();
+    const indice = documentos.indexOf(documento);
+    document.getElementById("lista-documentos").children[indice].querySelectorAll("button")[1].focus();
   };
-  documentos.push(documento);
-  selecionarDocumento(documento);
-  nomeDocumento.focus();
+  janela.showModal();
+}
+
+escolherDocumento.addEventListener("click", () => {
+  if (documentos.length >= 10) return mostrarErro("Limite de 10 documentos por assinatura.");
+  arquivoPdf.click();
+});
+arquivoPdf.addEventListener("change", () => {
+  const arquivo = arquivoPdf.files[0];
+  arquivoPdf.value = "";
+  if (!arquivo || documentos.length >= 10) return;
+  erroPreparacao.hidden = true;
+  incluirDocumento(arquivo);
 });
 const modeloObservadoresSignatario = document.getElementById("modelo-observadores-signatario");
 const modeloObservador = document.getElementById("modelo-observador");
@@ -338,15 +302,7 @@ function validarPreparacao() {
   if (!empresa.value.trim()) throw new Error("Informe o nome da empresa.");
   if (!signatarios.length && !empresaParticipante)
     throw new Error("Adicione pelo menos um signatário.");
-  if (
-    documentos.some(
-      (dadosAtuais) =>
-        !dadosAtuais.nome.trim() ||
-        !dadosAtuais.arquivo ||
-        !dadosAtuais.paginas,
-    )
-  )
-    throw new Error("Dê um nome e abra o PDF de cada documento.");
+  if (!documentos.length) throw new Error("Escolha pelo menos um PDF.");
   if (
     signatarios.reduce(
       (valorAtual, itemAtual) => valorAtual + itemAtual.campos.length,
@@ -1563,18 +1519,15 @@ document
 
 const origemNovaColeta = new URLSearchParams(location.search).get('reutilizar');
 async function carregarOriginalParaNovaColeta() {
-  if (!origemNovaColeta || !window.acessoFirma?.ativa() || arquivoPdf.files.length) return;
+  if (!origemNovaColeta || !window.acessoFirma?.ativa() || documentos.length) return;
   try {
     const resposta = await verificarResposta(await fetch(
       `/api/envelopes/${encodeURIComponent(origemNovaColeta)}/original-para-nova-coleta`,
       { headers: credenciais(), cache: 'no-store' }
     ));
     const conteudo = await resposta.blob();
-    if (arquivoPdf.files.length || !window.acessoFirma?.ativa()) return;
-    const arquivos = new DataTransfer();
-    arquivos.items.add(new File([conteudo], 'documento-original.pdf', { type: 'application/pdf' }));
-    arquivoPdf.files = arquivos.files;
-    arquivoPdf.dispatchEvent(new Event('change'));
+    if (documentos.length || !window.acessoFirma?.ativa()) return;
+    incluirDocumento(new File([conteudo], "documento-original.pdf", { type: "application/pdf" }));
   } catch (erro) {
     mostrarErro(erro.message || 'Selecione o PDF original manualmente.');
   }
