@@ -40,7 +40,15 @@ Rode `scripts/preflight.sh <clone>` uma vez por repo/sessão. Ele confirma ident
 
 ## Fase 1: entender
 
-`projeto.py scan` mostra a fila. Para cada número escolhido, `projeto.py get <n>` e `triagem.py <n> <clone>` conferem issue, Project, assignee, PRs e branches. Decida label existente e milestone pertinente; se não existir milestone adequado, resolva a decisão antes de começar. Rode `scripts/metadados.py claim <n> --label <nome> --milestone <nome> --execute` e confira a issue preenchida no Project. Depois, `scripts/pull.py <n> --clone <clone> --lote-dir <diretorio>` captura `fila.md` e `meta.json` conforme [contratos.md](references/contratos.md); não releia ou reescreva informação já capturada sem motivo. Claim de uma frase e critérios observáveis ficam no chat. Compare pedido, código e PRD. Divergência de produto exige grill-me, uma pergunta por vez, recomendação, e atualização do PRD na mesma branch conforme decisão. Se houver dúvida sobre quem serve uma rota, rode `scripts/qual-rota.sh <clone> <fragmento>` antes de duplicar backend. Pergunte só o que não puder descobrir no código. Bloqueio externo fica fora da fila de implementação, com motivo e próximo responsável registrados.
+`projeto.py scan` mostra a fila. Para cada número escolhido, `projeto.py get <n>` e `triagem.py <n> <clone>` conferem issue, Project, assignee, PRs e branches. Decida label existente e milestone pertinente; se não existir milestone adequado, resolva a decisão antes de começar. Rode `scripts/metadados.py claim <n> --label <nome> --milestone <nome> --execute` e confira a issue preenchida no Project. Depois, `scripts/pull.py <n> --clone <clone> --lote-dir <diretorio>` captura `fila.md` e `meta.json` conforme [contratos.md](references/contratos.md); não releia ou reescreva informação já capturada sem motivo. Compare pedido, código, PRD e DESIGN.md quando houver interface. Registre no chat o objetivo em uma frase e critérios observáveis.
+
+### Acerto de escopo antes de implementar
+
+Se houver dúvida sobre a intenção do usuário, mais de uma interpretação com efeitos diferentes, ou uma dependência exigir desviar do pedido, pare antes de editar o trecho afetado e aplique [grill-me](../grill-me/SKILL.md). Isso vale mesmo sem divergência no PRD e também durante uma implementação ou correção de QA. Consulte o código para resolver dúvidas factuais. Para decisões de produto, fluxo, interface ou regras, explique o efeito de cada alternativa, recomende uma e faça uma pergunta por vez. Aguarde a resposta e registre o acordo no chat antes de implementar. Silêncio e sugestões do agente não autorizam decisões.
+
+Preserve os comportamentos existentes fora do que foi acordado. Em interfaces, confira o antes e o depois para verificar cabeçalhos, espaçamento e navegação entre etapas. Se o acordo alterar uma regra do PRD, atualize o PRD na mesma branch.
+
+Se houver dúvida sobre quem serve uma rota, rode `scripts/qual-rota.sh <clone> <fragmento>` antes de duplicar backend. Pergunte só o que não puder descobrir no código. Bloqueio externo fica fora da fila de implementação, com motivo e próximo responsável registrados.
 
 ## Fase 2: código
 
@@ -66,7 +74,7 @@ Prepare comentário de entrega e receita em `entrega.md`. Rode `scripts/publicar
 
 ## Piloto automático
 
-Só quando o usuário pedir. Elegíveis: issue atribuída a ele, escopo pequeno e claro, sem decisão de produto pendente, alteração arriscada no banco ou dependência externa irresolvida. Pode criar issue refinada, implementar, rodar gates, revisar, preparar ambiente e receita, fazer push e abrir PR normal. Não faz merge nem publica comentário/label de entrega sem retorno do usuário. Dúvida real: pule a issue, registre motivo e siga as demais. Ao retorno, entregue uma mensagem com receitas completas e tarefas puladas. Worker falho tem no máximo uma retomada antes de voltar ao principal.
+Só quando o usuário pedir. Elegíveis: issue atribuída a ele, escopo pequeno e claro, sem decisão de produto pendente, alteração arriscada no banco ou dependência externa irresolvida. Pode criar issue refinada, implementar, rodar gates, revisar, preparar ambiente e receita, fazer push e abrir PR normal. Não faz merge nem publica comentário/label de entrega sem retorno do usuário. Dúvida de escopo: deixe a issue pendente de acordo pelo grill-me e siga as demais. Ao retorno, entregue uma mensagem com receitas completas e tarefas puladas. Worker falho tem no máximo uma retomada antes de voltar ao principal.
 
 ## Fechamento e semana
 
