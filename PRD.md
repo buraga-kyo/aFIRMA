@@ -30,11 +30,13 @@ A entrada é **+ Assinatura** no Trator. O wizard atual já prepara documentos, 
 
 | Área | O que existe no código e entra na revisão |
 | --- | --- |
-| Preparação | Dados da empresa e dos signatários, documentos, campos e finalidade. A criação usa `POST /api/envelopes/lote`. |
+| Preparação | Dados da empresa e dos signatários, documentos e campos. A criação usa `POST /api/envelopes/lote`. |
 | Notificação | E-mail, WhatsApp e SMS. Os convites também podem ser compartilhados manualmente. |
 | Autenticação do signatário | Assinatura na tela, códigos por e-mail, WhatsApp ou SMS e selfie. |
 | Assinatura da empresa | Participação opcional, com certificado cadastrado no fluxo automático e etapa manual quando configurada. |
 | Acompanhamento | Histórico do envelope e dos signatários, substituição de convite, cancelamento, verificação e acesso ao PDF e às evidências. |
+
+A criação de envelopes e a assinatura direta dispensam tipo de documento e declaração de formalidades. Os registros anteriores preservam suas evidências.
 
 A consulta inicial em BPMN usa o histórico disponível no envelope. A revisão deve verificar a diferença entre um envio aceito pelo provedor e uma entrega confirmada. Cada canal e método acima ainda exige a validação prevista para o lançamento.
 

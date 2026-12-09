@@ -891,8 +891,6 @@
       email: grupo.querySelector('[data-pessoa=email]').value,
     }));
     form.append('participantes', JSON.stringify(pessoas));
-    const formalidades = await politicaAssinatura.solicitarRevisao();
-    for (const [nome, valor] of Object.entries(formalidades)) form.append(nome, valor);
     form.append('idRequisicao', crypto.randomUUID());
     const resultado = await (await pedir('convites', form)).json();
     const lista = id('studio-convites');
@@ -974,7 +972,7 @@
     if (!chave || !arquivo)
       throw Error('Selecione o documento, o certificado e informe a senha.');
     const form = new FormData();
-    form.append('declaracaoPoderes', await politicaAssinatura.solicitarRevisao(true));
+    form.append('declaracaoPoderes', await politicaAssinatura.solicitarPoderes());
     form.append('certificado', arquivo);
     form.append('senha', senha);
     try {

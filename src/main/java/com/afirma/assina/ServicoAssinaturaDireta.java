@@ -30,16 +30,27 @@ public class ServicoAssinaturaDireta {
 	@Transactional(rollbackFor = Exception.class)
 	public Assinado assinar(PedidoAssinaturaPdf pedido, ValidadorPedidoAssinatura.ArquivosValidados arquivos,
 			char[] senha, boolean permitirVencido, String criador) throws Exception {
-		politica.validarCriacao(pedido.getTipoDocumento(), pedido.getDeclaracaoFormalidades());
+		politica.validarConfiguracaoPrivacidade();
 		if (!PoliticaDocumentosAssinatura.DECLARACAO_PODERES.equals(pedido.getDeclaracaoPoderes())) {
 			throw new ErroAssinatura("Confirme os poderes para usar o certificado");
 		}
 		if (pedido.getImagemEmpresa() != null && pedido.getImagemEmpresa().getSize() > 1024 * 1024) throw new ErroAssinatura("A imagem da empresa deve ter até 1 MB");
 		byte[] imagem = pedido.isPaginaPersonalizada() && pedido.getImagemEmpresa() != null ? pedido.getImagemEmpresa().getBytes() : null;
-		var dadosPedido = Map.of("tipoDocumento", pedido.getTipoDocumento(), "formalidades", pedido.getDeclaracaoFormalidades(),
-				"poderes", pedido.getDeclaracaoPoderes(), "paginaPersonalizada", pedido.isPaginaPersonalizada(),
-				"nomeEmpresa", java.util.Objects.toString(pedido.getNomeEmpresa(), ""),
-				"nomeDocumento", java.util.Objects.toString(pedido.getPdf().getOriginalFilename(), ""));
+		var nomeEmpresa = java.util.Objects.toString(pedido.getNomeEmpresa(), "");
+		var nomeArquivo = java.util.Objects.toString(pedido.getPdf().getOriginalFilename(), "");
+		Map<String, Object> dadosPedido;
+		// Preserva o cálculo para integrações que repetem pedidos no formato antigo.
+		if (pedido.getTipoDocumento() != null && pedido.getDeclaracaoFormalidades() != null) {
+			dadosPedido = Map.of("tipoDocumento", pedido.getTipoDocumento(), "formalidades", pedido.getDeclaracaoFormalidades(),
+					"poderes", pedido.getDeclaracaoPoderes(), "paginaPersonalizada", pedido.isPaginaPersonalizada(),
+					"nomeEmpresa", nomeEmpresa, "nomeDocumento", nomeArquivo);
+		} else {
+			dadosPedido = new java.util.LinkedHashMap<>();
+			dadosPedido.put("poderes", pedido.getDeclaracaoPoderes());
+			dadosPedido.put("paginaPersonalizada", pedido.isPaginaPersonalizada());
+			dadosPedido.put("nomeEmpresa", nomeEmpresa);
+			dadosPedido.put("nomeDocumento", nomeArquivo);
+		}
 		String resumoPedido = pedidos.resumir(dadosPedido, arquivos.pdf(), arquivos.certificado(), imagem);
 		var anterior = pedidos.iniciar(pedido.getIdRequisicao(), criador, "DIRETA", resumoPedido);
 		if (anterior != null) {
@@ -59,11 +70,10 @@ public class ServicoAssinaturaDireta {
 		EnvelopeAssinatura envelope = new EnvelopeAssinatura(identificador,
 				pedido.getNomeEmpresa() == null || pedido.getNomeEmpresa().isBlank() ? "Titular do certificado" : pedido.getNomeEmpresa(),
 				nomeDocumento, criador, arquivos.pdf(), agora, agora.plusSeconds(7 * 86400));
-		envelope.definirFormalidades(pedido.getTipoDocumento(), pedido.getDeclaracaoFormalidades(), politica.prazoPreservacao(agora));
+		envelope.definirFormalidades(null, null, politica.prazoPreservacao(agora));
 		if (armazenamento.ativo()) envelope.guardarOriginalNoMinio(armazenamento.guardar(identificador, "original", arquivos.pdf()));
 		envelope = envelopes.saveAndFlush(envelope);
 		evidencias.registrar(identificador, null, "ASSINATURA_DIRETA_SOLICITADA", Map.of("criador", criador,
-				"tipoDocumento", pedido.getTipoDocumento(), "declaracaoFormalidades", pedido.getDeclaracaoFormalidades(),
 				"declaracaoPoderes", pedido.getDeclaracaoPoderes(), "certificadoVencidoPermitido", permitirVencido));
 		evidencias.guardarArquivo(identificador, null, "PDF_ORIGINAL", nomeDocumento, "application/pdf", arquivos.pdf(), envelope.getPdfOriginalChaveMinio());
 		evidencias.guardarArquivo(identificador, null, "AVISO_PRIVACIDADE", "aviso-privacidade.txt", "text/plain",

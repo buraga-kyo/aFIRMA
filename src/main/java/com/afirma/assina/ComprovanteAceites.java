@@ -74,7 +74,9 @@ public class ComprovanteAceites {
 			texto.setSimpleColumn(40, 40, 555, 802);
 			texto.addElement(new Paragraph("PRESERVAÇÃO DAS EVIDÊNCIAS"));
 			texto.addElement(new Paragraph("Envelope: " + envelope.getId()));
-			texto.addElement(new Paragraph("Tipo declarado: " + envelope.getTipoDocumento()));
+			if (envelope.getTipoDocumento() != null) {
+				texto.addElement(new Paragraph("Tipo declarado: " + envelope.getTipoDocumento()));
+			}
 			texto.addElement(new Paragraph("SHA-256 do manifesto assinado:"));
 			texto.addElement(new Paragraph(resumoManifesto));
 			texto.addElement(new Paragraph("SHA-256 do CMS destacado do manifesto:"));
@@ -83,7 +85,7 @@ public class ComprovanteAceites {
 					+ "Seu selo e este PDF são assinados pelo certificado utilizado pela empresa. "
 					+ "As evidências completas podem ser exportadas pelo responsável autorizado."));
 			texto.addElement(new Paragraph("A assinatura não verifica automaticamente a capacidade das partes, os poderes de representação "
-					+ "ou o atendimento a formalidades próprias do ato. O enquadramento do documento foi declarado pelo responsável."));
+					+ "ou o atendimento a formalidades próprias do ato."));
 			while (ColumnText.hasMoreText(texto.go())) {
                     pagina++;
                     editor.insertPage(pagina, new Rectangle(595, 842));

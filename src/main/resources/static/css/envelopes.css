@@ -10,12 +10,79 @@ button { cursor: pointer; }
 .visualizador { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border: 2px solid var(--border); background: white; }
 .visualizador img { display: block; max-width: 100%; max-height: 1000px; width: auto; height: auto; }
 .camada-campos { position: absolute; inset: 0; }
-.campo-posicionado { position: absolute; display: flex; align-items: center; justify-content: center; padding: 3px 16px 3px 3px; border: 2px solid var(--primary); background: rgba(14,33,23,.78); color: var(--foreground); font-size: 11px; font-weight: 800; touch-action: none; user-select: none; cursor: grab; overflow: hidden; }
+.campo-posicionado {
+  --cor-campo: var(--primary);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 4px 9px;
+  border: 1px solid var(--cor-campo);
+  border-radius: 4px;
+  background: rgb(14 33 23 / 85%);
+  color: #F2F7EC;
+  font-size: 12px;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.campo-posicionado[data-tipo="RUBRICA"] { --cor-campo: var(--accent); }
+.campo-posicionado[data-tipo="SELFIE"] { --cor-campo: #78c7e8; }
+.campo-posicionado > span:first-child {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.campo-posicionado:focus-within, .campo-posicionado:hover { z-index: 10; }
+.campo-posicionado .alca-redimensionar {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+}
+.alca-redimensionar::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--background);
+  border-radius: 2px;
+  background: var(--cor-campo);
+  content: "";
+}
+.controles-campo {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 100%;
+  display: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+  box-shadow: 2px 2px 0 var(--secondary);
+}
+.campo-posicionado:focus-within .controles-campo, .campo-posicionado:hover .controles-campo { display: flex; }
+.controles-campo button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--foreground);
+  font: 700 17px/1 Inter, sans-serif;
+}
+.controles-campo button:hover { background: var(--primary); color: var(--background); }
 .campo-posicionado:active { cursor: grabbing; }
-.campo-posicionado[data-tipo="RUBRICA"] { border-color: var(--accent); }
-.campo-posicionado[data-tipo="SELFIE"] { border-color: #78c7e8; }
-.campo-posicionado span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.campo-posicionado button { position: absolute; right: 0; top: 0; width: 17px; height: 17px; padding: 0; border: 0; background: var(--secondary); color: white; font-weight: 800; }
 #resultado-convites h2, #finalizacao h2 { font-size: 21px; }
 #finalizacao .botao-carteira { margin-top: 20px; }
 #baixar-final { margin-left: 20px; }
@@ -61,18 +128,11 @@ button { cursor: pointer; }
 }
 
 /* Posicionamento de campos: identidade aFIRMA. */
-.instrucao-campos { max-width: 760px; margin: 0 0 24px; color: var(--muted-foreground); line-height: 1.65; }
-.resumo-campos { margin: 24px 0 0; padding: 14px 16px; border-left: 4px solid var(--primary); background: var(--background); color: var(--foreground); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-#etapa-posicionamento { background: var(--card); }
-#etapa-posicionamento .campos { margin-bottom: 20px; }
+.resumo-campos { margin: 24px 0 0; padding: 14px 16px; border: 1px solid var(--border); box-shadow: 3px 3px 0 var(--secondary); background: var(--card); color: var(--foreground); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 #estado-pdf { color: var(--primary); font-weight: 700; }
 .visualizador { box-shadow: 6px 6px 0 var(--secondary); }
 .visualizador[aria-busy="true"] { opacity: .55; }
 .camada-campos { cursor: crosshair; }
-.campo-posicionado { box-sizing: border-box; border-style: dashed; padding: 6px 28px 6px 8px; background: rgba(14,33,23,.84); }
-.campo-posicionado.campo-ativo { border-style: solid; box-shadow: 3px 3px 0 var(--accent); }
-.campo-posicionado button { width: 26px; height: 26px; font-size: 20px; cursor: pointer; }
-.campo-posicionado .alca-redimensionar { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-right: 4px solid var(--primary); border-bottom: 4px solid var(--primary); cursor: nwse-resize; }
 button:disabled { opacity: .45; cursor: wait; }
 button:focus-visible, select:focus-visible, .campo-posicionado:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 .modulos-wizard { border: 2px solid var(--border); background: var(--background); box-shadow: 4px 4px 0 var(--secondary); backdrop-filter: none; }
@@ -111,16 +171,20 @@ button:focus-visible, select:focus-visible, .campo-posicionado:focus-visible { o
 .escolhas-signatario label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
 .escolhas-signatario input { flex: none; width: 20px; height: 20px; accent-color: var(--primary); }
 .escolhas-signatario label:has(input:disabled) { opacity: .55; }
-.lista-documentos { display: grid; gap: 12px; margin: 20px 0; }
-.documento-wizard { display: flex; gap: 8px; }
+.lista-documentos { display: grid; gap: 12px; }
+.lista-documentos:not(:empty) { margin-bottom: 20px; }
+.cabecalho-campos { flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.cabecalho-campos a { color: var(--foreground); letter-spacing: normal; text-underline-offset: 3px; }
+.cabecalho-campos a:hover { color: var(--primary); }
+.documento-wizard { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); }
+.documento-wizard strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.documento-wizard button:hover { border-color: var(--primary); color: var(--primary); }
 .documento-wizard button { padding: 14px; border: 2px solid var(--border); background: var(--background); color: var(--foreground); font: inherit; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
-.documento-wizard button:first-child { flex: 1; text-align: left; min-width: 0; }
-.documento-wizard button[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); }
 .codigo-convite { border: 2px solid var(--border); padding: 16px; margin: 20px 0; }
 .codigo-convite label { display: block; margin-bottom: 10px; }
 .codigo-convite input { display: block; max-width: 220px; margin: 12px 0; padding: 12px; border: 2px solid var(--border); color: var(--foreground); background: var(--background); font: inherit; }
 .codigo-convite button { padding: 10px; margin: 0 10px 10px 0; border: 2px solid var(--border); background: var(--background); color: var(--foreground); font-weight: 800; }
-@media (max-width: 760px) { .escolhas-signatario { grid-template-columns: 1fr; } .documento-wizard { flex-wrap: wrap; } }
+@media (max-width: 760px) { .escolhas-signatario { grid-template-columns: 1fr; } .documento-wizard { flex-wrap: wrap; } .documento-wizard strong { flex-basis: 100%; } }
 body[data-tema="caderno"] { --background: #F2F7EC; --card: #fff; --foreground: #0E2117; --muted-foreground: #2E5A3F; --primary: #365C22; --secondary: #DFE9D5; }
 body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 #documento-convite { margin-bottom: 20px; }
@@ -134,8 +198,6 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .lista-documentos button { cursor: pointer; }
 .lista-documentos button:disabled { cursor: default; opacity: .6; }
 .documento-wizard button[hidden] { display: none; }
-.adicionar-outro-pdf:disabled { cursor: default; }
-#documento-em-edicao { font-weight: 700; }
 
 /* As sugestões de qualificação acompanham o cartão, com as cores da FIRMA. */
 .qualificacao-firma { position: relative; }
@@ -147,11 +209,11 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .lista-qualificacao-firma .opcao-adicionar-funcao:hover,
 .lista-qualificacao-firma .opcao-adicionar-funcao[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -3px; }
 
-#adicionar-funcao-assinante { width: min(440px, calc(100% - 32px)); padding: 24px; border: 2px solid var(--primary); background: var(--background); color: var(--foreground); box-shadow: var(--electric-shadow); }
-#adicionar-funcao-assinante::backdrop { background: rgba(0, 0, 0, .6); }
-#adicionar-funcao-assinante h2 { margin: 0 0 16px; }
-#adicionar-funcao-assinante .rodape-formulario { padding: 16px 0 0; gap: 12px; }
-#adicionar-funcao-assinante .botao-secundario { background: var(--background); color: var(--foreground); border-color: var(--border); box-shadow: none; }
+:is(#adicionar-funcao-assinante, .janela-preparacao) { width: min(440px, calc(100% - 32px)); padding: 24px; border: 2px solid var(--primary); background: var(--background); color: var(--foreground); box-shadow: var(--electric-shadow); }
+:is(#adicionar-funcao-assinante, .janela-preparacao)::backdrop { background: rgba(0, 0, 0, .6); }
+:is(#adicionar-funcao-assinante, .janela-preparacao) h2 { margin: 0 0 16px; }
+:is(#adicionar-funcao-assinante, .janela-preparacao) .rodape-formulario { padding: 16px 0 0; gap: 12px; }
+:is(#adicionar-funcao-assinante, .janela-preparacao) .botao-secundario { background: var(--background); color: var(--foreground); border-color: var(--border); box-shadow: none; }
 
 .observadores-assinatura { margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--border); }
 .observadores-assinatura h2 { margin: 0; }
@@ -164,14 +226,10 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .seta-qualificacao-firma { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 20px; line-height: 1; pointer-events: none; }
 .entrada-qualificacao-firma input:hover, .entrada-qualificacao-firma input[aria-expanded="true"] { border-color: var(--primary); }
 
-.campo-posicionado { overflow: visible; }
-.campo-posicionado > span:first-child { pointer-events: none; }
-.controles-campo { display: none; position: absolute; left: 0; bottom: 100%; z-index: 5; flex-direction: column; width: min(260px, 65vw); gap: 4px; padding-bottom: 4px; }
-.campo-posicionado:focus-within .controles-campo, .campo-posicionado:hover .controles-campo { display: flex; }
-.campo-posicionado .controles-campo button { position: static; width: auto; height: auto; padding: 5px 8px; font-size: 11px; white-space: normal; }
-.campo-posicionado:focus-within, .campo-posicionado:hover { z-index: 10; }
 
 .preparacao-assinaturas { padding-block: 64px 120px; }
+.preparacao-assinaturas > .area-trabalho { scroll-margin-top: 24px; }
+.preparacao-assinaturas > .area-trabalho .cabecalho-area > h2 { color: var(--primary); }
 .navegacao-preparacao {
   position: fixed;
   z-index: 20;
@@ -188,11 +246,19 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
   position: static;
   width: 100%;
   transform: none;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
+.navegacao-preparacao .modulo-wizard {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 2px;
+  text-align: center;
+}
+.navegacao-preparacao .modulo-texto strong { font-size: clamp(12px, 1.35vw, 17px); }
 .navegacao-preparacao .modulo-wizard.ativo {
   transform: none;
   border-color: transparent;
@@ -204,8 +270,9 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
 .navegacao-preparacao .botao-navegacao-wizard { justify-content: center; white-space: nowrap; }
 .navegacao-preparacao .botao-navegacao-wizard:disabled { cursor: default; }
 #voltar-wizard:disabled { opacity: 1; cursor: not-allowed; }
-@media (max-width: 1040px) {
-  .navegacao-preparacao .modulo-wizard { flex-direction: column; justify-content: center; padding-inline: 2px; gap: 4px; }
+@media (max-width: 1180px) {
+  .navegacao-preparacao .modulos-wizard { gap: 8px; }
+  .navegacao-preparacao .modulo-wizard { gap: 4px; }
   .navegacao-preparacao .modulo-texto strong { font-size: 10px; letter-spacing: 0; }
   .navegacao-preparacao .modulo-texto small { display: none; }
 }
@@ -214,7 +281,34 @@ body[data-tema="caderno"] .etapa { border-bottom-style: dashed; }
   .navegacao-preparacao .botao-navegacao-wizard { padding-inline: clamp(4px, 2vw, 15px); font-size: 11px; }
 }
 @media (max-width: 480px) {
-  .navegacao-preparacao .modulos-wizard { grid-template-columns: minmax(0, 1fr); padding: 2px; }
-  .navegacao-preparacao .modulo-wizard { min-height: 38px; flex-direction: row; }
-  .preparacao-assinaturas { padding-bottom: 180px; }
+  .navegacao-preparacao { bottom: 8px; grid-template-columns: 1fr 1fr; }
+  .navegacao-preparacao .modulos-wizard {
+    grid-area: 1 / 1 / auto / 3;
+    padding: 2px;
+    background: var(--background);
+    border-color: var(--border);
+  }
+  .navegacao-preparacao .modulo-wizard { min-height: 48px; }
+}
+
+.seletor-posicionamento { color-scheme: dark; cursor: pointer; }
+.seletor-posicionamento:hover { border-color: var(--primary); }
+#step-3-campos .campos { margin-top: 16px; }
+.camada-campos:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+@supports (appearance: base-select) {
+  .seletor-posicionamento, .seletor-posicionamento::picker(select) { appearance: base-select; }
+  .seletor-posicionamento::picker-icon { color: var(--primary); }
+  .seletor-posicionamento::picker(select) {
+    max-height: 240px;
+    margin-top: 4px;
+    padding: 6px;
+    border: 2px solid var(--primary);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+  .seletor-posicionamento option { padding: 12px 14px; font-size: 14px; font-weight: 600; }
+  .seletor-posicionamento option + option { border-top: 1px solid var(--border); }
+  .seletor-posicionamento option:is(:hover, :focus-visible, :checked) { background: var(--primary); color: var(--background); }
 }

@@ -199,8 +199,8 @@ public class ControleEditorDocumentos {
     @RequestParam String nome,
     @RequestParam String campos,
     @RequestParam String participantes,
-    @RequestParam String tipoDocumento,
-    @RequestParam String declaracaoFormalidades,
+    @RequestParam(required = false) String tipoDocumento,
+    @RequestParam(required = false) String declaracaoFormalidades,
     @RequestParam UUID idRequisicao,
     HttpServletRequest requisicao
   ) throws Exception {

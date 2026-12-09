@@ -197,9 +197,6 @@ formulario.addEventListener("submit", async (ocorrencia) => {
   try {
     const dados = new FormData(formulario);
     dados.append("idRequisicao", identificadorPedidoDireto);
-    const formalidades = await politicaAssinatura.formalidades();
-    dados.append("tipoDocumento", formalidades.tipoDocumento);
-    dados.append("declaracaoFormalidades", formalidades.declaracaoFormalidades);
     dados.append("declaracaoPoderes", await politicaAssinatura.poderes());
     adicionarPersonalizacao(dados);
     const chave = document.getElementById("chave-api").value.trim();

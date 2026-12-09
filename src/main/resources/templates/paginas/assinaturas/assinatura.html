@@ -98,27 +98,6 @@
           method="post"
           th:action="@{/api/pdfs/assinar}"
         >
-          <section class="etapa">
-            <h2>FINALIDADE DO DOCUMENTO</h2>
-            <p>
-              Este fluxo atende documentos particulares sem forma especial. Não
-              use para documentos de saúde, procurações, atos públicos ou atos
-              notariais.
-            </p>
-            <div class="campo">
-              <label for="tipo-documento">TIPO DO DOCUMENTO</label
-              ><select data-tipo-documento="" id="tipo-documento"></select>
-            </div>
-            <label class="escolha-pagina"
-              ><input id="formalidades-documento" type="checkbox" /><span
-                data-declaracao-formalidades=""
-              ></span
-            ></label>
-            <details>
-              <summary>Tratamento e preservação dos dados</summary>
-              <p data-aviso-privacidade=""></p>
-            </details>
-          </section>
           <div class="etapa">
             <div class="etapa-titulo">
               <span class="numero">01</span>
