@@ -76,7 +76,6 @@
 }
 .lista-toolbar .trator-marca span{color:inherit}
 .lista-toolbar .trator-firma .trator-aba[aria-current=page],
-.lista-toolbar .toolbar-grupo>.acao.primaria,
 .lista-toolbar .toolbar-grupo>button[aria-expanded=true]{border:0;background:transparent;color:var(--foreground);box-shadow:none}
 .lista-toolbar .trator-firma .trator-aba[aria-current=page]{min-height:56px;padding-bottom:16px;color:var(--background);text-shadow:none}
 .lista-toolbar .trator-firma .trator-aba[aria-current=page]::after{
@@ -160,4 +159,24 @@ body.pagina-chatwoot #chatwoot{position:static;flex:1;min-height:0;width:100%;he
   border-top: 0;
   border-radius: 0 0 12px 12px;
   box-shadow: none;
+}
+
+/* Mantém o tamanho dos comandos do Trator e aplica a ação principal compartilhada. */
+.lista-toolbar .toolbar-grupo > .acao.primaria {
+  align-self: center;
+  min-height: 36px;
+  margin-inline: 0 10px;
+  padding: 8px 12px;
+  text-shadow: none;
+  border: var(--borda-acao-principal);
+  border-radius: 0;
+  background: var(--primary);
+  color: var(--background);
+  box-shadow: var(--sombra-acao-principal);
+}
+.lista-toolbar .toolbar-grupo > .acao.primaria::before { content: none; }
+.lista-toolbar .toolbar-grupo > .acao.primaria:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--sombra-acao-principal-hover);
+  filter: none;
 }

@@ -1,3 +1,4 @@
+@import url("/css/acoes-firma.css");
 @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* TalkAtive: organização de atendimento com a identidade Roça Neon da FIRMA. */
@@ -55,7 +56,7 @@ body.firma-shell {
 .firma-dialog input {width:100%;padding:11px}
 .firma-dialog-heading {display:flex;justify-content:space-between;align-items:center}
 .firma-dialog-heading button {border:0;background:transparent;color:var(--muted-foreground);font-size:24px}
-.firma-dialog .firma-submit {width:100%;background:var(--primary);border:2px solid var(--primary);padding:11px;color:var(--background);font-weight:800;box-shadow:4px 4px 0 var(--accent);margin:8px 0 20px}
+.firma-dialog .firma-submit { width:100%; padding:11px; font-weight:800; margin:8px 0 20px; background: var(--primary); color: var(--background); border: var(--borda-acao-principal); border-radius: 0; box-shadow: var(--sombra-acao-principal); }
 .firma-dialog a {display:block;font-size:12px;color:var(--primary)}
 .firma-dialog #firma-login-erro {color:#ffb590}
 .firma-dialog #firma-sair {margin-top:18px;border:1px solid var(--border);background:var(--background);padding:8px 12px;color:var(--muted-foreground)}
@@ -92,3 +93,8 @@ body.firma-shell {
 .firma-chat-menu-popover:popover-open{color:var(--foreground,#F2F7EC);background:var(--card,#173225)}
 .firma-chat-menu-popover a:link,.firma-chat-menu-popover a:visited{color:var(--foreground,#F2F7EC);background:transparent}
 .firma-chat-menu-popover a:hover,.firma-chat-menu-popover a:focus-visible,.firma-chat-menu-popover a:active,.firma-chat-menu-popover a[aria-current="page"]{color:var(--background,#0E2117);background:var(--primary,#C9FF3D);outline-color:var(--foreground,#F2F7EC)}
+
+.firma-dialog .firma-submit:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--sombra-acao-principal-hover);
+}

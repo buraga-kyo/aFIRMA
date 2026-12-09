@@ -12,7 +12,7 @@
 #autenticacao-convite > p, #autenticacao-convite details { color: var(--muted-foreground); font-size: 14px; }
 #autenticacao-convite .campo { margin: 24px 0 16px; max-width: 360px; }
 #codigo-acesso { font-size: 24px; letter-spacing: .3em; }
-.pagina-convite .acao-principal-convite, #enviar-assinatura { background: var(--primary); color: var(--background); border: 2px solid var(--primary); padding: 15px 20px; font-weight: 800; }
+.pagina-convite .acao-principal-convite, #enviar-assinatura { padding: 15px 20px; font-weight: 800; background: var(--primary); color: var(--background); border: var(--borda-acao-principal); border-radius: 0; box-shadow: var(--sombra-acao-principal); }
 #autenticacao-convite details { padding-top: 20px; border-top: 1px solid var(--border); }
 #autenticacao-convite summary { cursor: pointer; color: var(--foreground); }
 #autenticacao-convite details p { margin-top: 12px; }
@@ -51,3 +51,9 @@
 .pagina-convite #baixar-final { margin: 0; }
 .documento-assinado footer { padding-bottom: 32px; }
 @media (max-width: 760px) { .pagina-convite #resultado { padding: 24px 20px; } }
+
+.pagina-convite .acao-principal-convite:hover:not(:disabled),
+#enviar-assinatura:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--sombra-acao-principal-hover);
+}
