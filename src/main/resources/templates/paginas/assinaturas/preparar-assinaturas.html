@@ -61,7 +61,6 @@ Permitir certificado vencido
 </section>
 <div class="erro" data-firma-mensagem="" hidden="" id="erro-preparacao" role="alert"></div>
 <section aria-label="Passo 1: Signatários" class="area-trabalho" hidden="" id="step-1-signatarios">
-<div class="cabecalho-area"><span>QUEM VAI ASSINAR</span></div>
 <div class="etapa">
 <datalist id="qualificacoes-signatario">
 <option value="Testemunha"></option>
@@ -96,72 +95,16 @@ Permitir certificado vencido
 </section>
 <section aria-label="Passo 2: Documentos" class="area-trabalho" hidden="" id="step-2-documentos">
 <div class="cabecalho-area">
-<span>DOCUMENTO E ASSINATURAS</span><span>CADA ASSINATURA NO SEU LUGAR</span>
+<h2>Qual documento vai ser assinado</h2>
 </div>
-<div class="etapa campos">
-<p class="campo campo-largo">
-            Os documentos usam a página padrão da empresa.
-            <a href="/assineai/pagina-assinatura" rel="noopener" target="_blank">Personalizar no AssineAI ↗</a>
-</p>
-<div class="campo-largo">
-<h2>DOCUMENTOS DA ASSINATURA</h2>
-<p>Escolha o PDF abaixo. Para incluir mais de um documento, use “Adicionar outro PDF”.</p>
-<div class="lista-documentos" hidden="" id="lista-documentos"></div><p class="campo-largo" id="documento-em-edicao" role="status">Documento 1 · escolha o PDF abaixo.</p>
+<div class="etapa">
+<div class="lista-documentos" id="lista-documentos"></div>
+<input accept="application/pdf,.pdf" id="arquivo-pdf" hidden type="file"/>
+<button class="botao-primario botao" id="escolher-documento" type="button">Escolher documento</button>
+<p><a href="/assineai/pagina-assinatura" rel="noopener" target="_blank">Personalizar página com dados da assinatura ↗</a></p>
 </div>
-<div class="campo campo-largo">
-<label for="arquivo-pdf">DOCUMENTO PDF</label><input accept="application/pdf,.pdf" id="arquivo-pdf" required="" type="file"/>
-</div><div class="campo campo-largo">
-<label for="nome-documento">NOME DO DOCUMENTO *</label><input id="nome-documento" maxlength="255" placeholder="Ex: Contrato social"/>
-</div>
-<div class="campo-largo">
-<button class="botao-carteira" id="abrir-pdf" type="button">
-              ABRIR PDF PARA POSICIONAR CAMPOS
-            </button>
-</div><button class="botao-carteira adicionar-outro-pdf" id="adicionar-documento" type="button">+ ADICIONAR OUTRO PDF</button>
-</div>
-<div class="cabecalho-area" hidden="" id="header-posicionamento">
-<span>POSICIONAR CAMPOS</span><span>CLIQUE NA PÁGINA; ARRASTE PARA AJUSTAR</span>
-</div>
-<div class="etapa" hidden="" id="etapa-posicionamento">
-<p class="instrucao-campos">
-            Selecione quem vai assinar e o tipo de campo. Clique no PDF para
-            posicionar; arraste a caixa para mover e o canto para ajustar o
-            tamanho. Selecione um campo para girar a assinatura ou rubrica em
-            passos de 90° e duplicar o campo em todas as páginas deste documento.
-          </p>
-<div class="campos">
-<div class="campo">
-<label for="signatario-atual">SIGNATÁRIO</label><select id="signatario-atual"></select>
-</div>
-<div class="campo">
-<label for="tipo-campo">CAMPO</label><select id="tipo-campo">
-<option value="ASSINATURA">Assinatura</option>
-<option value="RUBRICA">Rubrica</option>
-<option value="SELFIE">Selfie</option>
-</select>
-</div>
-</div>
-<button class="botao-carteira" id="adicionar-campo" type="button">
-            + ADICIONAR CAMPO NO CENTRO
-          </button>
-<p aria-live="polite" class="resumo-campos" id="resumo-campos" role="status"></p>
-<div class="paginacao">
-<button id="pagina-anterior" type="button">← ANTERIOR</button><span id="numero-pagina">Abra o PDF para começar.</span><button id="pagina-seguinte" type="button">PRÓXIMA →</button>
-</div>
-<p aria-live="polite" data-firma-mensagem="" hidden="" id="estado-pdf" role="status"></p>
-<div class="visualizador" hidden="" id="visualizador">
-<img alt="Prévia da página do PDF" id="imagem-pagina"/>
-<div class="camada-campos" id="camada-campos"></div>
-</div>
-<p class="nota-seguranca">
-            Use também as setas do teclado para mover um campo em foco; Shift +
-            seta move mais rápido. Remova pelo botão ×.
-          </p>
-</div>
-</section>
-<section aria-label="Passo 3: Finalizar" class="area-trabalho" hidden="" id="step-3-finalizar">
 <section class="etapa">
-<h2>FINALIDADE DO DOCUMENTO</h2>
+<h2>Revisão do documento</h2>
 <p>
             Este fluxo atende documentos particulares sem forma especial. Não
             use para documentos de saúde, procurações, atos públicos ou atos
@@ -176,8 +119,43 @@ Permitir certificado vencido
 <p data-aviso-privacidade=""></p>
 </details>
 </section>
+</section>
+<section aria-label="Passo 3: Campos" class="area-trabalho" hidden id="step-3-campos">
+<div class="etapa">
+<div class="campo">
+<label for="pdf-posicionamento">DOCUMENTO</label>
+<select class="seletor-posicionamento" id="pdf-posicionamento"></select>
+</div>
+<div class="campos">
+<div class="campo">
+<label for="signatario-atual">SIGNATÁRIO</label><select class="seletor-posicionamento" id="signatario-atual"></select>
+</div>
+<div class="campo">
+<label for="tipo-campo">CAMPO</label><select class="seletor-posicionamento" id="tipo-campo">
+<option value="ASSINATURA">Assinatura</option>
+<option value="RUBRICA">Rubrica</option>
+<option value="SELFIE">Selfie</option>
+</select>
+</div>
+</div>
+<p aria-live="polite" class="resumo-campos" id="resumo-campos" role="status"></p>
+<div class="paginacao">
+<button id="pagina-anterior" type="button">← ANTERIOR</button><span id="numero-pagina">Página</span><button id="pagina-seguinte" type="button">PRÓXIMA →</button>
+</div>
+<p aria-live="polite" data-firma-mensagem="" hidden="" id="estado-pdf" role="status"></p>
+<div class="visualizador" hidden="" id="visualizador">
+<img alt="Prévia da página do PDF" id="imagem-pagina"/>
+<div class="camada-campos" id="camada-campos" tabindex="0" role="group" aria-label="Página do PDF. Pressione Enter para posicionar um campo."></div>
+</div>
+<p class="nota-seguranca">
+            Use também as setas do teclado para mover um campo em foco; Shift +
+            seta move mais rápido. Remova pelo botão ×.
+          </p>
+</div>
+</section>
+<section aria-label="Passo 4: Finalizar" class="area-trabalho" hidden="" id="step-4-finalizar">
 <div class="cabecalho-area">
-<span>FINALIZAR</span><span>PREPARE OS CONVITES</span>
+<span>FINALIZAR</span>
 </div>
 <div class="etapa campos">
 <div class="campo campo-largo">
@@ -278,20 +256,37 @@ Permitir certificado vencido
 </div>
 </form>
 </dialog>
+<dialog class="janela-preparacao" id="renomear-documento" aria-labelledby="titulo-renomear-documento">
+<form method="dialog">
+<h2 id="titulo-renomear-documento">Renomear documento</h2>
+<div class="campo">
+<label for="novo-nome-documento">NOME DO DOCUMENTO</label>
+<input id="novo-nome-documento" maxlength="255" pattern=".*\S.*" required autofocus/>
+</div>
+<div class="rodape-formulario">
+<button class="botao-primario botao" type="submit" value="salvar">SALVAR</button>
+<button class="botao-secundario botao" type="submit" value="cancelar" formnovalidate>CANCELAR</button>
+</div>
+</form>
+</dialog>
 <div class="navegacao-preparacao" hidden="">
 <button class="botao-secundario botao botao-navegacao-wizard" id="voltar-wizard" type="button" disabled>← VOLTAR</button>
 <nav aria-label="Etapas da preparação de assinaturas" class="modulos-wizard">
 <div class="modulo-wizard ativo" id="btn-step-1" aria-current="step">
 <span class="modulo-icone">1</span>
-<span class="modulo-texto"><strong>SIGNATÁRIOS</strong><small>QUEM VAI ASSINAR?</small></span>
+<span class="modulo-texto"><strong>SIGNATÁRIOS</strong></span>
 </div>
 <div class="modulo-wizard inativo" id="btn-step-2">
 <span class="modulo-icone">2</span>
-<span class="modulo-texto"><strong>DOCUMENTOS</strong><small>ENVIO E CAMPOS</small></span>
+<span class="modulo-texto"><strong>DOCUMENTOS</strong></span>
 </div>
 <div class="modulo-wizard inativo" id="btn-step-3">
 <span class="modulo-icone">3</span>
-<span class="modulo-texto"><strong>FINALIZAR</strong><small>NOMEIE O ENVELOPE</small></span>
+<span class="modulo-texto"><strong>CAMPOS</strong></span>
+</div>
+<div class="modulo-wizard inativo" id="btn-step-4">
+<span class="modulo-icone">4</span>
+<span class="modulo-texto"><strong>FINALIZAR</strong></span>
 </div>
 </nav>
 <button class="botao-primario botao botao-navegacao-wizard" id="avancar-wizard" type="button">AVANÇAR →</button>
