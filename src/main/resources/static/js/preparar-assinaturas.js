@@ -584,7 +584,6 @@ function atualizarSignatarios() {
     entradaNome.placeholder = "Nome do signatário";
     entradaNome.addEventListener("input", () => {
       signatario.nome = entradaNome.value;
-    entradaEmail.required = true;
       atualizarSeletor();
       desenharCampos();
     });
@@ -595,6 +594,7 @@ function atualizarSignatarios() {
     email.innerHTML = "<label>E-MAIL *</label>";
     const entradaEmail = document.createElement("input");
     entradaEmail.type = "email";
+    entradaEmail.required = true;
     entradaEmail.maxLength = 254;
     entradaEmail.value = signatario.email;
     entradaEmail.placeholder = "pessoa@empresa.com";
@@ -1130,7 +1130,6 @@ document
             [
               JSON.stringify({
                 nomeEmpresa: empresa.value.trim(),
-      atualizarNavegacaoWizard();
                 empresaParticipante,
                 nomeAssinatura,
                 ...formalidades,
@@ -1183,6 +1182,7 @@ document
       identificadorEnvelope = criado.identificador;
       convitesGerados = criado.convites;
       criacaoConcluida = true;
+      atualizarNavegacaoWizard();
       history.replaceState(null, "", `?envelope=${identificadorEnvelope}`);
       mostrarConvites(criado.convites);
       await atualizarEstado();
