@@ -1,0 +1,173 @@
+x-chatwoot: &chatwoot
+  image: ${CHATWOOT_IMAGEM:-chatwoot/chatwoot:v4.10.0}
+  environment:
+    RAILS_ENV: production
+    NODE_ENV: production
+    INSTALLATION_ENV: docker
+    SECRET_KEY_BASE: ${CHATWOOT_CHAVE_LOCAL:-chatwoot-desenvolvimento-local-chatwoot-desenvolvimento-local}
+    FRONTEND_URL: http://localhost:${CHATWOOT_PORTA:-3100}
+    POSTGRES_HOST: chatwoot-postgres
+    POSTGRES_DATABASE: chatwoot
+    POSTGRES_USERNAME: chatwoot
+    POSTGRES_PASSWORD: chatwoot-local
+    REDIS_URL: redis://redis:6379/1
+    ACTIVE_STORAGE_SERVICE: local
+    ENABLE_ACCOUNT_SIGNUP: "false"
+  volumes:
+    - chatwoot_arquivos:/app/storage
+
+services:
+  java:
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET / HTTP/1.0\\r\\n\\r\\n' >&3; read -r resposta <&3; [[ $$resposta == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+    environment:
+      APP_BPMN_URL_PUBLICA: ${APP_BPMN_URL_PUBLICA:-http://localhost:${BPMN_PORTA:-3201}/}
+      APP_MAILY_URL_PUBLICA: ${APP_MAILY_URL_PUBLICA:-http://localhost:${MAILY_PORTA:-3202}/playground}
+      APP_MAILY_URL_INTERNA: http://maily:3000
+      APP_DOCUSEAL_URL: ${APP_DOCUSEAL_URL:-http://docuseal:3000/api}
+      APP_DOCUSEAL_HTTP_DOCKER: "true"
+      APP_DOCUSEAL_API_KEY: ${APP_DOCUSEAL_API_KEY:-}
+      APP_CHATWOOT_WEBHOOK_SECRET: ${APP_CHATWOOT_WEBHOOK_SECRET:-}
+      APP_CHATWOOT_CANAL_ID: ${APP_CHATWOOT_CANAL_ID:-}
+      APP_CHATWOOT_INBOX_NUMERO: ${APP_CHATWOOT_INBOX_NUMERO:-0}
+      APP_ASSINATURAS_SMS_URL: ${APP_ASSINATURAS_SMS_URL:-http://sms:3000/api/3rdparty/v1/messages}
+
+  bpmn:
+    build:
+      context: .
+      dockerfile: docker/bpmn/Dockerfile
+    ports:
+      - "127.0.0.1:${BPMN_PORTA:-3201}:80"
+
+  maily:
+    build:
+      context: .
+      dockerfile: docker/maily/Dockerfile
+      args:
+        MAILY_URL_PUBLICA: ${MAILY_URL_PUBLICA:-http://localhost:${MAILY_PORTA:-3202}}
+        MAILY_SUPABASE_URL: ${MAILY_SUPABASE_URL:-}
+        MAILY_SUPABASE_CHAVE_PUBLICA: ${MAILY_SUPABASE_CHAVE_PUBLICA:-}
+    ports:
+      - "127.0.0.1:${MAILY_PORTA:-3202}:3000"
+
+  proxy:
+    volumes:
+      - ./docker/gateway-nginx.conf:/etc/nginx/afirma-integracoes/bpmn.conf:ro
+
+  docuseal:
+    image: ${DOCUSEAL_IMAGEM:-docuseal/docuseal:3.4.0}
+    ports:
+      - "127.0.0.1:${DOCUSEAL_PORTA:-3000}:3000"
+    volumes:
+      - docuseal_dados:/data
+
+  chatwoot-postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: chatwoot
+      POSTGRES_USER: chatwoot
+      POSTGRES_PASSWORD: chatwoot-local
+    volumes:
+      - chatwoot_banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "chatwoot", "-d", "chatwoot"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  chatwoot-preparar:
+    <<: *chatwoot
+    depends_on:
+      chatwoot-postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
+
+  chatwoot:
+    <<: *chatwoot
+    depends_on:
+      chatwoot-preparar:
+        condition: service_completed_successfully
+    entrypoint: ["docker/entrypoints/rails.sh"]
+    command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:${CHATWOOT_PORTA:-3100}:3000"
+
+  chatwoot-worker:
+    <<: *chatwoot
+    depends_on:
+      chatwoot-preparar:
+        condition: service_completed_successfully
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+
+  sms-banco:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: sms
+      MARIADB_USER: sms
+      MARIADB_PASSWORD: sms-local
+    volumes:
+      - sms_dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  sms:
+    image: ${SMS_IMAGEM:-capcom6/sms-gateway@sha256:cf0dbd92bff346c62f1c52dcce42fc1b817a5f480604b2757e55378bd1ec7e3c}
+    depends_on:
+      sms-banco:
+        condition: service_healthy
+    environment:
+      DATABASE__HOST: sms-banco
+      DATABASE__USER: sms
+      DATABASE__PASSWORD: sms-local
+      DATABASE__DATABASE: sms
+      HTTP__LISTEN: 0.0.0.0:3000
+      HTTP__OPENAPI__ENABLED: "true"
+      GATEWAY__MODE: private
+      GATEWAY__PRIVATE_TOKEN: ${SMS_TOKEN_LOCAL:-sms-gateway-desenvolvimento-local}
+    ports:
+      - "${SMS_HOST_LOCAL:-127.0.0.1}:${SMS_PORTA:-3001}:3000"
+
+  mathesar-postgres:
+    extends:
+      file: compose.mathesar.yaml
+      service: postgres
+
+  mathesar-importar:
+    image: postgres:18
+    depends_on:
+      java:
+        condition: service_healthy
+      mathesar-postgres:
+        condition: service_healthy
+    environment:
+      MATHESAR_POSTGRES_SENHA: ${MATHESAR_POSTGRES_SENHA:-mathesar-local}
+    entrypoint: ["bash", "/importar-catalogo.sh"]
+    volumes:
+      - ./docker/importar-catalogo.sh:/importar-catalogo.sh:ro
+
+  mathesar:
+    extends:
+      file: compose.mathesar.yaml
+      service: mathesar
+    depends_on: !override
+      mathesar-importar:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_HOST: mathesar-postgres
+
+volumes:
+  docuseal_dados:
+  chatwoot_arquivos:
+  chatwoot_banco:
+  sms_dados:
+  banco:
+  segredos:

@@ -21,6 +21,9 @@ public class IntegracaoDocuseal {
     .followRedirects(HttpClient.Redirect.NEVER)
     .build();
 
+  @Value("${APP_DOCUSEAL_HTTP_DOCKER:false}")
+  private boolean httpDocker;
+
   public IntegracaoDocuseal(
     @Value("${APP_DOCUSEAL_URL:}") String endereco,
     @Value("${APP_DOCUSEAL_API_KEY:}") String chave,
@@ -50,11 +53,12 @@ public class IntegracaoDocuseal {
       !(
         "https".equals(base.getScheme()) ||
         ("http".equals(base.getScheme()) &&
-          Set.of("localhost", "127.0.0.1", "[::1]").contains(base.getHost()))
+          (Set.of("localhost", "127.0.0.1", "[::1]").contains(base.getHost()) ||
+            (httpDocker && "docuseal".equals(base.getHost()) && base.getPort() == 3000)))
       )
     ) throw erro(
       HttpStatus.SERVICE_UNAVAILABLE,
-      "Use HTTPS no endereço do DocuSeal, ou HTTP em localhost."
+      "Use HTTPS no endereço do DocuSeal ou o endereço HTTP local configurado."
     );
     var documento = Map.of(
       "name",
