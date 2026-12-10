@@ -2,15 +2,19 @@
 
 ## Visão do produto
 
-A aFIRMA reúne ferramentas de ERP e CRM sob uma interface e regras de negócio comuns. Atende nutricionistas, advogados, médicos, pequenas empresas e artistas independentes. Antes de construir um componente, avalie projetos open source existentes pela maturidade, licença, manutenção e capacidade de integração.
+aFIRMA é um acrônimo recursivo para **a firma máxima**.
 
-O [Trator](TRATOR.md) é a interface comum para trabalhar com registros. O [DESIGN.md](DESIGN.md) é a referência visual.
+A FIRMA é o gateway dos projetos open source de ERP e CRM. Quem opera um processo deve conseguir iniciá-lo, acompanhar suas etapas e concluí-lo na FIRMA. A regra de negócio define o objetivo, a condição para avançar em cada etapa e o que encerra o processo. Cada sistema integrado executa a parte em que se especializa.
 
-Projetos open source adotados como serviços externos são integrados por APIs ou webhooks. A aFIRMA concentra as regras de negócio e a operação dos fluxos.
+Cada projeto integrado deve rodar via Docker e ter um endereço próprio, com um link na FIRMA para acesso direto à sua interface quando necessário. A FIRMA se comunica com os sistemas por APIs ou webhooks. A [receita do ambiente Docker](README.md#instalação-local) reúne os serviços locais em um comando.
+
+O [Trator](TRATOR.md) é a interface da tabela GLOBAL. Nele, a pessoa consulta e altera registros relacionados, inicia ações e acompanha o resultado no mesmo fluxo. O [DESIGN.md](DESIGN.md) é a referência visual.
+
+A FIRMA atende nutricionistas, advogados, médicos, pequenas empresas e artistas independentes. Antes de construir um componente, avalie projetos open source existentes pela maturidade, licença, manutenção e capacidade de integração.
 
 ## Acesso pelo navegador com passkey
 
-**ENTRAR** na página inicial abre o login por passkey. Após autenticar, o usuário acessa o Trator com as permissões da sua conta. Com sessão ativa, pode seguir direto ao Trator. O piloto exige Bitwarden instalado e uma passkey da aFIRMA cadastrada nele. O servidor verifica a credencial WebAuthn e a verificação do usuário. O fornecedor da credencial é um requisito do piloto e da homologação.
+**ENTRAR** na página inicial abre o login por passkey. Após autenticar, o usuário acessa o Trator com as permissões da sua conta. Com sessão ativa, pode seguir direto ao Trator. O piloto exige Bitwarden instalado e uma passkey da FIRMA cadastrada nele. O servidor verifica a credencial WebAuthn e a verificação do usuário. O fornecedor da credencial é um requisito do piloto e da homologação.
 
 A sessão do navegador expira 24 horas após a autenticação, mesmo com atividade. Ao sair, o servidor encerra a sessão. A passkey fica cadastrada até revogação. A tela de login oferece somente passkey. O primeiro cadastro pode começar na tela de entrada e usa um convite de uso único, enviado ao e-mail de uma conta ativa, com validade de 15 minutos. O link volta à tela de entrada e solicita o cadastro ao autenticador. A recuperação de acesso usa o fluxo assistido.
 
@@ -77,7 +81,7 @@ Se um signatário obrigatório recusar, encerre o envelope como **Recusado** e i
 
 ## Trator Regras de Negócio
 
-O Trator lista processos de negócio e abre seus diagramas BPMN para edição. **+ Assinatura** é a primeira regra cadastrada. O editor compõe fluxos com telas e ações previamente cadastradas na aFIRMA. O rascunho inicial de **+ Assinatura** é registrado ao abrir a lista de regras. Ao selecionar uma etapa no editor, a descrição aparece abaixo do diagrama.
+O Trator lista processos de negócio e abre seus diagramas BPMN para edição. **+ Assinatura** é a primeira regra cadastrada. O editor compõe fluxos com telas e ações previamente cadastradas na FIRMA. O rascunho inicial de **+ Assinatura** é registrado ao abrir a lista de regras. Ao selecionar uma etapa no editor, a descrição aparece abaixo do diagrama.
 
 O Trator de Assinatura continua sendo o local para criar, consultar e acompanhar envelopes, inclusive os criados antes da existência do Trator Regras de Negócio. O Trator Regras de Negócio é o local para construir, revisar e publicar os diagramas. A publicação de uma regra mantém os envelopes no Trator de Assinatura.
 
@@ -89,7 +93,7 @@ Quando uma etapa se repetir por signatário ou por tentativa, mantenha uma únic
 - Na primeira fase, o diagrama publicado é a referência para acompanhar o wizard atual. As telas e os serviços atuais continuam executando o fluxo.
 - Ao criar um envelope, vincule-o à versão publicada naquele momento. Uma nova publicação vale para os envelopes criados depois. O acompanhamento dos envelopes anteriores mantém a versão de origem.
 - O acompanhamento destaca apenas etapas confirmadas pelos eventos existentes. Etapas sem evidência ficam marcadas como **sem registro**. A ausência de um evento fica registrada como lacuna do acompanhamento.
-- Vincule cada etapa do diagrama a uma tela, ação ou evento conhecido da aFIRMA. Antes de publicar, o editor indica vínculos inválidos. Etapas com vínculo válido e sem evento de histórico podem ser publicadas como **sem registro**.
+- Vincule cada etapa do diagrama a uma tela, ação ou evento conhecido da FIRMA. Antes de publicar, o editor indica vínculos inválidos. Etapas com vínculo válido e sem evento de histórico podem ser publicadas como **sem registro**.
 - Inicialmente, qualquer login do espaço de trabalho pode acessar, editar e publicar. A gestão futura de cargos e funcionários vai determinar as telas e ações disponíveis para cada login.
 - Na fase de execução, o motor BPMN coordena tarefas, condições e transições usando as telas e ações cadastradas. Novas instâncias começam na versão publicada. Instâncias em andamento mantêm a versão de origem.
 
@@ -99,14 +103,18 @@ Avaliar o [bpmn-js](https://github.com/bpmn-io/bpmn-js) para edição e visualiz
 
 ## Relacionamento com o cliente
 
-A aFIRMA usa a ponte Baileys para os envios de assinatura por WhatsApp. O pareamento é feito por QR e os envios usam a sessão definida na configuração do ambiente.
+A FIRMA usa a ponte Baileys para os envios de assinatura por WhatsApp. O pareamento é feito por QR e os envios usam a sessão definida na configuração do ambiente.
+
+## Catálogo de dados
+
+O Mathesar permite inspecionar as tabelas, colunas e chaves estrangeiras do PostgreSQL. No ambiente local, ele usa uma cópia separada da estrutura, sem os registros da aplicação. Veja a [receita local](README.md#mathesar-local).
 
 ## Tabela GLOBAL
 
-`GLOBAL` será a tabela principal da aFIRMA. Deve ser simples o suficiente para que o Trator trabalhe com itens de tipos distintos, como faixa, paciente, cliente e outros registros. O esquema, os campos comuns e a relação com os dados específicos de cada tipo ainda estão em aberto.
+Cada item de negócio dos sistemas integrados terá um registro próprio na tabela `GLOBAL` e poderá se relacionar com outros registros. Um cliente pode ter vários atendimentos, e cada atendimento pode se vincular aos documentos que gerou. A tabela também deve comportar tipos como paciente e faixa musical. O esquema físico, os campos comuns e os campos específicos de cada tipo ainda estão em aberto.
 
 ## Produção musical independente
 
-O primeiro resultado desse fluxo é permitir que um artista prepare e acompanhe o lançamento de uma faixa dentro da aFIRMA. A visão inclui distribuição, assinatura vinculada à música, documentação de direitos, acompanhamento de royalties e criação de NFTs. O sentido de assinatura musical, os documentos e o canal de distribuição ainda precisam ser definidos.
+O primeiro resultado desse fluxo é permitir que um artista prepare e acompanhe o lançamento de uma faixa dentro da FIRMA. A visão inclui distribuição, assinatura vinculada à música, documentação de direitos, acompanhamento de royalties e criação de NFTs. O sentido de assinatura musical, os documentos e o canal de distribuição ainda precisam ser definidos.
 
 Avaliar o [processador DDEX do Audius](https://docs.audius.co/distributors/self-serve/overview/) para ingestão e publicação no Audius e o [stardust-distro](https://github.com/daddykev/stardust-distro) para geração e entrega de pacotes DDEX. A assinatura digital vem primeiro.

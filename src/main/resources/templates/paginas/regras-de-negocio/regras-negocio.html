@@ -24,7 +24,7 @@
 <body class="sistema-trator">
   <main id="regras-negocio" class="lista-documentos" data-largura="total"
     th:replace="~{fragmentos/modelos/trator :: estrutura('regras-negocio', '', ~{::conteudoTrator})}"><th:block th:fragment="conteudoTrator">
-    <div id="regras-tabela"></div>
+    <div id="regras-tabela" th:data-modelador="${!#strings.isEmpty(bpmnUrl)}"></div>
     <template id="regras-comandos">
       <a class="acao" href="/afirma/trator">Assinaturas</a>
       <button id="regras-nova" class="acao primaria" type="button">+ Regra</button>

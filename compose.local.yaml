@@ -1,0 +1,6 @@
+name: afirma-compose-dev
+
+include:
+  - path:
+      - compose.dev.yaml
+      - compose.gateway.yaml

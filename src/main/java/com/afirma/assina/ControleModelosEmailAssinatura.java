@@ -14,13 +14,15 @@ public class ControleModelosEmailAssinatura {
   private final ModelosEmailAssinatura modelos;
   private final EnviadorCodigoConvite enviador;
   private final ServicoPlanoBuscaAssineAi busca;
+  private final IntegracaoMaily maily;
 
   public ControleModelosEmailAssinatura(IdentidadeAssineai identidade, ModelosEmailAssinatura modelos,
-      EnviadorCodigoConvite enviador, ServicoPlanoBuscaAssineAi busca) {
+      EnviadorCodigoConvite enviador, ServicoPlanoBuscaAssineAi busca, IntegracaoMaily maily) {
     this.identidade = identidade;
     this.modelos = modelos;
     this.enviador = enviador;
     this.busca = busca;
+    this.maily = maily;
   }
 
   @GetMapping({"", "/verificacao"})
@@ -88,7 +90,10 @@ public class ControleModelosEmailAssinatura {
     acesso(pedido);
     var etapa = MomentoEmailAssinatura.de(momento);
     var limpo = ModelosEmailAssinatura.limpar(modelo, etapa, false);
-    return resposta(Map.of("modelo", limpo, "mensagem", exemplo(limpo, etapa)));
+    var html = maily.renderizar(limpo.documento(), limpo.html());
+    var previa = ModelosEmailAssinatura.limpar(
+        new ModelosEmailAssinatura.Modelo(limpo.assunto(), html, limpo.documento()), etapa, false);
+    return resposta(Map.of("modelo", previa, "mensagem", exemplo(previa, etapa)));
   }
 
   @PostMapping("/{momento}/teste")
