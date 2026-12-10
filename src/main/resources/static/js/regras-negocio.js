@@ -114,6 +114,13 @@
       abrirRegra.textContent = 'Abrir BPMN';
       abrirRegra.addEventListener('click', () => abrir(item.id));
       destino.append(abrirRegra);
+      if (porId('regras-tabela').dataset.modelador === 'true') {
+        const abrirModelador = document.createElement('a');
+        abrirModelador.className = 'acao';
+        abrirModelador.textContent = 'Editar no bpmn-js';
+        abrirModelador.href = '/integracoes/bpmn/?regra=' + encodeURIComponent(item.id);
+        destino.append(abrirModelador);
+      }
     },
     toast: aviso
   });

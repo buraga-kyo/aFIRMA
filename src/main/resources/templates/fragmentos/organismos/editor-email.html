@@ -3,6 +3,7 @@
   <button id="email-modelo-carregar" class="acao" type="button" hidden>Carregar modelo</button>
   <div class="email-modelo-comandos">
     <button type="button" id="email-modelo-voltar">← Templates</button>
+    <a class="acao" th:if="${!#strings.isEmpty(mailyUrl)}" th:href="${mailyUrl}">Abrir Maily</a>
   </div>
   <div id="email-modelo-grade" hidden>
     <form id="email-modelo-form">

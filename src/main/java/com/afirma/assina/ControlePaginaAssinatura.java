@@ -1,11 +1,25 @@
 package com.afirma.assina;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 @Controller
 public class ControlePaginaAssinatura {
+  @Value("${APP_BPMN_URL_PUBLICA:}")
+  private String bpmnUrl = "";
+
+  @Value("${APP_MAILY_URL_PUBLICA:}")
+  private String mailyUrl = "";
+
+  @ModelAttribute
+  public void enderecosEditores(Model modelo) {
+    modelo.addAttribute("bpmnUrl", bpmnUrl);
+    modelo.addAttribute("mailyUrl", mailyUrl);
+  }
+
 
   @GetMapping({ "/", "/institucional" })
   public String inicio() {

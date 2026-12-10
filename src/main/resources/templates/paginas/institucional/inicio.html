@@ -36,7 +36,7 @@
       </div>
     </div>
   </footer>
-  <nav class="modulos" aria-label="Repositórios no GitHub">
+  <nav class="modulos" aria-label="Projetos da FIRMA">
     <a class="modulo modulo-talk" href="https://github.com/docusealco/docuseal">
       <span class="modulo-icone" aria-hidden="true">✳</span>
       <span class="modulo-texto"><strong>DocuSeal</strong><small>ASSINATURA DIGITAL</small></span>
@@ -57,7 +57,8 @@
       <span class="modulo-texto"><strong>Baileys</strong><small>WHATSAPP</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-talk" href="https://github.com/arikchakma/maily.to">
+    <a class="modulo modulo-talk" href="https://github.com/arikchakma/maily.to"
+       th:href="${#strings.isEmpty(mailyUrl) ? 'https://github.com/arikchakma/maily.to' : mailyUrl}">
       <span class="modulo-icone" aria-hidden="true">✉</span>
       <span class="modulo-texto"><strong>Maily</strong><small>EDITOR DE E-MAIL</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
@@ -65,6 +66,17 @@
     <a class="modulo modulo-adv" href="https://github.com/capcom6/android-sms-gateway">
       <span class="modulo-icone" aria-hidden="true">▤</span>
       <span class="modulo-texto"><strong>SMS</strong><small>ENVIO DE SMS</small></span>
+      <span class="modulo-seta" aria-hidden="true">↗</span>
+    </a>
+    <a class="modulo modulo-talk" href="https://github.com/mathesar-foundation/mathesar">
+      <span class="modulo-icone" aria-hidden="true">▦</span>
+      <span class="modulo-texto"><strong>Mathesar</strong><small>CATÁLOGO POSTGRESQL</small></span>
+      <span class="modulo-seta" aria-hidden="true">↗</span>
+    </a>
+    <a class="modulo modulo-adv" href="https://github.com/bpmn-io/bpmn-js"
+       th:href="${#strings.isEmpty(bpmnUrl) ? 'https://github.com/bpmn-io/bpmn-js' : bpmnUrl}">
+      <span class="modulo-icone" aria-hidden="true">◇</span>
+      <span class="modulo-texto"><strong>bpmn-js</strong><small>MODELAGEM DE PROCESSOS</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
     <a class="modulo modulo-assine" href="https://github.com/buraga-kyo/aFIRMA">
