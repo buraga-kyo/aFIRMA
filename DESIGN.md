@@ -1,6 +1,6 @@
 # Design da aFIRMA
 
-O Trator de assinaturas, em `/afirma/trator`, é a referência visual da aFIRMA e o modelo estrutural de todas as tabelas. As demais telas usam a mesma linguagem visual e organizam o conteúdo de acordo com a tarefa.
+O Trator GLOBAL, em `/afirma/trator`, usa a estrutura visual do Trator de assinaturas, referência para as tabelas da aFIRMA. As demais telas usam a mesma linguagem visual e organizam o conteúdo de acordo com a tarefa.
 
 O [Guia de estilo HTML](src/main/resources/static/guia-de-estilo.html), em `/guia-de-estilo.html`, reúne exemplos interativos.
 
@@ -19,13 +19,19 @@ As variáveis abaixo vêm de [assinatura.css](src/main/resources/static/css/assi
 | `--primary` | `#C9FF3D` | Ação principal, foco e aba ativa |
 | `--accent` | `#E8792B` | Sombra de destaque e recados de erro |
 
-**Cabeçalho.** Por padrão, exiba apenas a marca **aFIRMA.** no canto superior direito, com texto claro e ponto limão, como na página inicial. Use o próprio fundo da tela. Use `topo topo-marca` e mantenha títulos, descrições, navegação e botões na área de conteúdo. Acrescente itens ao cabeçalho somente a pedido explícito do usuário.
+**Cabeçalho.** A marca abre a página inicial em `/`. Por padrão, exiba apenas a marca **aFIRMA.** no canto superior direito, com texto claro e ponto limão, como na página inicial. Use o próprio fundo da tela. Use `topo topo-marca` e mantenha títulos, descrições, navegação e botões na área de conteúdo. Acrescente itens ao cabeçalho somente a pedido explícito do usuário.
 
 **Tipografia.** Use Inter para textos e controles. A marca **aFIRMA.** usa Archivo Black, peso 400 e espaçamento de `-.075em`. Na barra do Trator, as abas e os comandos usam texto compacto e de peso alto. Apoio e metadados usam o tom secundário.
 
 **Superfícies e controles.** Campos e painéis usam contornos verdes. Botões principais seguem o botão **ENTRAR** da porteira. Use fundo e borda limão, texto verde escuro, cantos retos e sombra laranja de 5 px na horizontal e na vertical. Ao passar o mouse, desloque o botão 2 px para cima e para a esquerda e amplie a sombra para 7 px. Os valores compartilhados ficam em `/css/acoes-firma.css`. No guia HTML, **Mostrar recado** é a demonstração desse botão principal.
 
 O CSS já define as sombras sólidas e deslocadas `--hard-shadow` e `--electric-shadow`. A segunda usa laranja, como nos recados. Preserve o foco visível ao navegar por teclado.
+
+**Espaçamento de botões.** Separe botões dos campos, textos e outros controles. Use `gap` em grupos de ações e deixe pelo menos 16 px entre campos e uma ação que fica abaixo deles. Confira o espaçamento em telas estreitas e largas.
+
+**Wizards.** Reaproveite a barra do wizard de assinatura com etapas numeradas, `aria-current="step"` e ações Voltar e Avançar nas extremidades. Revele cada etapa abaixo da anterior e role até a etapa ativa. Preserve os painéis já abertos ao avançar ou voltar.
+
+**Senhas.** Todo campo de senha começa oculto e inclui o botão de olho, inclusive quando a senha vem de um serviço externo. Use `.entrada-senha`, `.botao-olho` e `/js/visibilidade-senha.js`. Associe o botão ao campo com `aria-controls`, forneça um rótulo acessível e reflita o estado em `aria-pressed`. Confira se o botão alterna a visibilidade pelo teclado no [guia de estilo HTML](src/main/resources/static/guia-de-estilo.html).
 
 **Seletores.** Reaproveite o `select.seletor-posicionamento` do passo Campos do [wizard de assinatura](src/main/resources/templates/paginas/assinaturas/preparar-assinaturas.html) com os estilos de [envelopes.css](src/main/resources/static/css/envelopes.css). Associe o rótulo ao campo. Alinhe o texto ao início do campo e ao centro na vertical, com altura e tipografia iguais às dos campos vizinhos. Preserve o seletor nativo nos navegadores sem `base-select`.
 
@@ -35,7 +41,7 @@ Monte cada tabela com [`FirmaTrator.montar`](src/main/resources/static/js/trator
 
 | Área | Padrão do Trator |
 | --- | --- |
-| Barra de comandos | Navegação e ações ficam na mesma faixa, com abas curvas e sobrepostas. A sequência é **aFIRMA.**, **AssineAI**, **Zapiou** e **ADVai**. A marca abre o perfil da empresa. O Trator de assinaturas reúne ali **+ Assinatura**, **Exportar**, **Importar** e **Colunas**. |
+| Barra de comandos | Navegação e ações ficam na mesma faixa, com abas curvas e sobrepostas. A sequência é **aFIRMA.**, **AssineAI**, **Zapiou** e **ADVai**. A marca abre a página inicial. O perfil da empresa tem um link próprio. O Trator de assinaturas reúne ali **+ Assinatura**, **Exportar**, **Importar** e **Colunas**. |
 | Cabeçalhos e linhas | Filtros e ordenação pertencem ao cabeçalho. Seleção, ações por linha, largura e ordem das colunas seguem os controles compartilhados. |
 | Barra inferior | Reúne a paginação, a quantidade de registros e o controle de largura à direita. A referência usa a linguagem **ÁREA**, **TERRENO** e **Sementes**. |
 
