@@ -28,12 +28,12 @@ class ServicoEntregaAssinaturaTest {
         try {
             String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
             var json = new ObjectMapper();
-            new ServicoEntregaAssinatura(base + "/entrega", "teste", "", "", "", "", mock(EnviadorCodigoConvite.class), json, null).enviar("email", "ana@example.com", "codigo", "123456");
+            new ServicoEntregaAssinatura(base + "/entrega", "teste", "", "", "", "", mock(EnviadorCodigoConvite.class), json, null, mock(CofreCertificadoEmpresa.class)).enviar("email", "ana@example.com", "codigo", "123456");
             var dados = json.readTree(recebido.get());
             assertEquals("123456", dados.get("conteudo").asText());
             assertEquals("email", dados.get("canal").asText());
             assertEquals("Bearer teste", autorizacao.get());
-            assertThrows(IllegalStateException.class, () -> new ServicoEntregaAssinatura(base + "/falha", "", "", "", "", "", mock(EnviadorCodigoConvite.class), json, null).enviar("email", "ana@example.com", "codigo", "123456"));
+            assertThrows(IllegalStateException.class, () -> new ServicoEntregaAssinatura(base + "/falha", "", "", "", "", "", mock(EnviadorCodigoConvite.class), json, null, mock(CofreCertificadoEmpresa.class)).enviar("email", "ana@example.com", "codigo", "123456"));
         } finally { servidor.stop(0); }
     }
 
@@ -51,7 +51,7 @@ class ServicoEntregaAssinaturaTest {
         try {
             var json = new ObjectMapper();
             String url = "http://127.0.0.1:" + servidor.getAddress().getPort() + "/message";
-            var servico = new ServicoEntregaAssinatura("", "", "", url, "app", "teste", mock(EnviadorCodigoConvite.class), json, null);
+            var servico = new ServicoEntregaAssinatura("", "", "", url, "app", "teste", mock(EnviadorCodigoConvite.class), json, null, mock(CofreCertificadoEmpresa.class));
             assertTrue(servico.smsDisponivel());
             assertFalse(servico.disponivel());
             servico.enviar("sms", "(11) 99999-9999", "codigo", "123456");
@@ -89,9 +89,9 @@ class ServicoEntregaAssinaturaTest {
             String chavePonte = "chave-da-ponte-baileys-para-testes";
             var transporte = new ChatTransporte(json, null, null, url, chavePonte);
             var servico = new ServicoEntregaAssinatura("", "", sessao.toString(), "", "", "",
-                mock(EnviadorCodigoConvite.class), json, transporte);
+                mock(EnviadorCodigoConvite.class), json, transporte, mock(CofreCertificadoEmpresa.class));
             var semSessao = new ServicoEntregaAssinatura(url, "", "", "", "", "",
-                mock(EnviadorCodigoConvite.class), json, transporte);
+                mock(EnviadorCodigoConvite.class), json, transporte, mock(CofreCertificadoEmpresa.class));
             assertFalse(semSessao.whatsappDisponivel());
             assertThrows(IllegalStateException.class, () -> semSessao.enviar("whatsapp", "+5511999999999", "codigo", "123456"));
             assertTrue(servico.whatsappDisponivel());

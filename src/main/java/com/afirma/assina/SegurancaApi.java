@@ -78,6 +78,7 @@ public class SegurancaApi {
             "/empresa",
             "/passkey/cadastro",
             "/entrar",
+            "/instalacao",
             "/api/passkey/sessao",
             "/firma",
             "/firma-chat/trator",
@@ -97,6 +98,8 @@ public class SegurancaApi {
           .requestMatchers(HttpMethod.POST, "/api/passkey/cadastro/opcoes", "/api/passkey/cadastro",
               "/api/passkey/login/opcoes", "/api/passkey/login", "/api/passkey/sair",
               "/api/passkey/cadastro/convite").permitAll()
+          .requestMatchers(HttpMethod.POST, "/api/instalacao", "/api/instalacao/estado", "/api/instalacao/reiniciar",
+                  "/api/instalacao/passkey", "/api/instalacao/passkey/opcoes", "/api/instalacao/chatwoot", "/api/instalacao/chatwoot/reiniciar", "/api/instalacao/whatsapp", "/api/instalacao/sms").permitAll()
           .requestMatchers("/api/convites/**")
           .permitAll()
           .requestMatchers(HttpMethod.GET, "/api/assinaturas/politica")

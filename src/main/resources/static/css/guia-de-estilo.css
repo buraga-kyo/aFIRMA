@@ -53,20 +53,15 @@
 .guia h3.guia-titulo-acoes { margin: 24px 0 12px; }
 .guia-acoes { margin: 0 0 16px; }
 .guia-acoes .botao-navegacao-wizard { gap: 14px; }
-.guia-passos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  list-style: none;
+.guia-senha { margin-top: 16px; }
+
+.guia .guia-wizard {
+  position: static;
+  width: 100%;
+  transform: none;
 }
-.guia-passos li {
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 800;
-}
-.guia-passos [aria-current] { border-color: var(--primary); color: var(--primary); }
+
+.guia [hidden] { display: none; }
 
 @media (max-width: 760px) {
   .guia-grade { grid-template-columns: 1fr; }

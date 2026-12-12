@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trator | aFIRMA</title>
+  <link rel="icon" href="/css/favicon-afirma.png">
+  <link rel="stylesheet" href="/css/assinatura.css">
+  <link rel="stylesheet" href="/css/tabela-core.css">
+  <link rel="stylesheet" href="/css/documentos-assinatura.css">
+  <link rel="stylesheet" href="/css/trator-firma.css">
+  <script src="/js/tabela-core.js" defer></script>
+  <script src="/js/trator-firma.js" defer></script>
+  <script src="/js/trator-global.js" defer></script>
+  <script src="/js/sair-passkey.js" defer></script>
+</head>
+<body class="sistema-trator">
+  <header class="topo topo-marca">
+    <a class="marca" href="/" aria-label="aFIRMA, página inicial">aFIRMA<span class="marca-ponto">.</span></a>
+  </header>
+  <main th:replace="~{fragmentos/modelos/trator :: estrutura('pagina-global', '', ~{::conteudoTrator})}">
+    <th:block th:fragment="conteudoTrator">
+      <div id="tabela-global"></div>
+      <template id="registros-global">
+        <span th:each="registro : ${registros}"
+              th:attr="data-id=${registro.id},data-nome=${registro.nome},data-sobrenome=${registro.sobrenome},
+                       data-email=${registro.email},data-usuario=${registro.usuario}"></span>
+      </template>
+      <template id="comandos-global">
+        <nav class="trator-firma" aria-label="Módulos do Trator">
+          <a class="trator-aba" href="/afirma/trator" aria-current="page">GLOBAL</a>
+        </nav>
+      </template>
+      <template id="rodape-global">
+        <h1 class="titulo-trator">TRATOR <em>GLOBAL.</em></h1>
+        <button id="sair-passkey" class="botao-carteira" type="button">Sair</button>
+        <button id="alternar-largura" type="button" class="acao">▤ TELA INTEIRA</button>
+      </template>
+      <p id="situacao-saida" role="status" hidden></p>
+    </th:block>
+  </main>
+</body>
+</html>

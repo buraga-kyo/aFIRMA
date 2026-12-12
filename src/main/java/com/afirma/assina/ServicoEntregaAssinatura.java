@@ -20,6 +20,7 @@ public class ServicoEntregaAssinatura {
     private final ObjectMapper json;
     private final String enderecoSms;
     private final String autorizacaoSms;
+    private final CofreCertificadoEmpresa cofre;
     private final HttpClient clienteHttp = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
     public ServicoEntregaAssinatura(@Value("${APP_ASSINATURAS_ENTREGA_URL:}") String endereco,
             @Value("${APP_ASSINATURAS_ENTREGA_SEGREDO:}") String segredo,
@@ -27,7 +28,8 @@ public class ServicoEntregaAssinatura {
             @Value("${APP_ASSINATURAS_SMS_URL:}") String enderecoSms,
             @Value("${APP_ASSINATURAS_SMS_USUARIO:}") String usuarioSms,
             @Value("${APP_ASSINATURAS_SMS_SENHA:}") String senhaSms,
-            EnviadorCodigoConvite email, ObjectMapper json, ChatTransporte transporte) {
+            EnviadorCodigoConvite email, ObjectMapper json, ChatTransporte transporte, CofreCertificadoEmpresa cofre) {
+        this.cofre = cofre;
         this.endereco = endereco;
         this.segredo = segredo;
         this.transporte = transporte;
@@ -40,7 +42,7 @@ public class ServicoEntregaAssinatura {
     }
     public boolean disponivel() { return !endereco.isBlank() || email.configurado(); }
     public boolean whatsappDisponivel() { return sessaoWhatsapp != null && transporte.configurado(); }
-    public boolean smsDisponivel() { return !enderecoSms.isBlank() && !autorizacaoSms.isBlank(); }
+    public boolean smsDisponivel() { return !enderecoSms.isBlank() && (!autorizacaoSms.isBlank() || cofre.temCredencialSms()); }
 
     public void enviar(String canal, String destino, String tipo, String conteudo) {
         if ("sms".equals(canal)) {
@@ -84,7 +86,8 @@ public class ServicoEntregaAssinatura {
         boolean codigo = "codigo".equals(tipo);
         String texto = codigo ? "Código de assinatura aFIRMA: " + conteudo
             : "Convite para assinatura aFIRMA: " + conteudo;
-        postar(enderecoSms, Map.of("Authorization", autorizacaoSms), Map.of(
+        String autorizacao = cofre.autorizacaoSms().orElse(autorizacaoSms);
+        postar(enderecoSms, Map.of("Authorization", autorizacao), Map.of(
             "phoneNumbers", List.of(telefone), "textMessage", Map.of("text", texto),
             "ttl", codigo ? DesafioAssinatura.VALIDADE_SEGUNDOS : 3600));
     }

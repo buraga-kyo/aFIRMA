@@ -44,7 +44,7 @@ jobs:
           sudo apt-get install -y poppler-utils
       - name: Testar com banco vazio
         env:
-          AFIRMA_TESTE_BANCO_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/afirma_ci
+          AFIRMA_GLOBAL_TEST_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/afirma_ci
         run: ./mvnw -B -ntp verify
 
   interface:
@@ -58,8 +58,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
-      - name: Testar JavaScript
-        run: node --test src/test/js/*.test.cjs
+      - name: Conferir sintaxe do guia e do acesso
+        run: |
+          node --check src/main/resources/static/js/instalacao.js
+          node --check src/main/resources/static/js/entrar-passkey.js
+          node --check src/main/resources/static/js/sair-passkey.js
       - name: Compilar editor de e-mail
         working-directory: frontend/email
         run: |

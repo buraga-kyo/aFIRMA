@@ -18,22 +18,53 @@ x-chatwoot: &chatwoot
 
 services:
   java:
+    depends_on:
+      chatwoot-reiniciar:
+        condition: service_started
     healthcheck:
       test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET / HTTP/1.0\\r\\n\\r\\n' >&3; read -r resposta <&3; [[ $$resposta == *' 200 '* ]]"]
       interval: 5s
       timeout: 5s
       retries: 36
     environment:
+      APP_CHAT_BRIDGE_URL: http://baileys:8091
+      APP_CHAT_BRIDGE_KEY: ${APP_CHAT_BRIDGE_KEY:-afirma-baileys-chave-exclusiva-ambiente-local}
+      APP_INSTALACAO_WHATSAPP_SESSAO: ${APP_INSTALACAO_WHATSAPP_SESSAO:-cfd484d8-04ca-4cfe-90af-93f7feada47c}
       APP_BPMN_URL_PUBLICA: ${APP_BPMN_URL_PUBLICA:-http://localhost:${BPMN_PORTA:-3201}/}
       APP_MAILY_URL_PUBLICA: ${APP_MAILY_URL_PUBLICA:-http://localhost:${MAILY_PORTA:-3202}/playground}
       APP_MAILY_URL_INTERNA: http://maily:3000
+      APP_INSTALACAO_DOCUSEAL: http://docuseal:3000
+      APP_INSTALACAO_DOCUSEAL_PUBLICO: ${APP_INSTALACAO_DOCUSEAL_PUBLICO:-http://localhost:${DOCUSEAL_PORTA:-3000}}
+      APP_INSTALACAO_CHATWOOT_REINICIO: http://chatwoot-reiniciar:3010/reiniciar
+      APP_INSTALACAO_CHATWOOT: http://chatwoot:3000
+      APP_INSTALACAO_CHATWOOT_PUBLICO: http://localhost:${CHATWOOT_PORTA:-3100}
+      APP_INSTALACAO_MATHESAR: http://mathesar:8000
+      APP_INSTALACAO_MATHESAR_PUBLICO: http://localhost:${MATHESAR_PORTA:-8000}
       APP_DOCUSEAL_URL: ${APP_DOCUSEAL_URL:-http://docuseal:3000/api}
       APP_DOCUSEAL_HTTP_DOCKER: "true"
       APP_DOCUSEAL_API_KEY: ${APP_DOCUSEAL_API_KEY:-}
       APP_CHATWOOT_WEBHOOK_SECRET: ${APP_CHATWOOT_WEBHOOK_SECRET:-}
       APP_CHATWOOT_CANAL_ID: ${APP_CHATWOOT_CANAL_ID:-}
       APP_CHATWOOT_INBOX_NUMERO: ${APP_CHATWOOT_INBOX_NUMERO:-0}
+      APP_SMS_URL_PUBLICA: ${APP_SMS_URL_PUBLICA:-http://localhost:${SMS_PORTA:-3001}/health}
+      APP_INSTALACAO_SMS_ANDROID: ${APP_INSTALACAO_SMS_ANDROID:-}
+      APP_INSTALACAO_SMS_TOKEN: ${SMS_TOKEN_LOCAL:-sms-gateway-desenvolvimento-local}
+      APP_ASSINATURAS_SMS_USUARIO: ${APP_ASSINATURAS_SMS_USUARIO:-}
+      APP_ASSINATURAS_SMS_SENHA: ${APP_ASSINATURAS_SMS_SENHA:-}
       APP_ASSINATURAS_SMS_URL: ${APP_ASSINATURAS_SMS_URL:-http://sms:3000/api/3rdparty/v1/messages}
+    volumes:
+      - chatwoot_reinicio_chave:/reinicio-chatwoot:ro
+
+  baileys:
+    build:
+      context: ./chat-baileys
+    environment:
+      APP_CHAT_BRIDGE_HOST: 0.0.0.0
+      APP_CHAT_BRIDGE_KEY: ${APP_CHAT_BRIDGE_KEY:-afirma-baileys-chave-exclusiva-ambiente-local}
+      APP_CHAT_AUTH_DIR: /dados
+      APP_CHAT_SOMENTE_PAREAMENTO: "true"
+    volumes:
+      - baileys_dados:/dados
 
   bpmn:
     build:
@@ -55,7 +86,8 @@ services:
 
   proxy:
     volumes:
-      - ./docker/gateway-nginx.conf:/etc/nginx/afirma-integracoes/bpmn.conf:ro
+      - ./docker/gateway-nginx.conf:/etc/nginx/afirma-integracoes/gateway.conf:ro
+      - ./docker/instalacao-nginx.sh:/docker-entrypoint.d/40-afirma-instalacao.sh:ro
 
   docuseal:
     image: ${DOCUSEAL_IMAGEM:-docuseal/docuseal:3.4.0}
@@ -85,7 +117,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
+    command:
+      - /bin/sh
+      - -ec
+      - >-
+        bundle exec rails db:chatwoot_prepare &&
+        bundle exec rails runner 'if !User.exists? && !Account.exists?;
+        Redis::Alfred.set(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING, true); end'
 
   chatwoot:
     <<: *chatwoot
@@ -96,6 +134,17 @@ services:
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
     ports:
       - "127.0.0.1:${CHATWOOT_PORTA:-3100}:3000"
+
+  chatwoot-reiniciar:
+    <<: *chatwoot
+    depends_on:
+      chatwoot-preparar:
+        condition: service_completed_successfully
+    command: ["bundle", "exec", "puma", "-C", "/dev/null", "-b", "tcp://0.0.0.0:3010", "-t", "1:1", "/reiniciar.ru"]
+    volumes:
+      - chatwoot_arquivos:/app/storage
+      - chatwoot_reinicio_chave:/reinicio-chatwoot
+      - ./docker/chatwoot/reiniciar.ru:/reiniciar.ru:ro
 
   chatwoot-worker:
     <<: *chatwoot
@@ -141,32 +190,45 @@ services:
       file: compose.mathesar.yaml
       service: postgres
 
-  mathesar-importar:
-    image: postgres:18
+  mathesar-integrar:
+    image: mathesar/mathesar:0.12.0
     depends_on:
       java:
         condition: service_healthy
       mathesar-postgres:
         condition: service_healthy
     environment:
-      MATHESAR_POSTGRES_SENHA: ${MATHESAR_POSTGRES_SENHA:-mathesar-local}
-    entrypoint: ["bash", "/importar-catalogo.sh"]
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      POSTGRES_HOST: mathesar-postgres
+      POSTGRES_DB: mathesar_django
+      POSTGRES_USER: mathesar
+      POSTGRES_PASSWORD: ${MATHESAR_POSTGRES_SENHA:-mathesar-local}
+      AFIRMA_POSTGRES_SENHA: afirma-dev-postgres
+    command: ["python", "/code/conexao_firma.py"]
     volumes:
-      - ./docker/importar-catalogo.sh:/importar-catalogo.sh:ro
+      - segredos:/code/.secrets
+      - ./docker/mathesar/conexao_firma.py:/code/conexao_firma.py:ro
 
   mathesar:
     extends:
       file: compose.mathesar.yaml
       service: mathesar
     depends_on: !override
-      mathesar-importar:
+      mathesar-integrar:
         condition: service_completed_successfully
     environment:
+      DJANGO_SETTINGS_MODULE: config.settings.configuracao_firma
       POSTGRES_HOST: mathesar-postgres
+      ALLOWED_HOSTS: localhost,127.0.0.1,mathesar
+    volumes:
+      - ./docker/mathesar/conexao_firma.py:/code/conexao_firma.py:ro
+      - ./docker/mathesar/configuracao_firma.py:/code/config/settings/configuracao_firma.py:ro
 
 volumes:
+  baileys_dados:
   docuseal_dados:
   chatwoot_arquivos:
+  chatwoot_reinicio_chave:
   chatwoot_banco:
   sms_dados:
   banco:

@@ -20,18 +20,25 @@ class ControleLoginPasskey {
     private final LoginPasskey login;
     private final SessaoPasskey sessoes;
     private final ConfiguracaoPasskey.OrigemPasskey origem;
+    private final AcessoInstalacaoLocal acessoLocal;
+    private final ServicoInstalacao instalacao;
 
-    ControleLoginPasskey(LoginPasskey login, SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origem) {
+    ControleLoginPasskey(LoginPasskey login, SessaoPasskey sessoes, ConfiguracaoPasskey.OrigemPasskey origem,
+            AcessoInstalacaoLocal acessoLocal, ServicoInstalacao instalacao) {
         this.login = login;
         this.sessoes = sessoes;
         this.origem = origem;
+        this.acessoLocal = acessoLocal;
+        this.instalacao = instalacao;
     }
 
     @GetMapping("/entrar")
     String pagina(HttpServletRequest pedido, HttpServletResponse resposta) {
         resposta.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-        return pedido.getParameter("cadastro") == null && sessoes.buscar(pedido) != null
-            ? "redirect:/afirma/trator" : "paginas/acesso/entrar-passkey";
+        if (pedido.getParameter("cadastro") != null) return "paginas/acesso/entrar-passkey";
+        if (sessoes.buscar(pedido) != null) return "redirect:/afirma/trator";
+        if (acessoLocal.permitido(pedido) && instalacao.abrirNoPrimeiroAcesso()) return "redirect:/instalacao";
+        return "paginas/acesso/entrar-passkey";
     }
 
     @ResponseBody
