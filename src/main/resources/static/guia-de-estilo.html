@@ -9,11 +9,12 @@
   <link rel="stylesheet" href="/css/mensagens-firma.css">
   <link rel="stylesheet" href="/css/guia-de-estilo.css">
   <script src="/js/mensagens-firma.js" defer></script>
+  <script src="/js/visibilidade-senha.js" defer></script>
   <script src="/js/guia-de-estilo.js" defer></script>
 </head>
 <body class="guia">
   <header class="topo topo-marca">
-    <span class="marca">aFIRMA<span class="marca-ponto">.</span></span>
+    <a class="marca" href="/" aria-label="aFIRMA, página inicial">aFIRMA<span class="marca-ponto">.</span></a>
   </header>
 
   <main>
@@ -81,12 +82,27 @@
               </select>
             </div>
           </div>
+          <div class="campo guia-senha">
+            <label for="exemplo-senha">Senha de exemplo</label>
+            <div class="entrada-senha">
+              <input id="exemplo-senha" type="password" autocomplete="new-password" value="somente-exemplo">
+              <button type="button" class="botao-olho" data-visibilidade-senha
+                    aria-controls="exemplo-senha" aria-label="Mostrar senha" aria-pressed="false" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+                <path class="olho-risco" d="M3 21 21 3"></path>
+              </svg>
+            </button>
+            </div>
+          </div>
+          <p class="guia-nota">Todo campo de senha começa oculto e inclui o botão de olho para revelar e ocultar o valor. Isso vale também para senhas de serviços externos, como a do SMS Gateway.</p>
           <h3 class="guia-titulo-acoes">Botão principal e botão secundário</h3>
           <div class="guia-acoes" role="group" aria-label="Exemplos de botões">
             <button class="botao-navegacao-wizard" type="submit">Mostrar recado <span aria-hidden="true">↗</span></button>
             <button class="botao-carteira" type="reset">Restaurar</button>
           </div>
-          <p class="guia-nota"><strong>Mostrar recado</strong> demonstra o botão principal, com fundo limão, cantos retos e sombra laranja. <strong>Restaurar</strong> demonstra o botão secundário, com contorno verde. Use o principal para a ação que conclui ou avança o fluxo.</p>
+          <p class="guia-nota"><strong>Mostrar recado</strong> demonstra o botão principal, com fundo limão, cantos retos e sombra laranja. <strong>Restaurar</strong> demonstra o botão secundário, com contorno verde. Use o principal para a ação que conclui ou avança o fluxo. Deixe pelo menos 16 px entre os campos e os botões abaixo deles.</p>
         </form>
       </div>
     </section>
@@ -96,13 +112,7 @@
       <div class="etapa guia-grade">
         <div>
           <h3>Wizard de assinatura</h3>
-          <ol class="guia-passos" aria-label="Etapas da assinatura">
-            <li>Signatários</li>
-            <li>Documentos</li>
-            <li aria-current="step">Campos</li>
-            <li>Finalizar</li>
-          </ol>
-          <p>Identifique a etapa atual e mantenha Voltar e Avançar junto da navegação.</p>
+          <p>Avançar revela a próxima etapa abaixo e rola até ela. As etapas abertas continuam visíveis. Voltar rola até a etapa anterior.</p>
           <a href="/preparar-assinaturas">Abrir o wizard ↗</a>
         </div>
         <div>
@@ -110,6 +120,46 @@
           <p>Monte tabelas com <code>FirmaTrator.montar</code>. Mantenha filtros no cabeçalho e paginação, contagem e largura na barra inferior.</p>
           <p>Exiba carregamento na área afetada. Use <code>FirmaMensagens.mostrar</code> para recados e descreva erros em texto.</p>
           <a href="/afirma/trator">Abrir o Trator ↗</a>
+        </div>
+      </div>
+      <div class="etapa" id="exemplo-wizard">
+        <section aria-labelledby="exemplo-etapa-1">
+          <h3 id="exemplo-etapa-1" tabindex="-1">Signatários</h3>
+          <p>Adicione as pessoas que vão assinar.</p>
+        </section>
+        <section aria-labelledby="exemplo-etapa-2" hidden>
+          <h3 id="exemplo-etapa-2" tabindex="-1">Documentos</h3>
+          <p>Selecione os documentos para assinatura.</p>
+        </section>
+        <section aria-labelledby="exemplo-etapa-3" hidden>
+          <h3 id="exemplo-etapa-3" tabindex="-1">Campos</h3>
+          <p>Posicione os campos de assinatura nos documentos.</p>
+        </section>
+        <section aria-labelledby="exemplo-etapa-4" hidden>
+          <h3 id="exemplo-etapa-4" tabindex="-1">Finalizar</h3>
+          <p>Revise a preparação e envie os convites.</p>
+        </section>
+        <div class="navegacao-preparacao guia-wizard">
+          <button class="botao-secundario botao-navegacao-wizard" id="exemplo-voltar" type="button" disabled>← VOLTAR</button>
+          <nav class="modulos-wizard" aria-label="Etapas do exemplo de assinatura">
+            <div class="modulo-wizard ativo" aria-current="step">
+              <span class="modulo-icone" aria-hidden="true">1</span>
+              <span class="modulo-texto"><strong>SIGNATÁRIOS</strong></span>
+            </div>
+            <div class="modulo-wizard inativo">
+              <span class="modulo-icone" aria-hidden="true">2</span>
+              <span class="modulo-texto"><strong>DOCUMENTOS</strong></span>
+            </div>
+            <div class="modulo-wizard inativo">
+              <span class="modulo-icone" aria-hidden="true">3</span>
+              <span class="modulo-texto"><strong>CAMPOS</strong></span>
+            </div>
+            <div class="modulo-wizard inativo">
+              <span class="modulo-icone" aria-hidden="true">4</span>
+              <span class="modulo-texto"><strong>FINALIZAR</strong></span>
+            </div>
+          </nav>
+          <button class="botao-navegacao-wizard" id="exemplo-avancar" type="button">AVANÇAR →</button>
         </div>
       </div>
     </section>

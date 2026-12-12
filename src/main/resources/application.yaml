@@ -1,4 +1,11 @@
 spring:
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/estrutura-global.sql
+      separator: "@@"
   ai:
     openai:
       api-key: ${APP_IA_TOKEN_PRINCIPAL:}
@@ -31,7 +38,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
   data:
     redis:
       connect-timeout: 1s

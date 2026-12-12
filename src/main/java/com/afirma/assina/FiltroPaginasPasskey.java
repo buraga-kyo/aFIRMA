@@ -14,7 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 24)
 class FiltroPaginasPasskey extends OncePerRequestFilter {
-    private static final Set<String> PAGINAS = Set.of("/afirma/trator", "/afirma/regras-de-negocio", "/assineai/trator",
+    private static final Set<String> PAGINAS = Set.of("/afirma/regras-de-negocio", "/assineai/trator",
             "/assineai/modelos-email", "/assineai/pagina-assinatura", "/assineai/inventor",
             "/assineai/inventor/configuracao", "/assinatura", "/assinatura/documentos", "/preparar-assinaturas",
             "/empresa", "/firma", "/firma-chat/trator", "/chat", "/chat/canais", "/chat/gestao", "/advai",

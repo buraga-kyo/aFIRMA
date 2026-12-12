@@ -24,6 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 class LoginPasskey {
     static final String COOKIE_DESAFIO = "afirma_desafio_passkey";
     private final JdbcTemplate banco;
+    private final AcessoGlobal acesso;
     private final Webauthn4JRelyingPartyOperations operacoes;
     private final SessaoPasskey sessoes;
     private final TransactionTemplate transacao;
@@ -31,8 +32,9 @@ class LoginPasskey {
     private final JsonMapper json = JsonMapper.builder().addModule(new WebauthnJacksonModule()).build();
 
     LoginPasskey(JdbcTemplate banco, Webauthn4JRelyingPartyOperations operacoes,
-            SessaoPasskey sessoes, TransactionTemplate transacao, ConfiguracaoPasskey.OrigemPasskey origem) {
+            SessaoPasskey sessoes, TransactionTemplate transacao, ConfiguracaoPasskey.OrigemPasskey origem, AcessoGlobal acesso) {
         this.banco = banco;
+        this.acesso = acesso;
         this.operacoes = operacoes;
         this.sessoes = sessoes;
         this.transacao = transacao;
@@ -41,23 +43,34 @@ class LoginPasskey {
 
     Opcao iniciar(HttpServletRequest pedido) {
         String anterior = SessaoPasskey.lerCookie(pedido, COOKIE_DESAFIO);
-        banco.update("DELETE FROM passkey_desafio_login WHERE expira_em<=now() OR resumo=?",
-                anterior == null ? "" : SegredosAssinatura.resumo(anterior));
         var padrao = operacoes.createCredentialRequestOptions(new ImmutablePublicKeyCredentialRequestOptionsRequest(null));
         var opcoes = opcoes(padrao.getChallenge());
         String segredo = SegredosAssinatura.novoSegredo();
         banco.update("""
-            INSERT INTO passkey_desafio_login(resumo, desafio, expira_em) VALUES (?, ?, now()+interval '5 minutes')
-            """, SegredosAssinatura.resumo(segredo), opcoes.getChallenge().toBase64UrlString());
+            UPDATE "GLOBAL" SET "GlobalDesafiosLogin" =
+                COALESCE((SELECT jsonb_object_agg(chave, valor) FROM jsonb_each("GlobalDesafiosLogin") AS item(chave, valor)
+                          WHERE (valor->>'expira_em')::timestamptz > now() AND chave<>?), '{}'::jsonb)
+                || jsonb_build_object(CAST(? AS text),
+                    jsonb_build_object('desafio', CAST(? AS text), 'expira_em', now()+interval '5 minutes'))
+            WHERE "GlobalId"=(SELECT min("GlobalId") FROM "GLOBAL")
+            """, anterior == null ? "" : SegredosAssinatura.resumo(anterior),
+                SegredosAssinatura.resumo(segredo), opcoes.getChallenge().toBase64UrlString());
         return new Opcao(json.writeValueAsString(opcoes), sessoes.cookie(COOKIE_DESAFIO, segredo, Duration.ofMinutes(5)).toString());
     }
 
     String autenticar(HttpServletRequest pedido, String corpo) {
         String segredo = SessaoPasskey.lerCookie(pedido, COOKIE_DESAFIO);
         if (segredo == null) throw recusado();
+        String resumo = SegredosAssinatura.resumo(segredo);
         List<String> desafios = banco.queryForList("""
-            DELETE FROM passkey_desafio_login WHERE resumo=? AND expira_em>now() RETURNING desafio
-            """, String.class, SegredosAssinatura.resumo(segredo));
+            WITH original AS (
+                SELECT "GlobalId", "GlobalDesafiosLogin" -> CAST(? AS text) AS dados
+                FROM "GLOBAL" WHERE jsonb_exists("GlobalDesafiosLogin", ?) FOR UPDATE
+            )
+            UPDATE "GLOBAL" g SET "GlobalDesafiosLogin" = g."GlobalDesafiosLogin" - CAST(? AS text)
+            FROM original WHERE g."GlobalId"=original."GlobalId" AND (original.dados->>'expira_em')::timestamptz>now()
+            RETURNING original.dados->>'desafio'
+            """, String.class, resumo, resumo, resumo);
         if (desafios.isEmpty()) throw recusado();
         PublicKeyCredential<AuthenticatorAssertionResponse> credencial;
         try {
@@ -70,13 +83,8 @@ class LoginPasskey {
         if (id.isBlank() || id.length() > 1400) throw recusado();
         return transacao.execute(estado -> {
             var usuarios = banco.queryForList("""
-                SELECT u.id FROM user_credentials k
-                JOIN user_entities e ON e.id=k.user_entity_user_id
-                JOIN firma_identidade."Usuario" u ON e.name=('firma:' || u.id)
-                JOIN firma."Cliente" c ON c.id=u."UsuarioClienteId"
-                WHERE k.credential_id=? AND NOT COALESCE(u."UsuarioBloqueado",false)
-                  AND COALESCE(c."ClienteStatus",true)
-                FOR UPDATE OF k
+                SELECT "GlobalId" FROM "GLOBAL"
+                WHERE jsonb_exists("GlobalPasskeysUsuario", ?) FOR UPDATE
                 """, Integer.class, id);
             if (usuarios.isEmpty()) throw recusado();
             int usuario = usuarios.getFirst();
@@ -88,7 +96,7 @@ class LoginPasskey {
             } catch (IllegalArgumentException | com.webauthn4j.util.exception.WebAuthnException erro) {
                 throw recusado();
             }
-            banco.update("INSERT INTO passkey_evento(usuario_id, acao) VALUES (?, 'LOGIN')", usuario);
+            acesso.registrarEvento(usuario, "LOGIN");
             return sessoes.abrir(pedido, usuario, id);
         });
     }
