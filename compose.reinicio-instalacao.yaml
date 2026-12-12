@@ -1,0 +1,6 @@
+services:
+  java:
+    environment:
+      APP_INSTALACAO_CANAL_REINICIO: /reinicio-instalacao/controle.sock
+    volumes:
+      - "${AFIRMA_INSTALACAO_CANAL:?Informe o diretório do controle local}:/reinicio-instalacao:ro"

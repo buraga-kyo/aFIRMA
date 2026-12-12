@@ -19,12 +19,14 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 class CadastroPasskey {
     private final JdbcTemplate banco;
+    private final AcessoGlobal acesso;
     private final Webauthn4JRelyingPartyOperations operacoes;
     private final TransactionTemplate transacao;
     private final JsonMapper json = JsonMapper.builder().addModule(new WebauthnJacksonModule()).build();
 
-    CadastroPasskey(JdbcTemplate banco, Webauthn4JRelyingPartyOperations operacoes, TransactionTemplate transacao) {
+    CadastroPasskey(JdbcTemplate banco, Webauthn4JRelyingPartyOperations operacoes, TransactionTemplate transacao, AcessoGlobal acesso) {
         this.banco = banco;
+        this.acesso = acesso;
         this.operacoes = operacoes;
         this.transacao = transacao;
     }
@@ -35,45 +37,56 @@ class CadastroPasskey {
             int usuario = usuarioDoConvite(resumo);
             var opcoes = criarOpcoes(usuario);
             banco.update("""
-                UPDATE passkey_convite SET desafio=?, desafio_expira_em=now()+interval '5 minutes'
-                WHERE resumo=?
-                """, opcoes.getChallenge().toBase64UrlString(), resumo);
+                UPDATE "GLOBAL" SET "GlobalConvitesPasskey" = jsonb_set("GlobalConvitesPasskey",
+                    ARRAY[CAST(? AS text)], ("GlobalConvitesPasskey" -> CAST(? AS text)) ||
+                    jsonb_build_object('desafio', CAST(? AS text), 'desafio_expira_em', now()+interval '5 minutes'))
+                WHERE "GlobalId"=?
+                """, resumo, resumo, opcoes.getChallenge().toBase64UrlString(), usuario);
             return json.writeValueAsString(opcoes);
         });
     }
 
-    void cadastrar(String convite, String corpo) {
+    Registro cadastrar(String convite, String corpo) {
         String resumo = resumo(convite);
         var desafios = banco.queryForList("""
             WITH original AS (
-              SELECT resumo, desafio FROM passkey_convite
-              WHERE resumo=? AND expira_em>now() AND desafio_expira_em>now()
-              FOR UPDATE
+                SELECT "GlobalId", "GlobalConvitesPasskey" -> CAST(? AS text) AS convite
+                FROM "GLOBAL" WHERE jsonb_exists("GlobalConvitesPasskey", ?) FOR UPDATE
             )
-            UPDATE passkey_convite c SET desafio=NULL, desafio_expira_em=NULL
-            FROM original WHERE c.resumo=original.resumo RETURNING original.desafio
-            """, String.class, resumo);
+            UPDATE "GLOBAL" g SET "GlobalConvitesPasskey" = jsonb_set(g."GlobalConvitesPasskey",
+                ARRAY[CAST(? AS text)], original.convite - 'desafio' - 'desafio_expira_em')
+            FROM original WHERE g."GlobalId"=original."GlobalId"
+                AND (original.convite->>'expira_em')::timestamptz > now()
+                AND (original.convite->>'desafio_expira_em')::timestamptz > now()
+            RETURNING original.convite->>'desafio'
+            """, String.class, resumo, resumo, resumo);
         if (desafios.isEmpty()) throw conviteInvalido();
-        transacao.executeWithoutResult(estado -> {
+        return transacao.execute(estado -> {
             int usuario = usuarioDoConvite(resumo);
+            banco.query("SELECT pg_advisory_xact_lock(72, ?)", linha -> {}, usuario);
+            usuarioDoConvite(resumo);
             var atuais = criarOpcoes(usuario);
             var opcoes = PublicKeyCredentialCreationOptions.builder()
                     .rp(atuais.getRp()).user(atuais.getUser()).pubKeyCredParams(atuais.getPubKeyCredParams())
                     .authenticatorSelection(atuais.getAuthenticatorSelection())
                     .challenge(Bytes.fromBase64(desafios.getFirst())).build();
+            String id;
             try {
                 var credencial = json.readValue(corpo, RelyingPartyPublicKey.class);
-                String id = credencial.getCredential().getRawId().toBase64UrlString();
+                id = credencial.getCredential().getRawId().toBase64UrlString();
                 if (id.isBlank() || id.length() > 1400) throw new IllegalArgumentException("Identificador inválido");
                 banco.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 71))", linha -> {}, id);
                 operacoes.registerCredential(new ImmutableRelyingPartyRegistrationRequest(opcoes, credencial));
             } catch (IllegalArgumentException | tools.jackson.core.JacksonException | com.webauthn4j.util.exception.WebAuthnException erro) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passkey inválida. Inicie o cadastro novamente");
             }
-            banco.update("DELETE FROM passkey_convite WHERE resumo=?", resumo);
-            banco.update("INSERT INTO passkey_evento(usuario_id, acao) VALUES (?, 'CADASTRADA')", usuario);
+            acesso.excluirConvite(resumo);
+            acesso.registrarEvento(usuario, "CADASTRADA");
+            return new Registro(usuario, id);
         });
     }
+
+    record Registro(int usuario, String credencial) {}
 
     private PublicKeyCredentialCreationOptions criarOpcoes(int usuario) {
         var identidade = UsernamePasswordAuthenticationToken.authenticated("firma:" + usuario, null, List.of());
@@ -83,16 +96,12 @@ class CadastroPasskey {
 
     private int usuarioDoConvite(String resumo) {
         var usuarios = banco.queryForList("""
-            SELECT u.id FROM passkey_convite p
-            JOIN firma_identidade."Usuario" u ON u.id=p.usuario_id
-            JOIN firma."Cliente" c ON c.id=u."UsuarioClienteId"
-            WHERE p.resumo=? AND p.expira_em>now()
-              AND NOT COALESCE(u."UsuarioBloqueado", false) AND COALESCE(c."ClienteStatus", true)
-              AND (NOT p.por_email OR NOT EXISTS (
-                SELECT 1 FROM user_credentials k JOIN user_entities e ON e.id=k.user_entity_user_id
-                WHERE e.name=('firma:' || u.id)))
-            FOR UPDATE OF p
-            """, Integer.class, resumo);
+            SELECT "GlobalId" FROM "GLOBAL"
+            WHERE (("GlobalConvitesPasskey" -> CAST(? AS text))->>'expira_em')::timestamptz>now()
+              AND (NOT (("GlobalConvitesPasskey" -> CAST(? AS text))->>'por_email')::boolean
+                OR "GlobalPasskeysUsuario" = '{}'::jsonb)
+            FOR UPDATE
+            """, Integer.class, resumo, resumo);
         if (usuarios.isEmpty()) throw conviteInvalido();
         return usuarios.getFirst();
     }

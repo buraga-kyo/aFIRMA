@@ -21,8 +21,24 @@ public class ControlePaginaAssinatura {
   }
 
 
+  @Value("${APP_INSTALACAO_DOCUSEAL_PUBLICO:http://localhost:3000/}")
+  private String docusealUrl;
+
+  @Value("${APP_INSTALACAO_CHATWOOT_PUBLICO:http://localhost:3100/}")
+  private String chatwootUrl;
+
+  @Value("${APP_INSTALACAO_MATHESAR_PUBLICO:http://localhost:8000/}")
+  private String mathesarUrl;
+
+  @Value("${APP_SMS_URL_PUBLICA:http://localhost:3001/health}")
+  private String smsUrl;
+
   @GetMapping({ "/", "/institucional" })
-  public String inicio() {
+  public String inicio(Model modelo) {
+    modelo.addAttribute("docusealUrl", docusealUrl);
+    modelo.addAttribute("chatwootUrl", chatwootUrl);
+    modelo.addAttribute("mathesarUrl", mathesarUrl);
+    modelo.addAttribute("smsUrl", smsUrl);
     return "paginas/institucional/inicio";
   }
 
@@ -56,7 +72,7 @@ public class ControlePaginaAssinatura {
   @GetMapping("/afirma/regras-de-negocio")
   public String regrasNegocio() { return "paginas/regras-de-negocio/regras-negocio"; }
 
-  @GetMapping({"/afirma/trator", "/assineai/trator", "/assinatura/documentos"})
+  @GetMapping({"/assineai/trator", "/assinatura/documentos"})
   public String documentos(Model modeloPagina) {
     return "paginas/assinaturas/documentos-assinatura";
   }

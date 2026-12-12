@@ -1,0 +1,14 @@
+services:
+  java:
+    environment:
+      APP_CHAVE_COFRE_CERTIFICADOS: ${APP_CHAVE_COFRE_CERTIFICADOS:?Informe a chave do cofre}
+  sms-android:
+    image: nginx:alpine
+    depends_on:
+      - sms
+    ports:
+      - "${AFIRMA_SMS_HOST:?Informe o IP da rede local}:${AFIRMA_SMS_TLS_PORTA:-18443}:8443"
+    volumes:
+      - ./docker/sms-android-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${AFIRMA_SMS_TLS_DIR:?Informe o diretório TLS}/servidor.crt:/etc/nginx/servidor.crt:ro
+      - ${AFIRMA_SMS_TLS_DIR:?Informe o diretório TLS}/servidor.key:/etc/nginx/servidor.key:ro

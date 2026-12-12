@@ -24,12 +24,15 @@ class SessaoPasskey {
 
     String abrir(HttpServletRequest pedido, int usuario, String credencial) {
         remover(pedido);
-        banco.update("DELETE FROM passkey_sessao WHERE expira_em<=now()");
         String segredo = SegredosAssinatura.novoSegredo();
         banco.update("""
-            INSERT INTO passkey_sessao(resumo, usuario_id, credencial_id, expira_em)
-            VALUES (?, ?, ?, now()+interval '24 hours')
-            """, SegredosAssinatura.resumo(segredo), usuario, credencial);
+            UPDATE "GLOBAL" SET "GlobalSessoesPasskey" =
+                COALESCE((SELECT jsonb_object_agg(chave, valor) FROM jsonb_each("GlobalSessoesPasskey") AS item(chave, valor)
+                          WHERE (valor->>'expira_em')::timestamptz > now()), '{}'::jsonb)
+                || jsonb_build_object(CAST(? AS text),
+                    jsonb_build_object('credencial_id', CAST(? AS text), 'expira_em', now()+interval '24 hours'))
+            WHERE "GlobalId"=?
+            """, SegredosAssinatura.resumo(segredo), credencial, usuario);
         return cookie(COOKIE, segredo, DURACAO).toString();
     }
 
@@ -37,11 +40,11 @@ class SessaoPasskey {
         String segredo = lerCookie(pedido, COOKIE);
         if (segredo == null) return null;
         List<Acesso> encontrados = banco.query("""
-            SELECT s.usuario_id,s.expira_em FROM passkey_sessao s
-            JOIN firma_identidade."Usuario" u ON u.id=s.usuario_id
-            JOIN firma."Cliente" c ON c.id=u."UsuarioClienteId"
-            WHERE s.resumo=? AND s.expira_em>now() AND NOT COALESCE(u."UsuarioBloqueado", false)
-              AND COALESCE(c."ClienteStatus", true)
+            SELECT id, (dados->>'expira_em')::timestamptz FROM (
+                SELECT "GlobalId" AS id, "GlobalSessoesPasskey" -> CAST(? AS text) AS dados,
+                       "GlobalPasskeysUsuario" AS credenciais FROM "GLOBAL"
+            ) sessoes
+            WHERE (dados->>'expira_em')::timestamptz>now() AND jsonb_exists(credenciais, dados->>'credencial_id')
             """, (linha, indice) -> new Acesso(linha.getInt(1), linha.getObject(2, OffsetDateTime.class).toInstant()),
                 SegredosAssinatura.resumo(segredo));
         return encontrados.isEmpty() ? null : encontrados.getFirst();
@@ -54,7 +57,12 @@ class SessaoPasskey {
 
     private void remover(HttpServletRequest pedido) {
         String segredo = lerCookie(pedido, COOKIE);
-        if (segredo != null) banco.update("DELETE FROM passkey_sessao WHERE resumo=?", SegredosAssinatura.resumo(segredo));
+        if (segredo == null) return;
+        String resumo = SegredosAssinatura.resumo(segredo);
+        banco.update("""
+            UPDATE "GLOBAL" SET "GlobalSessoesPasskey" = "GlobalSessoesPasskey" - CAST(? AS text)
+            WHERE jsonb_exists("GlobalSessoesPasskey", ?)
+            """, resumo, resumo);
     }
 
     ResponseCookie cookie(String nome, String valor, Duration duracao) {

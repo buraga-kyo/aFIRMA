@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 class ConvitePasskeyEmail {
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(ConvitePasskeyEmail.class);
     private final JdbcTemplate banco;
+    private final AcessoGlobal acesso;
     private final TransactionTemplate transacao;
     private final TaskExecutor executor;
     private final EnviadorCodigoConvite smtp;
@@ -21,8 +22,9 @@ class ConvitePasskeyEmail {
 
     ConvitePasskeyEmail(JdbcTemplate banco, TransactionTemplate transacao,
             @Qualifier("applicationTaskExecutor") TaskExecutor executor,
-            EnviadorCodigoConvite smtp, ConfiguracaoPasskey.OrigemPasskey origem) {
+            EnviadorCodigoConvite smtp, ConfiguracaoPasskey.OrigemPasskey origem, AcessoGlobal acesso) {
         this.banco = banco;
+        this.acesso = acesso;
         this.transacao = transacao;
         this.executor = executor;
         this.smtp = smtp;
@@ -45,7 +47,7 @@ class ConvitePasskeyEmail {
                             + origem.endereco() + "/entrar?cadastro#convite=" + convite.segredo()
                             + "\n\nSe você não pediu o cadastro, ignore esta mensagem.");
                 } catch (RuntimeException erro) {
-                    banco.update("DELETE FROM passkey_convite WHERE resumo=?", SegredosAssinatura.resumo(convite.segredo()));
+                    acesso.excluirConvite(SegredosAssinatura.resumo(convite.segredo()));
                     throw erro;
                 }
             } catch (RuntimeException erro) {
@@ -56,28 +58,21 @@ class ConvitePasskeyEmail {
 
     private Convite emitir(String email) {
         var contas = banco.query("""
-            SELECT u.id, u."UsuarioEmail" FROM firma_identidade."Usuario" u
-            JOIN firma."Cliente" c ON c.id=u."UsuarioClienteId"
-            WHERE lower(u."UsuarioEmail")=? AND NOT COALESCE(u."UsuarioBloqueado",false)
-              AND COALESCE(c."ClienteStatus",true)
-            ORDER BY u.id
-            FOR UPDATE OF u
+            SELECT "GlobalId", "GlobalEmailUsuario" FROM "GLOBAL"
+            WHERE lower(btrim("GlobalEmailUsuario"))=? FOR UPDATE
             """, (linha, indice) -> new Conta(linha.getInt(1), linha.getString(2)), email);
         if (contas.size() != 1) return null;
         Conta conta = contas.getFirst();
         var elegivel = banco.queryForObject("""
             SELECT NOT EXISTS (SELECT 1 FROM user_credentials k JOIN user_entities e ON e.id=k.user_entity_user_id
                                WHERE e.name=?)
-              AND NOT EXISTS (SELECT 1 FROM passkey_convite WHERE usuario_id=? AND expira_em>now())
+              AND NOT EXISTS (SELECT 1 FROM "GLOBAL" g CROSS JOIN LATERAL jsonb_each(g."GlobalConvitesPasskey") p
+                              WHERE g."GlobalId"=? AND (p.value->>'expira_em')::timestamptz>now())
             """, Boolean.class, "firma:" + conta.id(), conta.id());
         if (!Boolean.TRUE.equals(elegivel)) return null;
         String segredo = SegredosAssinatura.novoSegredo();
-        banco.update("DELETE FROM passkey_convite WHERE usuario_id=? AND expira_em<=now()", conta.id());
-        banco.update("""
-            INSERT INTO passkey_convite(resumo,usuario_id,expira_em,por_email)
-            VALUES (?,?,now()+interval '15 minutes',TRUE)
-            """, SegredosAssinatura.resumo(segredo), conta.id());
-        banco.update("INSERT INTO passkey_evento(usuario_id,acao) VALUES (?,'CONVITE_EMITIDO_EMAIL')", conta.id());
+        acesso.emitirConvite(conta.id(), SegredosAssinatura.resumo(segredo), 15, true);
+        acesso.registrarEvento(conta.id(), "CONVITE_EMITIDO_EMAIL");
         return new Convite(conta.email(), segredo);
     }
 

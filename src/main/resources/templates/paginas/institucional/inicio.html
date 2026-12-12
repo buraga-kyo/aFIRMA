@@ -3,7 +3,7 @@
 <head><script src="/js/acesso-compartilhado.js"></script><link rel="stylesheet" href="/css/mensagens-firma.css"><script src="/js/mensagens-firma.js" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Documento pra assinar, conversa pra resolver. Isso é daFIRMA.">
+  <meta name="description" content="Inicie, acompanhe e conclua seus processos na FIRMA, com ferramentas de código aberto.">
   <title>aFIRMA</title>
   <link rel="icon" type="image/png" sizes="32x32" th:href="@{/css/favicon-afirma.png}" href="/css/favicon-afirma.png">
   <link rel="stylesheet" th:href="@{/css/inicio.css}" href="/css/inicio.css">
@@ -18,7 +18,7 @@
     <section class="hero" aria-labelledby="titulo">
       <div class="hero-conteudo">
         <h1 id="titulo">A<br>FIRma<br><span>MAxima</span></h1>
-        <p>A aFIRMA é uma plataforma de gestão empresarial e relacionamento com clientes (ERP e CRM) em desenvolvimento. Reúne ferramentas de código aberto em uma interface comum, com regras de negócio unificadas. A primeira entrega é a assinatura digital.</p>
+        <p><strong>Inicie, acompanhe e conclua seus processos na FIRMA, com ferramentas de código aberto.</strong> Cada projeto executa a etapa em que é especialista, seguindo as regras da FIRMA.</p>
         <div class="acoes">
           <a class="botao botao-primario botao-trator-inicio" href="/entrar">ENTRAR</a>
         </div>
@@ -37,49 +37,49 @@
     </div>
   </footer>
   <nav class="modulos" aria-label="Projetos da FIRMA">
-    <a class="modulo modulo-talk" href="https://github.com/docusealco/docuseal">
+    <a class="modulo modulo-talk" href="http://localhost:3000/" th:href="${docusealUrl}">
       <span class="modulo-icone" aria-hidden="true">✳</span>
       <span class="modulo-texto"><strong>DocuSeal</strong><small>ASSINATURA DIGITAL</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-adv" href="https://github.com/intoolswetrust/jsignpdf">
+    <a class="modulo modulo-adv" href="/afirma/trator">
       <span class="modulo-icone" aria-hidden="true">✎</span>
-      <span class="modulo-texto"><strong>JSignPDF</strong><small>ASSINATURA DE PDF</small></span>
+      <span class="modulo-texto"><strong>Assinatura PDF</strong><small>CARTÓRIO</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-talk" href="https://github.com/chatwoot/chatwoot">
+    <a class="modulo modulo-talk" href="http://localhost:3100/" th:href="${chatwootUrl}">
       <span class="modulo-icone" aria-hidden="true">◉</span>
       <span class="modulo-texto"><strong>Chatwoot</strong><small>RELACIONAMENTO</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-adv" href="https://github.com/WhiskeySockets/Baileys">
+    <a class="modulo modulo-adv" href="/chat/canais">
       <span class="modulo-icone" aria-hidden="true">◇</span>
-      <span class="modulo-texto"><strong>Baileys</strong><small>WHATSAPP</small></span>
+      <span class="modulo-texto"><strong>WhatsApp</strong><small>CANAIS</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-talk" href="https://github.com/arikchakma/maily.to"
-       th:href="${#strings.isEmpty(mailyUrl) ? 'https://github.com/arikchakma/maily.to' : mailyUrl}">
+    <a class="modulo modulo-talk" href="http://localhost:3202/playground"
+       th:href="${#strings.isEmpty(mailyUrl) ? 'http://localhost:3202/playground' : mailyUrl}">
       <span class="modulo-icone" aria-hidden="true">✉</span>
       <span class="modulo-texto"><strong>Maily</strong><small>EDITOR DE E-MAIL</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-adv" href="https://github.com/capcom6/android-sms-gateway">
+    <a class="modulo modulo-adv" href="http://localhost:3001/health" th:href="${smsUrl}">
       <span class="modulo-icone" aria-hidden="true">▤</span>
       <span class="modulo-texto"><strong>SMS</strong><small>ENVIO DE SMS</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-talk" href="https://github.com/mathesar-foundation/mathesar">
+    <a class="modulo modulo-talk" href="http://localhost:8000/" th:href="${mathesarUrl}">
       <span class="modulo-icone" aria-hidden="true">▦</span>
       <span class="modulo-texto"><strong>Mathesar</strong><small>CATÁLOGO POSTGRESQL</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-adv" href="https://github.com/bpmn-io/bpmn-js"
-       th:href="${#strings.isEmpty(bpmnUrl) ? 'https://github.com/bpmn-io/bpmn-js' : bpmnUrl}">
+    <a class="modulo modulo-adv" href="http://localhost:3201/"
+       th:href="${#strings.isEmpty(bpmnUrl) ? 'http://localhost:3201/' : bpmnUrl}">
       <span class="modulo-icone" aria-hidden="true">◇</span>
       <span class="modulo-texto"><strong>bpmn-js</strong><small>MODELAGEM DE PROCESSOS</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>
     </a>
-    <a class="modulo modulo-assine" href="https://github.com/buraga-kyo/aFIRMA">
+    <a class="modulo modulo-assine" href="/entrar">
       <span class="modulo-icone" aria-hidden="true">✳</span>
       <span class="modulo-texto"><strong>aFIRMA</strong><small>ERP + CRM</small></span>
       <span class="modulo-seta" aria-hidden="true">↗</span>

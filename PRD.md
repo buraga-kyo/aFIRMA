@@ -16,9 +16,11 @@ A FIRMA atende nutricionistas, advogados, médicos, pequenas empresas e artistas
 
 ## Instalação inicial
 
-Depois de subir os serviços, o operador inicia o guia na FIRMA. O cadastro coleta uma vez os dados comuns do primeiro administrador e pede os campos específicos de cada serviço. A primeira conta da FIRMA e o cadastro da passkey seguem o fluxo da [issue #293](https://github.com/buraga-kyo/aFIRMA/issues/293).
+O operador abre o guia pelo botão **Entrar** no Docker local. Ao abrir o guia, o primeiro passo exibe os dados do administrador para revisão, inclusive ao retomar. O guia coleta os dados do primeiro administrador, recebe uma senha comum para DocuSeal, Chatwoot e Mathesar e cadastra a primeira passkey no Bitwarden. A FIRMA abre a sessão administrativa e encaminha o operador ao Trator quando todos os serviços obrigatórios estiverem prontos.
 
-A FIRMA cria automaticamente a conta inicial de cada serviço que exige conta, usando o mecanismo de provisionamento do serviço. Se faltar um pré-requisito ou um mecanismo de criação automática, o guia identifica o serviço bloqueado e preserva as contas já configuradas ao retomar. A instalação termina quando todas as contas exigidas estiverem prontas para login pelos links da FIRMA. O cadastro da passkey da FIRMA segue o fluxo de acesso da própria FIRMA.
+A FIRMA provisiona ou confirma as contas de DocuSeal, Chatwoot e Mathesar. O Maily local usa o playground de edição. O passo Android pode ser pulado. Nesse caso, o SMS fica sem configuração e a instalação pode terminar. O passo exibe o endereço HTTPS e o token do servidor privado de SMS e recebe o Username e o Password gerados pelo aplicativo. A FIRMA confirma o dispositivo pela API e cifra a senha de SMS antes de gravar. A senha do passo seguinte é usada nos demais serviços. Em caso de falha, o guia indica o serviço.
+
+Em uma instância vazia do Chatwoot, a preparação local habilita o formulário nativo de primeiro cadastro. O guia informa e verifica os requisitos de composição da senha antes de solicitar a criação. Quando esse formulário não estiver disponível e o login falhar, o guia informa as duas condições. Essa resposta não confirma a existência de conta. Nova tentativa conserva o progresso dos demais serviços.
 
 Se o Chatwoot já estiver configurado, o guia permite vincular uma conta com as credenciais próprias do serviço. A conta deve administrar uma organização ativa. Se houver mais de uma, o operador escolhe qual vincular. O registro guarda o identificador da organização e do usuário confirmado pelo Chatwoot. A senha é usada durante a verificação.
 
@@ -28,7 +30,11 @@ No ambiente local dedicado, **Reiniciar configuração** apaga os volumes do pro
 
 O Mathesar é entregue com a conexão **FIRMA** associada à conta administrativa. O guia marca o serviço como pronto após confirmar o login e abrir a `GLOBAL` pela conexão. A edição grava nome, sobrenome e e-mail diretamente no banco da FIRMA.
 
-O guia coleta um único **Usuário**, gravado em `GlobalUsuarioLogin`. O Mathesar usa esse valor. No passo Android, o operador cola o Username e o Password gerados pelo SMS Gateway. A GLOBAL grava o usuário em `GlobalUsuarioSms` e a senha cifrada em `GlobalSenhaSms`. DocuSeal e Chatwoot usam o e-mail nos fluxos que o exigem.
+O guia coleta um único **Usuário**, gravado em `GlobalUsuarioLogin`. O Mathesar usa esse valor. O SMS Gateway gera o próprio usuário, gravado em `GlobalUsuarioSms`. A senha gerada fica cifrada em `GlobalSenhaSms`. DocuSeal e Chatwoot usam o e-mail nos fluxos que o exigem.
+
+O ambiente local pode disponibilizar o gateway privado no Wi-Fi com `compose.sms-android.yaml`. Use um certificado aceito pelo aplicativo, emitido para o IP local, e guarde `servidor.crt` e `servidor.key` fora do repositório. Configure `AFIRMA_SMS_HOST`, `AFIRMA_SMS_TLS_DIR`, `APP_INSTALACAO_SMS_ANDROID`, `SMS_TOKEN_LOCAL` e `APP_CHAVE_COFRE_CERTIFICADOS` em um arquivo de ambiente local. A porta HTTPS padrão é 18443. Use esse arquivo com o overlay do Compose. O proxy aceita apenas a API móvel e a rota de saúde.
+
+Para habilitar o botão, execute `scripts/reiniciar-instalacao-local.py` no host com o projeto dedicado, os mesmos arquivos Compose e arquivos de ambiente, e `--canal "$AFIRMA_INSTALACAO_CANAL/controle.sock"`. Inclua `compose.reinicio-instalacao.yaml` nos arquivos do Compose e use um diretório local privado em `AFIRMA_INSTALACAO_CANAL`. O Java acessa só o canal de limpeza.
 
 Em **Vincular o Android**, o botão **Testar conexão** verifica as credenciais do SMS Gateway e se o servidor reconhece o aparelho antes de avançar. O teste não envia SMS nem grava dados.
 
@@ -54,7 +60,7 @@ Nesta etapa, a página inicial, o guia de instalação e o Trator GLOBAL ficam d
 
 ## Acesso pelo navegador com passkey
 
-**ENTRAR** na página inicial abre o login por passkey. Após autenticar, o usuário acessa o Trator com as permissões da sua conta. Com sessão ativa, pode seguir direto ao Trator. O piloto exige Bitwarden instalado e uma passkey da FIRMA cadastrada nele. O servidor verifica a credencial WebAuthn e a verificação do usuário. O fornecedor da credencial é um requisito do piloto e da homologação.
+**ENTRAR** na página inicial abre o login assim que existe uma passkey administrativa. Após autenticar, o usuário acessa o Trator com as permissões da sua conta. Com sessão ativa, pode seguir direto ao Trator. O piloto exige Bitwarden instalado e uma passkey da FIRMA cadastrada nele. O servidor verifica a credencial WebAuthn e a verificação do usuário. O fornecedor da credencial é um requisito do piloto e da homologação.
 
 A sessão do navegador expira 24 horas após a autenticação, mesmo com atividade. Ao sair, o servidor encerra a sessão. A passkey fica cadastrada até revogação. A tela de login oferece somente passkey. O primeiro cadastro pode começar na tela de entrada e usa um convite de uso único, enviado ao e-mail de uma conta ativa, com validade de 15 minutos. O link volta à tela de entrada e solicita o cadastro ao autenticador. A recuperação de acesso usa o fluxo assistido.
 
@@ -147,7 +153,7 @@ A FIRMA usa a ponte Baileys para os envios de assinatura por WhatsApp. O pareame
 
 ## Catálogo de dados
 
-O Mathesar permite inspecionar as tabelas, colunas e chaves estrangeiras do PostgreSQL. No ambiente local, ele usa uma cópia separada da estrutura, sem os registros da aplicação. Veja a [receita local](README.md#mathesar-local).
+No Docker local, o Mathesar consulta a `GLOBAL` no banco real da FIRMA. O papel de integração lê apenas os campos cadastrais e altera somente nome, sobrenome e e-mail. Passkeys, sessões, configurações dos serviços e estrutura do banco ficam fora desse acesso.
 
 ## Tabela GLOBAL
 

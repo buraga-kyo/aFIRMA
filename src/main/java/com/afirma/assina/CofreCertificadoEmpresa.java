@@ -100,6 +100,49 @@ public class CofreCertificadoEmpresa {
         }
     }
 
+    void guardarCredencialSms(int administrador, String usuario, String senha) {
+        exigirChave();
+        byte[] dados = senha.getBytes(StandardCharsets.UTF_8);
+        try {
+            banco.update("""
+                UPDATE "GLOBAL" SET "GlobalUsuarioSms"=?, "GlobalSenhaSms"=? WHERE "GlobalId"=?
+                """, usuario, cifrar(1, dados, true, "credencial-sms"), administrador);
+        } catch (Exception erro) {
+            throw new IllegalStateException("Não foi possível guardar a credencial de SMS", erro);
+        } finally {
+            Arrays.fill(dados, (byte) 0);
+        }
+    }
+
+    Optional<String> autorizacaoSms() {
+        return banco.query("""
+                SELECT "GlobalUsuarioSms" AS usuario,
+                       "GlobalSenhaSms" AS senha_protegida
+                FROM "GLOBAL" WHERE "GlobalSenhaSms" IS NOT NULL ORDER BY "GlobalId" LIMIT 1
+                """,
+                (linha, indice) -> {
+                    exigirChave();
+                    byte[] dados = null;
+                    try {
+                        dados = cifrar(1, linha.getBytes("senha_protegida"), false, "credencial-sms");
+                        return "Basic " + Base64.getEncoder().encodeToString(
+                                (linha.getString("usuario") + ":" + new String(dados, StandardCharsets.UTF_8))
+                                        .getBytes(StandardCharsets.UTF_8));
+                    } catch (Exception erro) {
+                        throw new IllegalStateException("Não foi possível ler a credencial de SMS", erro);
+                    } finally {
+                        if (dados != null) Arrays.fill(dados, (byte) 0);
+                    }
+                }).stream().findFirst();
+    }
+
+    boolean temCredencialSms() {
+        return Boolean.TRUE.equals(banco.queryForObject(
+                """
+                SELECT EXISTS (SELECT 1 FROM "GLOBAL" WHERE "GlobalSenhaSms" IS NOT NULL)
+                """, Boolean.class));
+    }
+
     public Situacao situacao(long empresa) {
         var linhas = banco.queryForList("SELECT titular,numero_serie,valido_ate,cadastrado_em FROM certificado_empresa WHERE empresa_id=?", empresa);
         if (linhas.isEmpty()) return new Situacao(false, "", "", null, null, false);

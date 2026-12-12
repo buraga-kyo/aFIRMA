@@ -1,0 +1,106 @@
+.instalacao .cabecalho-preparacao h1 {
+  font-size: clamp(24px, 3vw, 32px);
+}
+
+.instalacao .area-trabalho { scroll-margin-top: 24px; }
+
+.instalacao .cabecalho-area > h2 {
+  text-transform: none;
+  font-size: 15px;
+  letter-spacing: normal;
+}
+
+.instalacao-campos {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.instalacao .nota-seguranca,
+.instalacao #instalacao-passkey p {
+  margin: 0;
+}
+
+.instalacao-estado {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.instalacao-estado:not(:empty) {
+  margin-top: 16px;
+}
+
+#instalacao-reiniciar {
+  margin-block-start: 16px;
+}
+
+.instalacao-estado:not(:empty) + a {
+  margin-top: 12px;
+}
+
+.instalacao-servicos {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.instalacao-servicos summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.instalacao-servicos ul {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 0;
+  padding-inline-start: 20px;
+}
+
+.instalacao-servicos p {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+}
+
+.instalacao-servicos a {
+  margin-inline-start: 8px;
+}
+
+.instalacao-instrucoes {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding-inline-start: 20px;
+  overflow-wrap: anywhere;
+}
+
+.instalacao-instrucoes .campo {
+  margin-block: 8px 12px;
+}
+
+#instalacao-abrir-vinculo-chatwoot,
+#instalacao-reiniciar-chatwoot {
+  margin-block-start: 16px;
+}
+
+.instalacao-vinculo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+
+.instalacao-whatsapp {
+  margin-block-start: 16px;
+}
+
+.instalacao-whatsapp img {
+  display: block;
+  width: min(240px, 100%);
+  margin-block-start: 16px;
+}
+
+.instalacao-whatsapp img[hidden] {
+  display: none;
+}

@@ -43,11 +43,12 @@
   </th:block>
   <template id="tabela-comandos">
     <nav class="trator-firma" aria-label="Módulos do Trator da Firma">
-      <a class="trator-aba trator-marca" href="/firma" aria-label="aFIRMA, perfil da empresa">aFIRMA<span>.</span></a>
+      <a class="trator-aba trator-marca" href="/" aria-label="aFIRMA, página inicial">aFIRMA<span>.</span></a>
       <a class="trator-aba" href="/afirma/trator" th:attr="aria-current=${telaTrator != 'emails'} ? 'page' : null">Cartório</a>
       <a class="trator-aba" href="/chat">Recepção</a>
       <a class="trator-aba" href="/advai">Escritório</a>
       <a class="trator-aba" href="/assineai/modelos-email" th:attr="aria-current=${telaTrator == 'emails'} ? 'page' : null">Cartas</a>
+      <a class="trator-aba" href="/firma">Perfil da empresa</a>
     </nav>
     <button th:if="${telaTrator == 'emails'}" id="cartas-novo" class="acao primaria" type="button">+ Template</button>
     <th:block th:if="${telaTrator != 'emails'}">
