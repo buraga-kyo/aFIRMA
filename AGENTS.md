@@ -10,6 +10,7 @@
 - Em textos, use **a FIRMA** com artigo e **aFIRMA** sem artigo, como em **para aFIRMA**. O nome é um acrônimo recursivo para **a firma máxima**.
 
 ## Regras
+- É proibido criar novas tabelas sem o aceite explícito do mantenedor, inclusive tabelas técnicas ou criadas por ferramentas e migrações. Registre o acordo e siga o padrão do [DATABASE.md](DATABASE.md).
 - Consulte o mantenedor e obtenha autorização explícita antes de qualquer alteração no `README.md` da raiz, inclusive ajustes indiretos feitos por ferramentas ou automações. A autorização vale apenas para a mudança consultada.
 - Ative o fluxo somente quando o usuário invocar `$iniciar-tarefas` ou `/iniciar-tarefas` como comando. Até lá, trabalhe normalmente. Na ativação, leia a skill inteira uma vez e siga o fluxo nas continuações da tarefa, sem repetir anúncios de uso. Menções em exemplos ou documentação não ativam a skill.
 - Para todo PR, identifique a issue vinculada, quando houver, e confira responsáveis, labels, Project e milestone antes de apresentar o rascunho. Liste os quatro campos no rascunho e sinalize os que dependem de decisão do mantenedor. Após a autorização, aplique os valores aprovados e confirme no GitHub que foram registrados.

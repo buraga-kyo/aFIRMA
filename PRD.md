@@ -8,9 +8,49 @@ A FIRMA é o gateway dos projetos open source de ERP e CRM. Quem opera um proces
 
 Cada projeto integrado deve rodar via Docker e ter um endereço próprio, com um link na FIRMA para acesso direto à sua interface quando necessário. A FIRMA se comunica com os sistemas por APIs ou webhooks. A [receita do ambiente Docker](README.md#instalação-local) reúne os serviços locais em um comando.
 
+A FIRMA é a única empresa da instalação. Usuários e sistemas integrados fazem parte da mesma operação.
+
 O [Trator](TRATOR.md) é a interface da tabela GLOBAL. Nele, a pessoa consulta e altera registros relacionados, inicia ações e acompanha o resultado no mesmo fluxo. O [DESIGN.md](DESIGN.md) é a referência visual.
 
 A FIRMA atende nutricionistas, advogados, médicos, pequenas empresas e artistas independentes. Antes de construir um componente, avalie projetos open source existentes pela maturidade, licença, manutenção e capacidade de integração.
+
+## Instalação inicial
+
+Depois de subir os serviços, o operador inicia o guia na FIRMA. O cadastro coleta uma vez os dados comuns do primeiro administrador e pede os campos específicos de cada serviço. A primeira conta da FIRMA e o cadastro da passkey seguem o fluxo da [issue #293](https://github.com/buraga-kyo/aFIRMA/issues/293).
+
+A FIRMA cria automaticamente a conta inicial de cada serviço que exige conta, usando o mecanismo de provisionamento do serviço. Se faltar um pré-requisito ou um mecanismo de criação automática, o guia identifica o serviço bloqueado e preserva as contas já configuradas ao retomar. A instalação termina quando todas as contas exigidas estiverem prontas para login pelos links da FIRMA. O cadastro da passkey da FIRMA segue o fluxo de acesso da própria FIRMA.
+
+Se o Chatwoot já estiver configurado, o guia permite vincular uma conta com as credenciais próprias do serviço. A conta deve administrar uma organização ativa. Se houver mais de uma, o operador escolhe qual vincular. O registro guarda o identificador da organização e do usuário confirmado pelo Chatwoot. A senha é usada durante a verificação.
+
+Se a configuração do Chatwoot local estiver bloqueada, o operador pode escolher **Reiniciar Chatwoot local** e digitar **APAGAR CHATWOOT**. A ação apaga contas, conversas, anexos, configurações e sessões dessa instância, restaura a configuração inicial e mostra que o Chatwoot aguarda cadastro, inclusive após recarga. O guia conserva o cadastro da FIRMA e o progresso dos outros serviços.
+
+No ambiente local dedicado, **Reiniciar configuração** apaga os volumes do projeto Docker e recria a FIRMA e os serviços. A limpeza remove cadastros, contas, passkeys, mensagens, anexos e sessões armazenados nesse ambiente. O navegador pede confirmação. O aplicativo Android e o WhatsApp ficam instalados no celular e exigem novo vínculo após a limpeza.
+
+O Mathesar é entregue com a conexão **FIRMA** associada à conta administrativa. O guia marca o serviço como pronto após confirmar o login e abrir a `GLOBAL` pela conexão. A edição grava nome, sobrenome e e-mail diretamente no banco da FIRMA.
+
+O guia coleta um único **Usuário**, gravado em `GlobalUsuarioLogin`. O Mathesar usa esse valor. No passo Android, o operador cola o Username e o Password gerados pelo SMS Gateway. A GLOBAL grava o usuário em `GlobalUsuarioSms` e a senha cifrada em `GlobalSenhaSms`. DocuSeal e Chatwoot usam o e-mail nos fluxos que o exigem.
+
+Em **Vincular o Android**, o botão **Testar conexão** verifica as credenciais do SMS Gateway e se o servidor reconhece o aparelho antes de avançar. O teste não envia SMS nem grava dados.
+
+A etapa **Vincular o Android** oferece também **Conectar WhatsApp** por QR code na ponte Baileys. O guia confirma a conexão com a ponte ou permite **Pular WhatsApp**. Pular o WhatsApp e pular o SMS são decisões independentes. A GLOBAL guarda o estado e a referência à sessão pareada. Os arquivos da Baileys ficam no volume da ponte.
+
+A `GLOBAL` registra os dados cadastrais, o identificador da conta em cada serviço e o estado da configuração. Senhas usadas no cadastro ficam fora da `GLOBAL`. Quando uma integração precisa reter uma credencial técnica, o cofre cifra o segredo antes de persistir o valor.
+
+### Reinício do esquema
+
+O novo esquema substitui todas as tabelas de aplicação da FIRMA, sem migrar seus registros. O primeiro recorte é a instalação inicial. Os demais dados e fluxos serão modelados em sequência, conforme necessidades observadas.
+
+Na instalação selecionada para o reinício, os serviços integrados mantêm seus esquemas nativos e começam com os dados da instalação anterior removidos.
+
+O nome físico da tabela é `GLOBAL`. Cada coluna começa com `Global` e descreve o dado em português, como `GlobalNomeUsuario` e `GlobalEmailUsuario`. O guia de instalação define os primeiros campos cadastrais. Senhas de cadastro ficam fora da tabela.
+
+Na primeira versão, as passkeys ficam dentro do registro do usuário na `GLOBAL`, na coluna `GlobalPasskeysUsuario`. A coleção começa vazia e permite cadastrar ou revogar cada credencial pelo seu identificador. O servidor guarda a chave pública e os metadados necessários para verificar a autenticação. A chave privada permanece no autenticador.
+
+Os testes unitários do esquema anterior saem da suíte. A cobertura será reconstruída em sequência, a partir dos comportamentos entregues.
+
+Nesta etapa, a página inicial, o guia de instalação e o Trator GLOBAL ficam disponíveis. Após entrar com passkey, o Trator mostra os dados cadastrais do usuário em uma tabela de consulta. Assinaturas, chat e demais módulos que consultavam o esquema removido ficam indisponíveis, inclusive suas rotinas em segundo plano. Cada fluxo volta quando for reconstruído sobre o novo esquema.
+
+`GlobalServicosInstalacao` guarda o resultado de cada serviço no registro do primeiro administrador. O estado inclui o identificador da conta e, quando houver bloqueio, o motivo. `GlobalIdentificadorWebAuthn` identifica o titular para o autenticador. Visões SQL permitem que a biblioteca WebAuthn leia e grave na GLOBAL. Os desafios, convites, sessões e eventos ficam no próprio registro da GLOBAL. A credencial de SMS, quando configurada, é cifrada pelo cofre antes de ser gravada nesse registro.
 
 ## Acesso pelo navegador com passkey
 
